@@ -40,17 +40,14 @@ The FreeRTOS PollQ example creates a queue with ten two-byte entries. `QProdNB` 
 
 ## Explore the workload in your browser
 
-Inspect an ELF directly into one standalone HTML file. Open that file in your browser to see the graph, object summaries and evidence together.
+Save the full machine-readable inspection as JSON. Generate one offline HTML file from that same JSON to explore the graph, object summaries and evidence in a browser.
 
 ```sh
-firminspector inspect firmware.axf -o firmware.html
+firminspector inspect firmware.axf -o firmware.json
+firminspector visualize firmware.json -o firmware.html
 ```
 
-If you already have a JSON report from `inspect`, `observe-workload`, or `observe-tasks`, use the same viewer without analyzing the ELF again.
-
-```sh
-firminspector visualize workload.json -o workload.html
-```
+Use the JSON as input to downstream tools. You can regenerate the HTML from any saved `inspect`, `observe-workload`, or `observe-tasks` report.
 
 Reports with relationships open in **Graph**. Each task or object has its own node. In FreeRTOS PollQ, the lines from `QProdNB` and `QConsNB` meet at the same queue. Select a connection to see the actions and evidence behind it, or select a node to explore its connections. Edges run from the actor performing the operation to its target, including when a task receives from a queue.
 
