@@ -71,6 +71,7 @@ def _formal_states(image, flash, start, body, extend=None):
     todo = deque([start])
     private = _private_frame(body)
     conditional = _it_members(dict(sorted(body.items())))
+    table_edges = {pc: targets for pc, (_, targets) in image.switch_tables.items() if pc in body}
     while todo:
         pc = todo.popleft()
         ins, before = body[pc], states[pc]
@@ -115,7 +116,10 @@ def _formal_states(image, flash, start, body, extend=None):
             extend(ins, before, after)
         if pc in conditional:
             after = _join(before, after)
-        for target in _edges(ins, (), {}):
+        if pc in table_edges:
+            # TBB/TBH only read their index and table before transferring control.
+            after = before
+        for target in _edges(ins, (), table_edges):
             if target not in body:
                 continue
             merged = after if target not in states else _join(states[target], after)

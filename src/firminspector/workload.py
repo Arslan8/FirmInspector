@@ -9,6 +9,8 @@ from elftools.elf.elffile import ELFFile
 from .freertos_creators import DYNAMIC_ABI, dynamic_creator
 from .task_names import private_task_names
 from .thumb_sites import Image, find_calls
+from .object_graph import CATALOGS, build_graph, empty_graph, stream_enum_entries
+from .workload_apis import QUEUE_TYPES
 
 
 # (argument word with entry, name, initial priority). Word 4 starts at [SP].
@@ -51,13 +53,12 @@ _PRIORITY_CHANGE = {
 _KERNEL_CREATORS = {"prvCreateIdleTasks", "xTimerCreateTimerTask", "vTaskStartScheduler", "prvCreateTimerTask",
                     "prvCheckForValidListAndQueue", "kernel_init", "chSysInit", "chInstanceObjectInit",
                     "z_init_static_threads", "z_setup_new_thread", "z_cstart"}
-_TYPE = {0: "queue", 1: "mutex", 2: "counting", 3: "binary", 4: "recursive_mutex", 5: "queue_set"}
 
 
 def _sync_row(api, model, words):
     if model == "queue-type":
         tag = words[4 if api.endswith("Static") else 2]
-        kind = _TYPE.get(tag, "unknown")
+        kind = QUEUE_TYPES.get(tag, "unknown")
         return ("semaphores" if kind in ("counting", "binary", "mutex", "recursive_mutex")
                 else "queues" if kind in ("queue", "queue_set") else "unclassified_queue_sites"), kind
     if model == "mutex-type":
@@ -72,10 +73,12 @@ def analyze_workload(elf_path, functions, rtos, *, use_dwarf=True):
         return analyze_stream(stream, functions, rtos, use_dwarf=use_dwarf)
 
 
-def analyze_stream(stream, functions, rtos, *, use_dwarf=True):
+def analyze_stream(stream, functions, rtos, *, use_dwarf=True, tick_bits=None, declared_tasks=(), declared_objects=()):
     tasks, sync = _TASKS.get(rtos, {}), _SYNC.get(rtos, {})
     mutations = _PRIORITY_CHANGE.get(rtos, {})
+    catalog = CATALOGS.get(rtos)
     result = dict(priority_change_sites=[], tasks=[], semaphores=[], queues=[], unclassified_queue_sites=[],
+                  object_graph=empty_graph("no_identified_object_api" if catalog else "unsupported_rtos"),
                   runtime_task_count=None, runtime_semaphore_count=None, observed_same_initial_priority=None,
                   task_site_count=None, semaphore_site_count=None, coverage="unsupported_rtos",
                   interpretation="Direct API sites in linked code. Reachability from reset, successful "
@@ -86,6 +89,7 @@ def analyze_stream(stream, functions, rtos, *, use_dwarf=True):
     result["isa_evidence"] = image.isa_evidence
     if not image.supported:
         result["coverage"] = "unsupported_instruction_set"
+        result["object_graph"] = empty_graph("unsupported_instruction_set")
         return result
     # C++ emits a local Itanium symbol for the ChibiOS inline binary
     # semaphore initializer when it is outlined. Its implementation delegates
@@ -101,14 +105,25 @@ def analyze_stream(stream, functions, rtos, *, use_dwarf=True):
             image.roots.add(dynamic["entry"])
             result["inferred_constructors"] = [dynamic]
             tasks = {**tasks, DYNAMIC_ABI: (0, 1, 4)}
-    apis = {pc: name for pc, name in image.functions.items() if name in tasks or name in sync or name in mutations}
-    result["identified_apis"] = sorted(set(apis.values()))
-    if not apis:
+    registration_apis = tasks.keys() | sync.keys() | mutations.keys()
+    object_apis = catalog.CREATORS.keys() | catalog.OPERATIONS.keys() if catalog else set()
+    names = registration_apis | object_apis
+    apis = {pc: name for pc, name in image.functions.items() if name in names}
+    result["identified_apis"] = sorted(registration_apis.intersection(apis.values()))
+    if not apis and not declared_objects:
         result["coverage"] = "no_identified_creation_api"
         return result
     task_words = {pc: {n for n in tasks[api] if n is not None} for pc, api in apis.items() if api in tasks}
     task_entries = {pc: tasks[apis[pc]][0] for pc in task_words}
-    calls = find_calls(image, apis, task_words, task_entries)
+    requested = task_words.copy()
+    if catalog:
+        for pc, api in apis.items():
+            creator = catalog.CREATORS.get(api)
+            if creator:
+                requested[pc] = set(range(creator.word_count))
+            elif api in catalog.OPERATIONS:
+                requested[pc] = set(catalog.OPERATIONS[api].parameter_args.values())
+    calls = find_calls(image, apis, requested, task_entries)
     name_args = {pc: tasks[apis[pc]][1] for pc in task_words}
     private_names = private_task_names(ELFFile(stream), image, calls, name_args) if use_dwarf else {}
     for site, owner, dst, words, contexts, origin in calls:
@@ -144,7 +159,7 @@ def analyze_stream(stream, functions, rtos, *, use_dwarf=True):
                 row["direct_caller_evidence"] = {field: contexts[i] for field, i in
                                                   zip(("entry", "name", "priority"), tasks[api]) if i in contexts}
             result["tasks"].append(row)
-        else:
+        elif api in sync:
             group, kind = _sync_row(api, sync[api], words)
             row["kind"] = kind
             result[group].append(row)
@@ -155,5 +170,12 @@ def analyze_stream(stream, functions, rtos, *, use_dwarf=True):
         result["observed_same_initial_priority"] = len(set(priorities)) == 1
     result.update(task_site_count=len(result["tasks"]) if any(n in tasks for n in apis.values()) else None,
                   semaphore_site_count=len(result["semaphores"]) if any(n in sync for n in apis.values()) else None,
-                  coverage="identified_direct_api_sites")
+                  coverage="identified_direct_api_sites" if result["identified_apis"] else "no_identified_creation_api")
+    if catalog and (object_apis.intersection(apis.values()) or declared_objects):
+        candidates = {target: apis[target] for _, _, target, words, _, _ in calls
+                      if apis[target] in ("xStreamBufferGenericCreate", "xStreamBufferGenericCreateStatic")
+                      and words[2] == 2}
+        enums = stream_enum_entries(ELFFile(stream), candidates) if use_dwarf and candidates else set()
+        result["object_graph"] = build_graph(image, calls, [*result["tasks"], *declared_tasks], tasks, catalog,
+                                             tick_bits, enums, declared_objects)
     return result

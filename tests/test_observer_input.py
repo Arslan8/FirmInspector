@@ -4,7 +4,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from firminspector.cli import main
-from firminspector import runtime_observation as monitor
+from firminspector import guest_probe, runtime_observation as monitor
 
 
 def test_rebuilt_input_cannot_change_guest_after_hash(tmp_path, monkeypatch):
@@ -40,8 +40,8 @@ def test_rebuilt_input_cannot_change_guest_after_hash(tmp_path, monkeypatch):
 
     monkeypatch.setattr(monitor, "_config", configure)
     monkeypatch.setattr(monitor.shutil, "which", lambda name: name)
-    monkeypatch.setattr(monitor.subprocess, "Popen", Emulator)
-    monkeypatch.setattr(monitor.subprocess, "run", debugger)
+    monkeypatch.setattr(guest_probe.subprocess, "Popen", Emulator)
+    monkeypatch.setattr(guest_probe.subprocess, "run", debugger)
     result = monitor.observe_tasks(original)
     assert observed["config"] == observed["guest"] == b"firmware before the rebuild"
     assert result["input_sha256"] == expected

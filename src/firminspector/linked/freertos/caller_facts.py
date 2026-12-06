@@ -25,7 +25,7 @@ _STORES = {A.ARM_INS_STR, A.ARM_INS_STRB, A.ARM_INS_STRH}
 # write set kills any older register constants, including load destinations.
 _REG_ONLY = {getattr(A, "ARM_INS_" + name) for name in
              "ADD ADDW SUB SUBW ADR CMP CMN TST TEQ AND BIC EOR ORR LSL LSR ASR ROR "
-             "RSB ADC SBC MUL UXTB UXTH SXTB SXTH LDR LDRB LDRH LDRSB LDRSH "
+             "RSB ADC SBC MUL MLS UMULL UBFX UXTB UXTH SXTB SXTH LDR LDRB LDRH LDRSB LDRSH "
              "NOP".split()} | _MOVES
 _MULTI_LOADS = {A.ARM_INS_POP, A.ARM_INS_LDM, A.ARM_INS_LDMDB}
 _MULTI_STORES = {A.ARM_INS_PUSH, A.ARM_INS_STM, A.ARM_INS_STMDB}
@@ -213,7 +213,7 @@ _CALL_PRESERVED = frozenset((A.ARM_REG_R4, A.ARM_REG_R5, A.ARM_REG_R6, A.ARM_REG
 
 
 def _incoming_states(insns, roots, branches, in_it, tables, literals, immutable_word=None, *,
-                     entry_binding=None, entry_stack=None, aapcs_calls=False, transfer=_step):
+                     entry_binding=None, entry_stack=None, aapcs_calls=False, r9_preserved=False, transfer=_step):
     # A local branch target has modeled predecessors. Symbols, address-taken
     # entries and branches from outside this function can supply arbitrary state.
     states = {pc: ({}, {}) for pc in insns if pc in roots or any(src not in insns for src in branches.get(pc, ()))}
@@ -273,7 +273,8 @@ def _incoming_states(insns, roots, branches, in_it, tables, literals, immutable_
             continue
         new_regs, new_stack = regs.copy(), stack.copy()
         if aapcs_calls and ins.id == A.ARM_INS_BL:
-            new_regs = {r: v for r, v in new_regs.items() if r in _CALL_PRESERVED}
+            new_regs = {r: v for r, v in new_regs.items()
+                        if r in _CALL_PRESERVED or (r9_preserved and r == A.ARM_REG_R9)}
             new_stack.clear()
         else:
             transfer(ins, new_regs, new_stack, literals, immutable_word)

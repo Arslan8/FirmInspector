@@ -1,6 +1,6 @@
 # FirmInspector
 
-FirmInspector recovers RTOS identity, configuration, task registrations and synchronization objects from linked firmware. It can also observe actual task dispatch on a supported emulator. It uses pyelftools for ELF and optional DWARF, Capstone for Thumb decoding, and the linked-image analyses extracted from FirmBOLT. Static inspection requires Python 3.11 or newer. Only the optional execution mode requires QEMU and GDB.
+FirmInspector recovers RTOS identity, configuration, tasks, kernel objects and task-to-object relationships from linked firmware. On a supported FreeRTOS target it can also observe which task sends, receives, waits or signals on each object instance. It uses pyelftools for ELF and optional DWARF and Capstone for Thumb decoding. Static inspection requires Python 3.11 or newer. The optional execution modes use QEMU and GDB.
 
 ```sh
 python -m pip install .
@@ -16,6 +16,27 @@ profile = inspect_firmware("firmware.elf", use_dwarf=False)
 for task in profile["workload"]["tasks"]:
     print(task.get("name"), task.get("priority"), task["api"], hex(task["site"]))
 ```
+
+## Inspect the workload
+
+`workload.object_graph` identifies object creations and declarations, operations, and the tasks that can reach those operations. Each relationship carries the task registration, operation, object, operand role and the dataflow evidence connecting them. The report keeps unresolved uses and mutable-handle candidates visible. The following example lists static relationships on a linked ELF.
+
+```python
+graph = profile["workload"]["object_graph"]
+objects = {o["site"]: o for o in graph["objects"]}
+for use in graph["relationships"]:
+    obj = objects.get(use["object_site"])
+    if obj:
+        print(use["task_name"], use["operation"], obj["kind"], hex(obj["site"]), use["object_resolution"])
+```
+
+On a runnable FreeRTOS Cortex-M3 MPS2-AN385 ELF with kernel function symbols and matching task DWARF, the observer records the running actor and the actual handle passed at an API call. The report distinguishes constructor sites from individual objects and attempted operations from matched returns.
+
+```sh
+firminspector observe-workload firmware.elf --max-events 256 --timeout 12 -o workload.json
+```
+
+The FreeRTOS PollQ example creates a queue with ten two-byte entries. `QProdNB` sends to that queue, `QConsNB` receives from it, and the kernel timer queue has a separate identity. The evidence, measured coverage for FreeRTOS, ThreadX and Zephyr, and exact reproduction commands are available in the workload study. [Workload relationships and evaluation](evaluation/workload_graph/README.md)
 
 ## Observe task dispatch
 
@@ -53,7 +74,9 @@ FirmBOLT pins FirmInspector at `third_party/firminspector`. A plan may reference
 
 ## Evaluation
 
-Version 0.2.1 recovers all scored startup workload fields on the 63 FreeRTOS and 18 Zephyr primary builds with DWARF. The evaluation also checks firmware that changes a task name before registration. [Dataflow results and reproduction](evaluation/accuracy/dataflow.md)
+Version 0.3.0 evaluates task-to-object relationships separately from registration fields. [Workload graph study](evaluation/workload_graph/README.md)
+
+Version 0.2.1 recovered all previously scored task and semaphore registration or declaration fields on the 63 FreeRTOS and 18 Zephyr primary builds with DWARF. The earlier evaluation also checks firmware that changes a task name before registration. [Dataflow results and reproduction](evaluation/accuracy/dataflow.md)
 
 Version 0.2 measurements compare stripped task and semaphore recovery against the published 0.1 engine. [Accuracy report and reproduction](evaluation/accuracy/README.md)
 

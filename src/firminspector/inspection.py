@@ -13,6 +13,7 @@ from .families import identify
 from .image import Image
 from .signatures import recover
 from .workload import analyze_stream
+from .workload_zephyr import storage_declarations
 from .zephyr_objects import inspect_tables
 
 
@@ -33,11 +34,25 @@ def inspect(elf_path, *, use_dwarf=True, signature_packs=()):
         rtos = identify(im, matches)
         family = rtos["family"]
         config = infer(im, family, debug)
-        workload = analyze_stream(BytesIO(data), im.fn, family, use_dwarf=use_dwarf)
+        declared, declarations = {}, []
         if family == "Zephyr":
-            static, coverage = inspect_tables(im)
+            declared, coverage = inspect_tables(im)
+            sems = declared["semaphores"]
+            for sem in sems:
+                declarations.append(dict(site=sem["site"], storage_address=sem["object"], kind=sem["kind"],
+                                         family="semaphore", name=sem["name"], origin="static_descriptor",
+                                         evidence=sem["table_evidence"], caller_pc=None, storage_arg=None,
+                                         handle_source="argument",
+                                         attributes={"initial_count": sem["initial_count"], "limit": sem["limit"]}))
+            known = {r["storage_address"] for r in declarations}
+            if use_dwarf and im.machine == "EM_ARM" and elf.elfclass == 32 and elf.little_endian:
+                declarations.extend(r for r in storage_declarations(im) if r["storage_address"] not in known)
+        workload = analyze_stream(BytesIO(data), im.fn, family, use_dwarf=use_dwarf,
+                                  tick_bits=config.get("tick_width_bits", {}).get("value"),
+                                  declared_tasks=declared.get("tasks", ()), declared_objects=declarations)
+        if family == "Zephyr":
             workload["static_tables"] = coverage
-            for category, rows in static.items():
+            for category, rows in declared.items():
                 workload[category].extend(rows)
         priorities = [row.get("priority") for row in workload["tasks"]]
         workload["known_initial_priority_site_counts"] = {str(p): priorities.count(p) for p in sorted(set(priorities) - {None})}

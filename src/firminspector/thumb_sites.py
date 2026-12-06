@@ -19,6 +19,7 @@ from elftools.elf.elffile import ELFFile
 
 from .call_context import _private_frame, recover_forwarded
 from .linked.freertos.caller_facts import _computed_jump, _incoming_states, _it_members, _return, _step
+from .linked.freertos.switch import decode_tables
 
 
 @dataclass
@@ -74,6 +75,8 @@ class Image:
         self.sizes = {}
         self.roots = set(vectors)
         self.mode = {}
+        self.switch_tables = {}
+        self._switch_owners = set()
         if not self.supported:
             return
         section_spans = []
@@ -93,6 +96,7 @@ class Image:
                                            bool(section["sh_flags"] & 4), bool(section["sh_flags"] & 1)))
         data_sections = {i: (lo, hi) for lo, hi, i in _disjoint_extents(section_spans)
                          if i in data_sections}
+        self.writable_data_ranges = tuple(data_sections.values())
         # A one-word section also bounds the storage when symbols were stripped.
         candidates = {(lo, hi) for lo, hi in data_sections.values() if hi - lo == 4 and lo % 4 == 0}
         objects = set(candidates)
@@ -219,6 +223,52 @@ def candidate_sites(image, targets):
     return result
 
 
+def _mapped_switches(image, decoder, start):
+    """Prove cases inside an ELF-sized Thumb function using its code/data mapping symbols."""
+    if start in image._switch_owners or start not in image.sizes:
+        return
+    image._switch_owners.add(start)
+    end = start + image.sizes[start]
+    region = image.region(start, end - start)
+    if not region or region.writable:
+        return
+    body = {}
+    pc = start
+    while pc < end:
+        idx = bisect_right(image.modes, pc)
+        if not idx or image.modes[idx - 1] < region.address:
+            return
+        mode = image.mode[image.modes[idx - 1]]
+        bound = min(end, image.modes[idx]) if idx < len(image.modes) else end
+        if mode == "$t":
+            data = region.data[pc - region.address:bound - region.address]
+            for ins in decoder.disasm(data, pc):
+                body[ins.address] = ins
+                pc += ins.size
+            if pc != bound:
+                return
+        elif mode != "$d":
+            return
+        pc = bound
+
+    def read_table(addr, size):
+        idx = bisect_right(image.modes, addr)
+        bound = min(end, image.modes[idx]) if idx < len(image.modes) else end
+        if (idx and start <= addr < addr + size <= bound
+                and image.mode[image.modes[idx - 1]] == "$d"):
+            return region.data[addr - region.address:addr - region.address + size]
+        return None
+
+    branches = {ins.operands[-1].imm & 0xffffffff for ins in body.values()
+                if ins.id in (A.ARM_INS_BL, A.ARM_INS_B, A.ARM_INS_CBZ, A.ARM_INS_CBNZ)}
+    entries = branches | image.roots.intersection(body)
+    tables, refused = decode_tables(body, entries, read_table, _it_members(body))
+    # An unresolved register/table jump could bypass the bounds check.
+    if refused or any(_computed_jump(ins) and ins.address not in tables for ins in body.values()):
+        return
+    image.switch_tables.update(tables)
+
+
 def decode_function(image, decoder, start, global_seen=None, *, limit=None):
     queue = [start]
     region = image.region(start)
@@ -256,6 +306,15 @@ def decode_function(image, decoder, start, global_seen=None, *, limit=None):
                         break
                 elif ins.id in (A.ARM_INS_CBZ, A.ARM_INS_CBNZ):
                     queue.append(ins.operands[-1].imm & 0xffffffff)
+                elif limit is None and ins.id in (A.ARM_INS_TBB, A.ARM_INS_TBH):
+                    _mapped_switches(image, decoder, start)
+                    table = image.switch_tables.get(ins.address)
+                    if table:
+                        queue.extend(table[1])
+                    else:
+                        unresolved = True
+                    pc = end
+                    break
                 elif _return(ins) or _computed_jump(ins):
                     unresolved |= _computed_jump(ins)
                     if ins.cc in (A.ARM_CC_AL, A.ARM_CC_INVALID):
@@ -266,16 +325,26 @@ def decode_function(image, decoder, start, global_seen=None, *, limit=None):
     return insns, callees, unresolved
 
 
-def workload_transfer(ins, regs, stack, literals, immutable_word, *, isolated_words=(), read_at=None):
+def workload_transfer(ins, regs, stack, literals, immutable_word, *, isolated_words=(), private_frame=False,
+                      aligned_calls=(), read_at=None):
     """Track outgoing stack words across ordinary stores to distinct linked objects."""
     operands = ins.operands
     if ins.id == A.ARM_INS_STR and len(operands) == 2 and not ins.writeback and stack:
         dst = operands[1]
         if dst.type == A.ARM_OP_MEM and not dst.mem.index and not dst.subtracted:
             base = regs.get(dst.mem.base)
-            if base is not None and base + dst.mem.disp in isolated_words:
+            address = base + dst.mem.disp if base is not None else None
+            if private_frame and address in isolated_words:
                 # A plain STR changes no registers. A separately allocated word
                 # cannot contain this function's nonescaping ABI frame.
+                return
+            if ins.address in aligned_calls and address in isolated_words:
+                # SP is 8-byte aligned at the following public AAPCS
+                # interface. An aligned RAM word at the other residue cannot
+                # overlap this outgoing stack word, even if the frame escaped.
+                for offset in list(stack):
+                    if offset % 8 == address % 8:
+                        del stack[offset]
                 return
     if ins.id == A.ARM_INS_STRD and len(operands) == 3:
         pair = operands[:2]
@@ -326,7 +395,26 @@ def indirect_entries(image):
     return roots
 
 
-def workload_states(image, start, insns, read_at=None):
+def _pre_call_stores(insns, public_calls):
+    """Word stores followed by straight-line, SP-preserving setup for a public call."""
+    ending_at = {pc + ins.size: ins for pc, ins in insns.items()}
+    stores = set()
+    moves = (A.ARM_INS_MOV, A.ARM_INS_MOVW, A.ARM_INS_MOVT, A.ARM_INS_ADD, A.ARM_INS_ADDW,
+             A.ARM_INS_SUB, A.ARM_INS_SUBW)
+    for call in public_calls:
+        pc = call
+        while (ins := ending_at.get(pc)) is not None:
+            args = ins.operands
+            if ins.id == A.ARM_INS_STR and not ins.writeback:
+                stores.add(ins.address)
+            elif not (ins.id in moves and args[0].type == A.ARM_OP_REG
+                      and A.ARM_REG_R0 <= args[0].reg <= A.ARM_REG_R12):
+                break
+            pc = ins.address
+    return stores
+
+
+def workload_states(image, start, insns, read_at=None, public_calls=()):
     """Evaluate the caller with a policy for loading words from guest memory."""
     literal = {}
     for pc, ins in insns.items():
@@ -336,10 +424,12 @@ def workload_states(image, start, insns, read_at=None):
                 value = image.word(((pc + 4) & ~3) + op.mem.disp)
                 if value is not None:
                     literal[pc] = value
-    isolated = image.isolated_data_words if image.isolated_data_words and _private_frame(insns) else ()
-    transfer = partial(workload_transfer, isolated_words=isolated, read_at=read_at)
+    private = bool(image.isolated_data_words) and _private_frame(insns)
+    transfer = partial(workload_transfer, isolated_words=image.isolated_data_words, private_frame=private, read_at=read_at,
+                       aligned_calls=_pre_call_stores(insns, public_calls))
     return _incoming_states(insns, {start}, {}, _it_members(dict(sorted(insns.items()))),
-                            {}, literal, immutable_word=image.word, aapcs_calls=True, transfer=transfer)
+                            image.switch_tables, literal, immutable_word=image.word, aapcs_calls=True,
+                            r9_preserved=image.r9_preserved, transfer=transfer)
 
 
 def find_calls(image, apis, requested, task_entries):
@@ -378,7 +468,12 @@ def find_calls(image, apis, requested, task_entries):
                  (insns[pc].operands[0].imm & 0xffffffff) == potential[pc]]
         if not sites:
             continue
-        states = workload_states(image, start, insns) if not unresolved_jump else {}
+        # Stack alignment at a public ABI boundary only constrains a path
+        # that must actually reach that boundary, not a predicated call.
+        conditional = _it_members(dict(sorted(insns.items())))
+        public_calls = [pc for pc, _ in sites if insns[pc].id == A.ARM_INS_BL and pc not in conditional
+                        and insns[pc].cc in (A.ARM_CC_AL, A.ARM_CC_INVALID)]
+        states = workload_states(image, start, insns, public_calls=public_calls) if not unresolved_jump else {}
         for site, dst in sites:
             if site in found or start == dst:
                 continue

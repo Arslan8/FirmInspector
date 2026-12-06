@@ -31,7 +31,7 @@ def _thread(im, addr, data, stride, name):
     return dict(site=addr,object=owner,entry=entry & ~1,entry_name=im.fn.get(entry & ~1),
                 name=runtime_name or desc_name,priority=priority,api="K_THREAD_DEFINE",
                 origin="static_descriptor",scope="unknown",evidence="zephyr_thread_initializer",
-                stack=stack,stack_size=size)
+                stack=stack,stack_size=size,entry_args=rest[:3])
 
 
 def _sem(im, addr, data, stride, name):
