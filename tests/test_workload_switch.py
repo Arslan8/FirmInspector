@@ -8,13 +8,19 @@ from capstone import Cs, CS_ARCH_ARM, CS_MODE_MCLASS, CS_MODE_THUMB
 from firminspector.thumb_sites import Image, decode_function
 
 
-@pytest.mark.parametrize("guard,alternate,member,expected", [
-    ("cmp r0,#1\nbhi done", "", "handler", True),
-    ("nop\nnop", "", "handler", False),
-    ("cmp r0,#1\nbhi done", "bne dispatch", "handler", False),
-    ("cmp r0,#1\nbhi done", "", "fake_call", False),
+@pytest.mark.parametrize("guard,alternate,index,member,expected", [
+    ("cmp r0,#1\nbhi done", "", "r0", "handler", True),
+    ("nop\nnop", "", "r0", "handler", False),
+    ("cmp r0,#1\nbhi done", "bne dispatch", "r0", "handler", False),
+    ("cmp r0,#1\nbhi done", "", "r0", "fake_call", False),
+    ("mov r1,r0\nstr r1,[sp]\ncmp r0,#1\nbhi done\nldr r1,[sp]", "", "r1", "handler", True),
+    ("str r0,[sp]\ncmp r0,#1\nbhi done\nldr r1,[sp,#4]", "", "r1", "handler", False),
+    ("mov r1,r2\nstr r1,[sp]\ncmp r0,#1\nbhi done\nldr r1,[sp]", "", "r1", "handler", False),
+    ("mov r1,r0\nspill: str r1,[sp]\ncmp r0,#1\nbhi done\nldr r1,[sp]", "bne spill", "r1", "handler", False),
+    ("it eq\nmoveq r1,r0\nstr r1,[sp]\ncmp r0,#1\nbhi done\nldr r1,[sp]", "", "r1", "handler", False),
+    ("str r0,[sp]\ncmp r0,#1\nbhi done\nstr r2,[sp]\nldr r1,[sp]", "", "r1", "handler", False),
 ])
-def test_mapped_switch_requires_guard_and_code_boundaries(tmp_path, guard, alternate, member, expected):
+def test_mapped_switch_requires_guard_and_code_boundaries(tmp_path, guard, alternate, index, member, expected):
     cc = shutil.which("arm-none-eabi-gcc")
     if not cc:
         pytest.skip("requires GNU Arm embedded compiler")
@@ -29,10 +35,11 @@ def test_mapped_switch_requires_guard_and_code_boundaries(tmp_path, guard, alter
 .thumb_func
 start:
     push {{lr}}
+    sub sp,#8
     {alternate}
     {guard}
 dispatch:
-    tbb [pc,r0]
+    tbb [pc,{index}]
 table:
     .byte (handler-table)/2, ({member}-table)/2
 fake_call:
@@ -40,6 +47,7 @@ fake_call:
 handler:
     bl xEventGroupCreate
 done:
+    add sp,#8
     pop {{pc}}
 .size start, .-start
 .global xEventGroupCreate

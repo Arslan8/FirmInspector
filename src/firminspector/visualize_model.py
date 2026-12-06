@@ -40,6 +40,14 @@ def _static(report, view):
     view["family"] = report["rtos"].get("family") or "Unknown"
     view["status"] = graph.get("coverage") or workload.get("coverage") or "static"
     view["configuration"] = report.get("configuration", {})
+    startup = workload.get("scheduler_startup", {})
+    if startup.get("status") == "blocked_main_call":
+        chain = ["main", *(call["callee"] for call in _rows(startup, "blocking_calls"))]
+        view["startup_note"] = (
+            f"On normal control flow, main cannot reach its call to {startup['scheduler']} "
+            f"at {_hex(startup['site'])}. {' → '.join(chain)} reaches a permanent loop at {_hex(startup['loop_pc'])}. "
+            "The graph describes code present in this firmware."
+        )
     image, debug = report.get("input", {}), report.get("debug", {})
     _metadata(view, {"Architecture": image.get("machine"), "ELF class": image.get("elf_class"),
                      "Byte order": image.get("endianness"), "SHA-256": image.get("sha256"),
@@ -71,11 +79,22 @@ def _static(report, view):
     for site, obj in records.items():
         _integer(site, "object site")
         kind = obj.get("kind") or obj.get("family") or "unknown"
-        title = obj.get("name") or f"{_label(kind)} at {_hex(site)}"
-        subtitle = " · ".join([_label(kind), _hex(site)])
+        names = obj.get("registry_names") or obj.get("handle_symbols") or []
+        title = obj.get("name") or (names[0] if len(names) == 1 else None) or f"{_label(kind)} at {_hex(site)}"
+        aliases = [symbol for symbol in obj.get("handle_symbols", []) if symbol != title]
+        subtitle = " · ".join([_label(kind), *aliases, _hex(site)])
         objects[site] = _node(f"o-{site}", title, subtitle, kind, obj)
     view["tasks"] = list(tasks.values())
     view["objects"] = list(objects.values())
+    for context in _rows(graph, "creation_contexts"):
+        task = tasks.get(context["task_site"])
+        obj = objects.get(context["object_site"])
+        if task is None or obj is None:
+            raise ValueError("Creation context references a missing task or object site")
+        fields = dict(context, operation_site=context["object_site"], api=obj["details"].get("api"),
+                      caller=obj["details"].get("caller"))
+        view["links"].append(dict(task=task["id"], object=obj["id"], action="create", evidence="Creation call",
+                                  category="direct", details=fields))
     operations = {row["site"]: row for row in _rows(graph, "operations")}
     for group in ("relationships", "unresolved"):
         for row in _rows(graph, group):
@@ -90,9 +109,13 @@ def _static(report, view):
             fields = dict(row)
             if row.get("operation_site") in operations:
                 fields["operation_site_details"] = operations[row["operation_site"]]
+            evidence = _label(reason)
+            handle = row.get("evidence", {}).get("handle_resolution")
+            if handle and not task and obj:
+                evidence += " · " + _label(handle)
             view["links"].append(dict(task=task and task["id"], object=obj and obj["id"],
                                       targetTask=target and target["id"], action=row["operation"],
-                                      evidence=_label(reason), category=category, details=fields))
+                                      evidence=evidence, category=category, details=fields))
 
 
 def _dispatch(report, view):

@@ -91,3 +91,33 @@ def test_graph_preserves_uncertainty_and_does_not_merge_missing_endpoints(open_r
     page.locator("#graph-evidence").select_option("unresolved")
     targets = page.locator(".graph-edge").evaluate_all("edges => edges.map(e => e.dataset.target)")
     assert len(targets) == len(set(targets)) == 2
+
+
+def test_one_report_explains_created_objects_and_partially_resolved_uses(open_report):
+    task = dict(name="worker", entry=100, site=2)
+    queue = dict(kind="queue", family="queue", api="queue_create", attributes=dict(length=10, item_size_bytes=4))
+    graph = dict(objects=[dict(queue, site=10, handle_symbols=["localQueue"], caller="run_worker",
+                               handle_checks=[dict(kind="null_check", site=44)]),
+                          dict(queue, site=12, registry_names=["Commands"], caller="setup")],
+                 creation_contexts=[dict(task_site=2, object_site=10, call_path=[])],
+                 operations=[dict(site=80, operation="send", caller="send_command")],
+                 unresolved=[dict(task_site=None, operation_site=80, object_site=12, operation="send",
+                                  object_resolution="no_direct_task_path",
+                                  evidence=dict(handle_resolution="mutable_handle_slot_candidate"))])
+    startup = dict(status="blocked_main_call", scheduler="start_scheduler", site=88,
+                   blocking_calls=[dict(caller="main", site=84, callee="halt")], loop_pc=400)
+    page = open_report(dict(rtos={"family": "FreeRTOS"}, workload=dict(tasks=[task], object_graph=graph,
+                                                                       scheduler_startup=startup)))
+    details = page.locator("#graph-details")
+    for phrase in ("localQueue", "Commands", "10 entries × 4 B", "Creation site in run_worker",
+                   "Handle checked for null at 0x2c.", "No RTOS API use linked to this object after creation.",
+                   "send (candidate)"):
+        playwright.expect(details).to_contain_text(phrase)
+    playwright.expect(page.locator("#notice")).to_contain_text("main cannot reach its call to start_scheduler")
+    creation = page.locator('.graph-edge[data-source="t-2"][data-target="o-10"]')
+    creation.press("Space")
+    playwright.expect(details).to_contain_text("Creation call")
+    use = page.locator('.graph-edge[data-target="o-12"]')
+    use.press("Space")
+    playwright.expect(details).to_contain_text("send_command · Task unresolved")
+    playwright.expect(details).to_contain_text("Mutable handle slot candidate")

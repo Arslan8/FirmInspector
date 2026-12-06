@@ -17,7 +17,8 @@ def main(argv=None):
     inspect.add_argument("--no-dwarf", action="store_true")
     inspect.add_argument("--signatures", type=Path, action="append", default=[],
                          help="additional independently built kernel-object signature pack")
-    inspect.add_argument("-o", "--output", type=Path)
+    output_help = "write JSON, or use an .html suffix for one standalone interactive report"
+    inspect.add_argument("-o", "--output", type=Path, help=output_help)
     visualize = commands.add_parser("visualize", help="turn an inspection or observation JSON report into offline HTML")
     visualize.add_argument("report", type=Path, help="FirmInspector report (.json or .json.gz)")
     visualize.add_argument("-o", "--output", type=Path, help="HTML output (default: beside the input, with .html suffix)")
@@ -30,7 +31,7 @@ def main(argv=None):
         command.add_argument("--qemu", default="qemu-system-arm")
         command.add_argument("--gdb", default="gdb-multiarch")
         command.add_argument("--timeout", type=float, default=20.0, help="wall-clock time limit in seconds")
-        command.add_argument("-o", "--output", type=Path)
+        command.add_argument("-o", "--output", type=Path, help=output_help)
     args = parser.parse_args(argv)
     try:
         if args.command == "visualize":
@@ -48,11 +49,15 @@ def main(argv=None):
         else:
             report = inspect_firmware(args.elf, use_dwarf=not args.no_dwarf,
                                       signature_packs=args.signatures)
-        encoded = json.dumps(report, indent=2, sort_keys=True, allow_nan=False) + "\n"
-        if args.output:
-            args.output.write_text(encoded, encoding="utf-8")
+        if args.output and args.output.suffix.lower() == ".html":
+            from .visualize import export_html
+            export_html(report, args.elf, args.output)
         else:
-            sys.stdout.write(encoded)
+            encoded = json.dumps(report, indent=2, sort_keys=True, allow_nan=False) + "\n"
+            if args.output:
+                args.output.write_text(encoded, encoding="utf-8")
+            else:
+                sys.stdout.write(encoded)
     except (ValueError, ELFError, OSError) as error:
         parser.exit(2, f"firminspector: {error}\n")
     if args.command in ("observe-tasks", "observe-workload") and report["status"] != "completed_window":

@@ -200,7 +200,10 @@
     summary.append(el("span", "action", pretty(link.action)), badge(link.category));
     const loc = link.details?.operation_site;
     if (Number.isSafeInteger(loc) && loc >= 0) summary.append(el("span", "entity-count", "0x" + loc.toString(16)));
-    row.append(summary, disclosure(link.evidence || "Evidence details", () => fields(Object.entries(link.details))));
+    row.append(summary);
+    const caller = link.details?.operation_site_details?.caller || link.details?.caller;
+    if (caller) row.append(el("p", "subline", caller + (!link.task ? " · Task unresolved" : "")));
+    row.append(disclosure(link.evidence || "Evidence details", () => fields(Object.entries(link.details))));
     return row;
   }
   function paginated(list, make, caption) {
@@ -396,6 +399,10 @@
     byId("status").classList.add("warning");
     const detail = report.metadata.find((r) => r.label === "Status detail")?.value;
     byId("notice").textContent = [label(report.status), detail].filter(Boolean).join(" · ");
+    byId("notice").hidden = false;
+  }
+  if (report.startup_note) {
+    byId("notice").append(el("p", "", report.startup_note));
     byId("notice").hidden = false;
   }
   byId("actor-metric").textContent = actorPlural;

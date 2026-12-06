@@ -262,7 +262,7 @@ def _mapped_switches(image, decoder, start):
     branches = {ins.operands[-1].imm & 0xffffffff for ins in body.values()
                 if ins.id in (A.ARM_INS_BL, A.ARM_INS_B, A.ARM_INS_CBZ, A.ARM_INS_CBNZ)}
     entries = branches | image.roots.intersection(body)
-    tables, refused = decode_tables(body, entries, read_table, _it_members(body))
+    tables, refused = decode_tables(body, entries, read_table, _it_members(body), stack_spills=True)
     # An unresolved register/table jump could bypass the bounds check.
     if refused or any(_computed_jump(ins) and ins.address not in tables for ins in body.values()):
         return

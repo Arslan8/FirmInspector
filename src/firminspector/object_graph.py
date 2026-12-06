@@ -46,9 +46,17 @@ def build_graph(image, calls, tasks, task_apis, catalog, tick_bits, stream_enums
     for pc, owner, target, words, contexts, _ in calls:
         api = targets.get(target)
         caller = targets.get(owner)
-        if api not in services or caller in services or caller in task_apis:
+        if api not in services or caller in task_apis:
             continue
         row = dict(site=pc, caller_pc=owner, caller=caller, target=target, api=api)
+        if caller in services:
+            outer = catalog.CREATORS.get(caller) or catalog.OPERATIONS[caller]
+            inner = catalog.OPERATIONS.get(api)
+            if not inner or inner.family == outer.family:
+                continue
+            # A timer command sending on a queue is a use of a distinct resource.
+            # Preserve its implementation context even without a known calling task.
+            row["origin"] = "kernel_service_implementation"
         if contexts:
             row["argument_callers"] = {str(index): sites for index, sites in contexts.items()}
         if api in catalog.CREATORS:
@@ -75,6 +83,8 @@ def build_graph(image, calls, tasks, task_apis, catalog, tick_bits, stream_enums
             # width withhold FreeRTOS scalar attributes that may shift or widen.
             layout = () if catalog is workload_apis and not narrow_tick else words
             action, attrs = catalog.describe_operation(api, layout)
+            if api == "vQueueAddToRegistry" and (name := image.string(words[1])):
+                attrs["registry_name"] = name
             operations.append(dict(row, operation=action, family=spec.family, attributes=attrs,
                                    from_isr=spec.from_isr, handle_args=spec.handle_args, roles=spec.roles))
 
@@ -86,6 +96,14 @@ def build_graph(image, calls, tasks, task_apis, catalog, tick_bits, stream_enums
     by_api = {r["site"]: r for r in operations}
     by_id = {r["site"]: r for r in objects}
     if catalog is workload_apis:
+        registry = {}
+        for edge in (*graph["relationships"], *graph["unresolved"]):
+            if edge["object_site"] in by_id and edge["operation"] == "register_name":
+                name = by_api[edge["operation_site"]]["attributes"].get("registry_name")
+                if name:
+                    registry.setdefault(edge["object_site"], set()).add(name)
+        for site, names in registry.items():
+            by_id[site]["registry_names"] = sorted(names)
         for edge in graph["relationships"]:
             op, obj = by_api[edge["operation_site"]], by_id.get(edge["object_site"])
             if obj and op["operation"] in ("send", "receive", "overwrite") and obj["kind"] in ("mutex", "recursive_mutex", "binary", "counting"):

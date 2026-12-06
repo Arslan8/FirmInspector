@@ -167,15 +167,42 @@ def _relevant_callers(image, targets, owners):
     return result
 
 
+def _checked_local_return(body, states, pc):
+    """Require a returned value, optionally copied through registers or fresh frame words."""
+    ins = body[pc]
+    value = states[pc].get(ins.operands[0].reg)
+    if not isinstance(value, _Handle):
+        return None
+    cursor = value.creation_pc + body[value.creation_pc].size
+    while cursor < pc:
+        step = body.get(cursor)
+        state = states.get(cursor)
+        if not step or state is None:
+            return None
+        if step.id in (A.ARM_INS_LDR, A.ARM_INS_STR):
+            mem = step.operands[-1]
+            if mem.type != A.ARM_OP_MEM or mem.mem.index or step.writeback:
+                return None
+            base = state.get(mem.mem.base)
+            sp = state.get(A.ARM_REG_SP)
+            if (not isinstance(base, _Stack) or not isinstance(sp, _Stack) or
+                    not sp.offset <= base.offset + mem.mem.disp <= -4):
+                return None
+        elif step.id != A.ARM_INS_MOV or any(op.type != A.ARM_OP_REG for op in step.operands):
+            return None
+        cursor += step.size
+    return value.creation_pc if cursor == pc else None
+
+
 def object_relationships(image, calls, tasks, objects, operations):
     """Relate each registration separately to operations through direct guest control flow."""
     objects_at = {r["site"]: r for r in objects}
     uses_at = {r["site"]: r for r in operations}
-    graph = dict(relationships=[], unresolved=[], handle_stores=[], traversal_limits=[],
+    graph = dict(relationships=[], unresolved=[], creation_contexts=[], handle_stores=[], traversal_limits=[],
                  interpretation="Possible direct control flow per task registration; object IDs are creation sites. "
                                 "Mutable globals, frame words and pvPortMalloc parameter fields give candidate "
                                 "producers. Repeated instances from one allocation site share its static identity.")
-    if not operations:
+    if not (operations or objects):
         return graph
     actor_rows = [t for t in tasks if t.get("entry") is not None]
     subject_at = {r[0]: r for r in calls}
@@ -190,10 +217,12 @@ def object_relationships(image, calls, tasks, objects, operations):
                 any(lo <= address and address + 4 <= hi for lo, hi in data_ranges))
 
     named = set(image.functions) | entry_points | {r[1] for r in calls}
-    eligible = _relevant_callers(image, named, {use["caller_pc"] for use in operations})
+    creators = {obj["site"]: obj["caller_pc"] for obj in objects if obj.get("caller_pc") is not None}
+    eligible = _relevant_callers(image, named, {use["caller_pc"] for use in operations} | set(creators.values()))
     md = Cs(CS_ARCH_ARM, CS_MODE_THUMB | CS_MODE_MCLASS)
     md.detail = True
     flash = _Flash(image)
+    indirect_callers = set()
     frame_parameters = {}
     heap_writers = defaultdict(lambda: defaultdict(set))
     creator_owners = {r["caller_pc"] for r in objects if r.get("caller_pc") is not None}
@@ -275,6 +304,11 @@ def object_relationships(image, calls, tasks, objects, operations):
         frame_words = defaultdict(lambda: defaultdict(list))
         for pc, state in states.items():
             ins = body[pc]
+            if (not incomplete and owner in creator_owners and ins.id in (A.ARM_INS_CBZ, A.ARM_INS_CBNZ)):
+                checked = _checked_local_return(body, states, pc)
+                if checked in objects_at:
+                    obj = objects_at[checked]
+                    obj.setdefault("handle_checks", []).append(dict(kind="null_check", site=pc, instruction=ins.mnemonic))
             if ins.id in (A.ARM_INS_BL, A.ARM_INS_B):
                 dst = direct_target(ins)
                 if dst is not None and (ins.id == A.ARM_INS_BL or dst not in body):
@@ -282,7 +316,10 @@ def object_relationships(image, calls, tasks, objects, operations):
                     # a forwarded word will use its symbolic value.
                     transfers[pc] = (dst, tuple(_word(state, i) for i in range(11)))
             if ins.id == A.ARM_INS_BLX:
-                incomplete = True
+                # An indirect call has an unknown callee, but its normal
+                # return PC is known. The transfer already clobbers its AAPCS
+                # volatile state. Keep the missing call-graph edge visible.
+                indirect_callers.add(owner)
             # Record every identifiable write intersecting a frame word. A single
             # formal-argument source is a candidate after a call may have modified
             # the spill. An observed conflicting writer rules out that candidate.
@@ -482,6 +519,7 @@ def object_relationships(image, calls, tasks, objects, operations):
         return None, "unknown_handle", {}
 
     seen_uses, recorded = set(), set()
+    creation_pairs = set()
     for task in actor_rows:
         site, entry = task["site"], task["entry"]
         registered = subject_at.get(site)
@@ -518,7 +556,13 @@ def object_relationships(image, calls, tasks, objects, operations):
             if incomplete:
                 graph["traversal_limits"].append(dict(task_site=site, caller_pc=owner,
                                                       reason="unresolved_control_transfer"))
+            if owner in indirect_callers:
+                graph["traversal_limits"].append(dict(task_site=site, caller_pc=owner,
+                                                      reason="unresolved_indirect_callee"))
             for pc, (dst, raw) in transfers.items():
+                if pc in creators and (site, pc) not in creation_pairs:
+                    creation_pairs.add((site, pc))
+                    graph["creation_contexts"].append(dict(task_site=site, object_site=pc, call_path=list(path)))
                 use = uses_at.get(pc)
                 if use is None:
                     if dst not in opaque and image.code(dst) and (eligible is None or dst in eligible):
@@ -561,7 +605,19 @@ def object_relationships(image, calls, tasks, objects, operations):
                             evidence=evidence))
     for use in operations:
         if use["site"] not in seen_uses:
-            graph["unresolved"].append(dict(task_site=None, task_entry=None, task_name=None,
-                operation_site=use["site"], operation=use["operation"], object_site=None,
-                object_resolution="no_direct_task_path", evidence={"caller_pc": use["caller_pc"]}))
+            owner = use["caller_pc"]
+            transfers, _, incomplete = summary(owner)
+            transfer = transfers.get(use["site"])
+            row = dict(task_site=None, task_entry=None, task_name=None, operation_site=use["site"],
+                       operation=use["operation"], object_site=None, object_resolution="no_direct_task_path")
+            # A missing actor does not invalidate local handle evidence. No
+            # caller arguments or task-specific state are available here.
+            for n, idx in enumerate(use["handle_args"]):
+                role = (use.get("roles") or ("handle",) * len(use["handle_args"]))[n]
+                value = forwarded(transfer[1][idx], (), owner) if transfer and not incomplete else None
+                obj, resolution, evidence = binding(value, use, role)
+                graph["unresolved"].append(dict(row, handle_arg=idx, role=role, object_site=obj,
+                    evidence=dict(caller_pc=owner, handle_resolution=resolution, **evidence)))
+            if not use["handle_args"]:
+                graph["unresolved"].append(dict(row, evidence={"caller_pc": owner}))
     return graph

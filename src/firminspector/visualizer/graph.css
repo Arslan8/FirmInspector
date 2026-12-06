@@ -44,6 +44,8 @@
 #graph-details .empty { padding: 0; }
 #graph-details .entity-link { display: block; margin: 8px 0; font-size: 13px; line-height: 1.45; }
 #graph-details .entity-link:after { content: " ›"; }
+#graph-details .graph-object-use { margin: 0 0 14px; padding-bottom: 11px; border-bottom: 1px solid var(--line); }
+.graph-object-use p { margin: 4px 0; font-size: 13px; }
 #graph-details > div > .entity-link { width: 100%; margin: 0; padding: 7px 0; border-bottom: 1px solid var(--line); }
 .graph-node, .graph-edge { cursor: pointer; outline: 0; }
 .graph-node-body { stroke-width: 1.4; }

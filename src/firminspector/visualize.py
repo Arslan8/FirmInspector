@@ -21,15 +21,19 @@ def default_output(source):
 def write_report(input_path, output_path):
     """Read and validate the complete input before creating or replacing the HTML."""
     source, output = Path(input_path), Path(output_path)
-    if source.resolve() == output.resolve() or (output.exists() and output.samefile(source)):
-        raise ValueError("choose a different HTML path to preserve the input report")
-
     opener = gzip.open if source.suffix.lower() == ".gz" else open
     try:
         with opener(source, "rt", encoding="utf-8-sig") as stream:
             report = json.load(stream)
     except (EOFError, zlib.error) as error:
         raise ValueError(f"could not decompress {source.name}: {error}") from error
+    return export_html(report, source, output)
+
+
+def export_html(report, source, output):
+    """Write the same self-contained page from a fresh or previously saved report."""
+    if source.resolve() == output.resolve() or (output.exists() and output.samefile(source)):
+        raise ValueError("choose a different HTML path to preserve the input")
     model = normalize_report(report, source.name)
     # This element is raw text to the HTML parser, even with type=application/json.
     # Escaping '<' prevents a report string from terminating the script element.

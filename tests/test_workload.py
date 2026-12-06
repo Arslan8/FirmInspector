@@ -139,6 +139,16 @@ def test_loop_branch_meet_and_nested_api(program, strip):
     assert [s["new_priority"] for s in profile["priority_change_sites"]] == [7]
 
 
+def test_cli_exports_one_html_directly_from_elf(program, tmp_path):
+    from firminspector.cli import main
+    output = tmp_path / "workload.html"
+    assert main(["inspect", str(program[0]), "-o", str(output)]) == 0
+    assert list(tmp_path.iterdir()) == [output]
+    html = output.read_text()
+    assert '<section id="graph-view"' in html and '<section id="workload-view"' in html
+    assert hashlib.sha256(program[0].read_bytes()).hexdigest() in html
+
+
 def test_stripped_without_api_anchors_abstains(program):
     result = analyze_workload(program[1], {}, "FreeRTOS")
     assert result["coverage"] == "no_identified_creation_api"

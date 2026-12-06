@@ -110,6 +110,7 @@ _operations("queue", "xQueueGenericSend", "send", result="pass", copy_position=3
 _operations("queue", "xQueueGenericSendFromISR", "send", result="pass", copy_position=3)
 _operations("queue", "xQueueReceive", "receive", result="pass", wait_ticks=2)
 _operations("queue", "xQueueReceiveFromISR", "receive", result="pass")
+_operations("queue", "vQueueWaitForMessageRestricted", "wait_for_message", wait_ticks=1)
 _operations("queue", "xQueuePeek", "peek", result="pass", wait_ticks=2)
 _operations("queue", "xQueuePeekFromISR", "peek", result="pass")
 _operations("queue", "xQueueTakeMutexRecursive xQueueSemaphoreTake", "take", result="pass", wait_ticks=1)

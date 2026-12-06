@@ -38,16 +38,23 @@ firminspector observe-workload firmware.elf --max-events 256 --timeout 12 -o wor
 
 The FreeRTOS PollQ example creates a queue with ten two-byte entries. `QProdNB` sends to that queue, `QConsNB` receives from it, and the kernel timer queue has a separate identity. The evidence, measured coverage for FreeRTOS, ThreadX and Zephyr, and exact reproduction commands are available in the workload study. [Workload relationships and evaluation](tests/evaluation/workload_graph/README.md)
 
-## Explore a JSON report in your browser
+## Explore the workload in your browser
 
-Run `visualize` on the output of `inspect`, `observe-workload`, or `observe-tasks`. It writes a single interactive HTML file that opens offline and can be shared as-is.
+Inspect an ELF directly into one standalone HTML file. Open that file in your browser to see the graph, object summaries and evidence together.
 
 ```sh
-firminspector visualize profile.json -o profile.html
+firminspector inspect firmware.axf -o firmware.html
+```
+
+If you already have a JSON report from `inspect`, `observe-workload`, or `observe-tasks`, use the same viewer without analyzing the ELF again.
+
+```sh
 firminspector visualize workload.json -o workload.html
 ```
 
 Reports with relationships open in **Graph**. Each task or object has its own node. In FreeRTOS PollQ, the lines from `QProdNB` and `QConsNB` meet at the same queue. Select a connection to see the actions and evidence behind it, or select a node to explore its connections. Edges run from the actor performing the operation to its target, including when a task receives from a queue.
+
+In static reports an object represents a creation site or declaration. An allocation site can execute zero times or many times. Queue details show the creating function, recovered handle names and linked operations. A kernel API can use an identified queue even when its calling task is unknown. A registered task can contain call sites even when the scheduler never starts. When a direct non-returning call blocks `main`'s scheduler call, the report shows the call chain and stop address.
 
 Use **Workload** to drill into a single task or object, or **All relationships** for a searchable table. Static reports distinguish direct links, mutable-handle candidates and unresolved uses. Execution reports show observed actors and outcomes within the recorded window. Task-dispatch reports open on the recorded contexts. To add the Graph tab to an older HTML export, run `visualize` again on the saved JSON.
 

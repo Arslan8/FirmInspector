@@ -54,10 +54,11 @@ function createWorkloadGraph(report, root, openNode, linkRecord) {
   function endpoint(id, row, actor) {
     if (nodes.has(id)) return nodes.get(id);
     // Absence of identity is local to this operand of this evidence record.
+    const caller = actor && report.links[row].details?.operation_site_details?.caller;
     return addNode({
       id: "missing-" + (actor ? "actor-" : "target-") + row,
-      label: actor ? "Unresolved actor" : "Unresolved target",
-      subtitle: "Relationship record " + (row + 1), kind: "unknown"
+      label: caller || (actor ? "Unresolved actor" : "Unresolved target"),
+      subtitle: caller ? "Task unresolved" : "Relationship record " + (row + 1), kind: "unknown"
     }, "unknown", actor ? 0 : 1, true);
   }
   report.links.forEach((record, i) => {
@@ -237,6 +238,46 @@ function createWorkloadGraph(report, root, openNode, linkRecord) {
     size();
   }
 
+  function describeObject(node, uses) {
+    const block = html("div", "", "graph-object-use");
+    const {caller, attributes = {}} = node.details;
+    const parts = [];
+    if (Number.isInteger(attributes.length) && Number.isInteger(attributes.item_size_bytes)) {
+      parts.push(units(attributes.length, "entry", "entries") + " × " + number(attributes.item_size_bytes) + " B");
+    }
+    if (caller) parts.push("Creation site in " + caller);
+    if (parts.length) block.append(html("p", parts.join(" · "), "subline"));
+    const checks = (node.details.handle_checks ?? []).filter((check) => check.kind === "null_check");
+    if (checks.length) {
+      const locations = checks.slice(0, 3).map((check) => "0x" + check.site.toString(16));
+      if (checks.length > locations.length) locations.push("+" + (checks.length - locations.length) + " more");
+      block.append(html("p", "Handle checked for null at " + locations.join(", ") + "."));
+    }
+    const callers = new Map();
+    for (const edge of uses) {
+      for (const record of edge.records) {
+        if (record.action === "create") continue;
+        const callerSite = record.details.operation_site_details;
+        const key = record.task ?? callerSite?.caller_pc ?? edge.source.id;
+        if (!callers.has(key)) {
+          const label = record.task ? edge.source.label : (callerSite?.caller ? callerSite.caller + " (task unresolved)" : "Unresolved actor");
+          callers.set(key, {label, actions: new Set()});
+        }
+        const candidate = record.category === "candidate" || record.details.evidence?.handle_resolution?.endsWith("_candidate");
+        callers.get(key).actions.add(pretty(record.action) + (candidate ? " (candidate)" : ""));
+      }
+    }
+    if (!callers.size) block.append(html("p", "No RTOS API use linked to this object after creation."));
+    const rows = [...callers.values()];
+    for (const {label, actions} of rows.slice(0, 5)) {
+      const line = html("p", "");
+      line.append(html("strong", label), document.createTextNode(" · " + [...actions].join(", ")));
+      block.append(line);
+    }
+    if (rows.length > 5) block.append(html("p", units(rows.length - 5, "additional caller") + " in the graph.", "subline"));
+    return block;
+  }
+
   function renderDetails() {
     const node = visibleNodes.find((item) => item.id === selected);
     const edge = edges.find((item) => item.id === selected);
@@ -254,6 +295,17 @@ function createWorkloadGraph(report, root, openNode, linkRecord) {
     }
     details.replaceChildren();
     if (!node && !edge) {
+      if (report.mode === "static" && !search.value.trim() && !evidence.value && report.objects.length) {
+        details.append(html("h3", "Object use"));
+        const uses = new Map(report.objects.map((object) => [object.id, []]));
+        for (const item of edges) uses.get(item.target.id)?.push(item);
+        for (const object of report.objects.slice(0, 5)) {
+          details.append(button(object.label, () => choose(object.id)), describeObject(object, uses.get(object.id)));
+        }
+        if (report.objects.length > 5) details.append(html("p", "Showing 5 of " + number(report.objects.length) +
+          " objects. Search the graph to find another.", "subline"));
+        return;
+      }
       details.append(html("h3", "Explore connections"), html("p",
         "Select an item or connection to inspect its evidence. Arrows point from the acting context to the target.",
         "subline"));
@@ -275,6 +327,9 @@ function createWorkloadGraph(report, root, openNode, linkRecord) {
     details.append(html("div", node ? pretty(node.kind) : "Connection", "type-label"), heading);
     if (node) {
       details.append(html("p", node.subtitle + (node.synthetic ? "" : " · " + node.id), "subline"));
+      if (report.mode === "static" && node.group === "object" && !search.value.trim() && !evidence.value) {
+        details.append(describeObject(node, incident));
+      }
       if (!node.synthetic) details.append(button("Open in workload", () => openNode(node.id)));
       details.append(html("h4", units(incident.length, "connection")));
     } else {

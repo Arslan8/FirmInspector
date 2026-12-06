@@ -181,6 +181,36 @@ function reach_task
  add sp,#16
  pop {r4,pc}
 endfunc reach_task
+function configure_queue
+ push {r4,lr}
+ sub sp,#8
+ create
+ str r0,[sp,#4]
+ ldr r0,[sp,#4]
+ cbz r0,init_done
+ ldr r1,=configured_slot
+ str r0,[r1]
+ ldr r0,[r1]
+ cbz r0,init_done
+ bl xQueueGenericSend
+ ldr r3,=opaque
+ task callback_task,CBname
+init_done:
+ add sp,#8
+ pop {r4,pc}
+ .ltorg
+endfunc configure_queue
+function callback_task
+ push {r4,lr}
+ mov r4,r0
+ ldr r0,=configured_slot
+ ldr r0,[r0]
+ bl xQueueReceive
+ blx r4
+ bl xQueueGenericSend
+ pop {r4,pc}
+ .ltorg
+endfunc callback_task
 function event_task
  push {lr}
  ldr r0,=control
@@ -210,11 +240,15 @@ Fname: .asciz "frame_child"
 Sname: .asciz "spill_child"
 Hname: .asciz "heap_child"
 Rname: .asciz "reach_task"
+CBname: .asciz "callback_task"
 .section .bss,"aw",%nobits
 .align 2
 .type slot,%object
 slot: .space 4
 .size slot,.-slot
+.type configured_slot,%object
+configured_slot: .space 4
+.size configured_slot,.-configured_slot
 .global control
 .type control,%object
 control: .space 4
@@ -239,6 +273,26 @@ def test_shared_function_receives_the_handle_of_its_registration(firmware):
     missing, = [r for r in graph["unresolved"] if r["task_name"] == "ambiguous"]
     assert missing["object_site"] is None
     assert missing["evidence"]["candidate_object_sites"] == sites[2:]
+
+
+def test_actor_and_handle_are_resolved_independently_across_an_indirect_call(firmware):
+    graph = analyze_workload(firmware, {}, "FreeRTOS")["object_graph"]
+    queue, = [obj for obj in graph["objects"] if obj["caller"] == "configure_queue"]
+    # The second null test reads a mutable global slot.
+    assert queue["handle_checks"] == [
+        dict(kind="null_check", site=queue["site"] + 8, instruction="cbz")]
+    use, = [r for r in graph["relationships"] if r["task_name"] == "callback_task"]
+    assert (use["operation"], use["object_site"], use["object_resolution"]) == (
+        "receive", queue["site"], "mutable_handle_slot_candidate")
+    unattributed, = [r for r in graph["unresolved"] if r["object_site"] == queue["site"]]
+    assert unattributed["task_site"] is None
+    assert unattributed["object_resolution"] == "no_direct_task_path"
+    assert unattributed["evidence"]["handle_resolution"] == "returned_handle"
+    after_call, = [r for r in graph["unresolved"] if r["task_name"] == "callback_task"]
+    assert after_call["object_site"] is None
+    assert (after_call["operation"], after_call["object_resolution"]) == ("send", "unknown_handle")
+    assert any(limit["task_site"] == use["task_site"] and limit["reason"] == "unresolved_indirect_callee"
+               for limit in graph["traversal_limits"])
 
 
 def test_static_descriptor_address_and_unknown_payload_owner(firmware):

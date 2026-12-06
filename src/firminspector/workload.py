@@ -7,7 +7,9 @@ from collections import Counter
 from elftools.elf.elffile import ELFFile
 
 from .freertos_creators import DYNAMIC_ABI, dynamic_creator
+from .handle_symbols import annotate_handle_symbols
 from .task_names import private_task_names
+from .scheduler_startup import blocked_scheduler_call
 from .thumb_sites import Image, find_calls
 from .object_graph import CATALOGS, build_graph, empty_graph, stream_enum_entries
 from .workload_apis import QUEUE_TYPES
@@ -99,6 +101,9 @@ def analyze_stream(stream, functions, rtos, *, use_dwarf=True, tick_bits=None, d
             if name == "_ZL16chBSemObjectInitP19ch_binary_semaphoreb":
                 image.functions[address] = "chBSemObjectInit"
     if rtos == "FreeRTOS":
+        startup = blocked_scheduler_call(image, "vTaskStartScheduler")
+        if startup:
+            result["scheduler_startup"] = startup
         dynamic = dynamic_creator(image)
         if dynamic:
             image.functions[dynamic["entry"]] = DYNAMIC_ABI
@@ -176,6 +181,8 @@ def analyze_stream(stream, functions, rtos, *, use_dwarf=True, tick_bits=None, d
                       if apis[target] in ("xStreamBufferGenericCreate", "xStreamBufferGenericCreateStatic")
                       and words[2] == 2}
         enums = stream_enum_entries(ELFFile(stream), candidates) if use_dwarf and candidates else set()
-        result["object_graph"] = build_graph(image, calls, [*result["tasks"], *declared_tasks], tasks, catalog,
-                                             tick_bits, enums, declared_objects)
+        graph = build_graph(image, calls, [*result["tasks"], *declared_tasks], tasks, catalog,
+                            tick_bits, enums, declared_objects)
+        annotate_handle_symbols(ELFFile(stream), image, graph["objects"], graph["handle_stores"], use_dwarf=use_dwarf)
+        result["object_graph"] = graph
     return result
