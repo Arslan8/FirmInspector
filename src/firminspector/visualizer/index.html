@@ -71,13 +71,16 @@
       <div class="graph-layout">
         <div class="graph-canvas">
           <div id="graph-viewport" role="region" tabindex="0" aria-label="Interactive relationship graph"></div>
-          <ul class="graph-legend" aria-label="Relationship evidence">
-            <li data-category="direct" title="Static analysis linked this actor and target directly">Direct</li>
-            <li data-category="observed" title="This connection was observed during execution">Observed</li>
-            <li data-category="candidate" title="Static analysis identified a possible connection">Candidate</li>
-            <li data-category="unresolved" title="The report could not resolve the relationship">Unresolved</li>
-            <li data-category="mixed" title="The connection groups records with different evidence types">Mixed</li>
-          </ul>
+          <footer class="graph-key">
+            <ul class="graph-legend" aria-label="Relationship evidence">
+              <li data-category="direct" title="Static analysis linked this actor and target directly">Direct</li>
+              <li data-category="observed" title="This connection was observed during execution">Observed</li>
+              <li data-category="candidate" title="Static analysis identified a possible connection">Candidate</li>
+              <li data-category="unresolved" title="The report could not resolve the relationship">Unresolved</li>
+              <li data-category="mixed" title="The connection groups records with different evidence types">Mixed</li>
+            </ul>
+            <span class="graph-direction">Arrows point from caller to target</span>
+          </footer>
         </div>
         <aside id="graph-details" aria-label="Graph selection"></aside>
       </div>

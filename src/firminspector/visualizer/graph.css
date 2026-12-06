@@ -27,7 +27,10 @@
 }
 #graph-viewport:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
 #graph-viewport svg { display: block; margin-inline: auto; }
-.graph-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 16px; margin: auto 0 0; padding: 9px 16px; list-style: none; border-top: 1px solid var(--line); background: #fbfcf7; color: var(--muted); font-size: 12px; }
+.graph-key { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 16px; margin-top: auto; padding: 9px 16px; border-top: 1px solid var(--line); background: #fbfcf7; color: var(--muted); font-size: 12px; }
+.graph-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 16px; margin: 0; padding: 0; list-style: none; }
+.graph-direction { margin-left: auto; white-space: nowrap; }
+.graph-lane-label { fill: #3c554b; font: 600 12px var(--sans); paint-order: stroke; stroke: var(--graph-paper); stroke-width: 4px; stroke-linejoin: round; }
 .graph-legend li { display: flex; align-items: center; gap: 5px; }
 .graph-legend li::before { content: ""; display: inline-block; width: 20px; border-bottom: 2px solid var(--wire); }
 .graph-legend [data-category=candidate]::before { border-bottom-style: dashed; }

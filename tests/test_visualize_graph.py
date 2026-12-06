@@ -62,6 +62,40 @@ def test_graph_keeps_shared_objects_and_notification_direction(open_report):
     assert "Queue #1" in page.locator("#inspector").inner_text()
 
 
+def test_graph_lays_out_roles_and_keeps_both_roles_when_filtered(open_report):
+    tasks = [dict(site=site, name=name) for site, name in enumerate(
+        ["writer", "reader", "setup", "relay"], start=1)]
+    relations = [
+        dict(task_site=actor, object_site=20, operation=operation, operation_site=pc,
+             object_resolution=resolution, evidence={})
+        for pc, (actor, operation, resolution) in enumerate([
+            (1, "send", "returned_handle"), (2, "peek", "returned_handle"),
+            (2, "messages_waiting", "returned_handle"), (4, "send", "returned_handle"),
+            (4, "receive", "mutable_handle_slot_candidate"),
+        ], start=100)
+    ]
+    graph = dict(objects=[dict(site=20, kind="queue", family="queue")], relationships=relations,
+                 creation_contexts=[dict(task_site=3, object_site=20, call_path=[])])
+    page = open_report(dict(rtos={"family": "FreeRTOS"}, workload=dict(tasks=tasks, object_graph=graph)))
+
+    def node(identifier):
+        return page.locator(f'.graph-node[data-node-id="{identifier}"]')
+
+    writer, reader, setup, queue = [node(i).bounding_box() for i in ("t-1", "t-2", "t-3", "o-20")]
+    assert writer["x"] + writer["width"] < queue["x"]
+    assert queue["x"] + queue["width"] < reader["x"]
+    assert setup["y"] + setup["height"] < min(card["y"] for card in (writer, reader, queue))
+
+    # Readers still perform the API call on the queue, even though their lane is on the right.
+    assert page.locator('.graph-edge[data-source="t-2"][data-target="o-20"]').count() == 1
+    relay = node("t-4")
+    playwright.expect(relay).to_have_count(1)
+    playwright.expect(relay).to_have_attribute("data-role", "mixed")
+    page.locator("#graph-evidence").select_option("candidate")
+    playwright.expect(relay).to_have_attribute("data-role", "mixed")
+    playwright.expect(page.locator(".graph-edge")).to_have_count(1)
+
+
 def test_graph_preserves_uncertainty_and_does_not_merge_missing_endpoints(open_report):
     name = 'sensor </script><i id="firmware-label">literal</i>'
     task = dict(name=name, site=2, entry=100)

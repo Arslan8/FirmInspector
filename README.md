@@ -49,7 +49,9 @@ firminspector visualize firmware.json -o firmware.html
 
 Use the JSON as input to downstream tools. You can regenerate the HTML from any saved `inspect`, `observe-workload`, or `observe-tasks` report.
 
-Reports with relationships open in **Graph**. Each task or object has its own node. In FreeRTOS PollQ, the lines from `QProdNB` and `QConsNB` meet at the same queue. Select a connection to see the actions and evidence behind it, or select a node to explore its connections. Edges run from the actor performing the operation to its target, including when a task receives from a queue.
+Reports with relationships open in **Graph**. Producers appear on the left, shared objects in the middle, and consumers on the right. In FreeRTOS PollQ, `QProdNB` sends to the queue from the left and `QConsNB` reads it from the right. Actors that only create, configure or synchronize appear above the objects. An actor that both produces and consumes appears once with both roles.
+
+Select a connection to inspect its operations and evidence. Arrows point from the caller to the target, so a receive arrow points from the consumer back to its queue.
 
 In static reports an object represents a creation site or declaration. An allocation site can execute zero times or many times. Queue details show the creating function, recovered handle names and linked operations. A kernel API can use an identified queue even when its calling task is unknown. A registered task can contain call sites even when the scheduler never starts. When a direct non-returning call blocks `main`'s scheduler call, the report shows the call chain and stop address.
 
