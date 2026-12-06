@@ -45,37 +45,57 @@ def _sem(im, addr, data, stride, name):
                 origin="static_descriptor",scope="unknown",evidence="zephyr_semaphore_initializer")
 
 
+def _decode_table(im, section, sizes, decode, collect_names):
+    start = section["sh_addr"]
+    raw = section.data()
+    names = _names(im, start, start + len(raw)) if collect_names else {}
+    for size in sizes:
+        if not raw or len(raw) % size:
+            continue
+        rows = []
+        for off in range(0, len(raw), size):
+            row = decode(im, start + off, raw[off:off + size], size, names.get(start + off))
+            if row is None:
+                break
+            rows.append(row)
+        else:
+            if len({r["object"] for r in rows}) == len(rows):
+                yield start, size, rows
+
+
 def inspect_tables(im):
     result, coverage = {}, {}
-    for kind, section, sizes, decode in (
-        ("tasks","_static_thread_data_area",(44,48),_thread),
-        ("semaphores","k_sem_area",(16,24),_sem),
+    for kind, section_name, sizes, decode in (
+        ("tasks", "_static_thread_data_area", (44, 48), _thread),
+        ("semaphores", "k_sem_area", (16, 24), _sem),
     ):
-        result[kind]=[]
-        sec=im.static_sections.get(section)
-        status={"section":section,"status":"unavailable","count":None}
-        coverage["threads" if kind=="tasks" else kind]=status
-        if sec is None or im.machine!="EM_ARM" or im.elf.elfclass!=32 or im.order!="little":
+        result[kind] = []
+        status = {"section": section_name, "status": "unavailable", "count": None}
+        coverage["threads" if kind == "tasks" else kind] = status
+        if im.machine != "EM_ARM" or im.elf.elfclass != 32 or im.order != "little":
             continue
-        start=sec["sh_addr"]
-        raw=sec.data()
-        names=_names(im,start,start+len(raw))
-        alternatives=[]
-        for size in sizes:
-            if not raw or len(raw)%size:
-                continue
-            rows=[]
-            for off in range(0,len(raw),size):
-                row=decode(im,start+off,raw[off:off+size],size,names.get(start+off))
-                if row is None:
-                    break
-                rows.append(row)
-            else:
-                alternatives.append((size,rows))
-        if len(alternatives)==1:
-            size,rows=alternatives[0]
-            result[kind]=rows
-            status.update(status="decoded",record_bytes=size,count=len(rows))
+        named = im.static_sections.get(section_name)
+        if named is not None:
+            alternatives = list(_decode_table(im, named, sizes, decode, True))
         else:
-            status["status"]="unsupported_or_ambiguous_layout"
+            # A stripped link can retain the original output section boundaries.
+            # Decode whole sections only. Never invent a table boundary by finding
+            # a run of pointer-like values in the middle of flash or a RAM dump.
+            alternatives = []
+            for sec in im.sections:
+                if (sec["sh_type"] != "SHT_PROGBITS" or sec["sh_flags"] & 6 != 2
+                        or sec["sh_addr"] % 4 or (kind == "semaphores" and not sec["sh_flags"] & 1)
+                        or not any(sec["sh_size"] % size == 0 for size in sizes)):
+                    continue
+                alternatives.extend(_decode_table(im, sec, sizes, decode, False))
+        if len(alternatives) == 1:
+            start, size, rows = alternatives[0]
+            method = "section_name_and_layout" if named is not None else "unique_section_layout"
+            result[kind] = rows
+            for row in rows:
+                row["table_evidence"] = method
+            status.update(status="decoded", address=start, record_bytes=size,
+                          count=len(rows), evidence=method)
+        elif named is not None or alternatives:
+            status["status"] = "unsupported_or_ambiguous_layout"
     return result, coverage

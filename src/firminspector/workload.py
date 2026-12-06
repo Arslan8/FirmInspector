@@ -5,6 +5,7 @@ machine instruction. A static site may execute zero, once or many times.
 """
 from collections import Counter
 
+from .freertos_creators import DYNAMIC_ABI, dynamic_creator
 from .thumb_sites import Image, find_calls
 
 
@@ -20,6 +21,8 @@ _TASKS = {
     "ThreadX": {name: (2, 1, 6) for name in ("tx_thread_create", "_tx_thread_create", "_txe_thread_create")},
     "RT-Thread": {"rt_thread_init": (2, 1, 6), "rt_thread_create": (1, 0, 4)},
     "RIOT": {"thread_create": (4, 6, 2)},
+    "NuttX": {"task_create": (3, 0, 1), "kthread_create": (3, 0, 1),
+              "pthread_create": (2, None, None)},
 }
 # Entries named 'queue-type' below are disambiguated by the actual FreeRTOS
 # ucQueueType (queue.h), so ordinary data queues do not inflate semaphore counts.
@@ -34,6 +37,8 @@ _SYNC = {
                 **{n: "mutex" for n in ("_txe_mutex_create","_tx_mutex_create","tx_mutex_create")}},
     "RT-Thread": {"rt_sem_init": "counting", "rt_sem_create": "counting", "rt_mutex_init": "mutex", "rt_mutex_create": "mutex"},
     "RIOT": {"sema_create": "counting", "mutex_init": "mutex"},
+    "NuttX": {"sem_init": "counting", "nxsem_init": "counting",
+              "pthread_mutex_init": "mutex", "nxmutex_init": "mutex"},
 }
 _PRIORITY_CHANGE = {
     "FreeRTOS": {"vTaskPrioritySet": 1},
@@ -61,6 +66,11 @@ def _sync_row(api, model, words):
 
 
 def analyze_workload(elf_path, functions, rtos):
+    with open(elf_path, "rb") as stream:
+        return analyze_stream(stream, functions, rtos)
+
+
+def analyze_stream(stream, functions, rtos):
     tasks, sync = _TASKS.get(rtos, {}), _SYNC.get(rtos, {})
     mutations = _PRIORITY_CHANGE.get(rtos, {})
     result = dict(priority_change_sites=[], tasks=[], semaphores=[], queues=[], unclassified_queue_sites=[],
@@ -70,8 +80,8 @@ def analyze_workload(elf_path, functions, rtos):
                                  "creation, runtime multiplicity, final priorities and object lifetimes are unproven.")
     if not (tasks or sync):
         return result
-    with open(elf_path, "rb") as stream:
-        image = Image(stream, functions)
+    image = Image(stream, functions)
+    result["isa_evidence"] = image.isa_evidence
     if not image.supported:
         result["coverage"] = "unsupported_instruction_set"
         return result
@@ -82,12 +92,21 @@ def analyze_workload(elf_path, functions, rtos):
         for address, name in list(image.functions.items()):
             if name == "_ZL16chBSemObjectInitP19ch_binary_semaphoreb":
                 image.functions[address] = "chBSemObjectInit"
+    if rtos == "FreeRTOS":
+        dynamic = dynamic_creator(image)
+        if dynamic:
+            image.functions[dynamic["entry"]] = DYNAMIC_ABI
+            image.roots.add(dynamic["entry"])
+            result["inferred_constructors"] = [dynamic]
+            tasks = {**tasks, DYNAMIC_ABI: (0, 1, 4)}
     apis = {pc: name for pc, name in image.functions.items() if name in tasks or name in sync or name in mutations}
     result["identified_apis"] = sorted(set(apis.values()))
     if not apis:
         result["coverage"] = "no_identified_creation_api"
         return result
-    for site, owner, dst, words in find_calls(image, apis):
+    task_words = {pc: {n for n in tasks[api] if n is not None} for pc, api in apis.items() if api in tasks}
+    task_entries = {pc: tasks[apis[pc]][0] for pc in task_words}
+    for site, owner, dst, words, contexts, origin in find_calls(image, apis, task_words, task_entries):
         api = apis[dst]
         caller = image.functions.get(owner)
         # A public creating API implemented using another creating API is
@@ -97,6 +116,8 @@ def analyze_workload(elf_path, functions, rtos):
         scope = ("kernel" if caller in _KERNEL_CREATORS else
                  "application" if caller and (caller == "main" or caller.startswith("main_")) else "unknown")
         row = dict(site=site, caller_pc=owner, caller=caller, api=api, target=dst, scope=scope)
+        if origin:
+            row["discovery_root"] = origin
         if api in mutations:
             value = words[mutations[api]]
             if rtos == "Zephyr" and value is not None and value >= 1 << 31:
@@ -112,6 +133,9 @@ def analyze_workload(elf_path, functions, rtos):
             row.update(entry=entry, entry_name=image.functions.get(entry),
                        name=image.string(words[name_arg]) if name_arg is not None else None,
                        priority=priority)
+            if contexts:
+                row["direct_caller_evidence"] = {field: contexts[i] for field, i in
+                                                  zip(("entry", "name", "priority"), tasks[api]) if i in contexts}
             result["tasks"].append(row)
         else:
             group, kind = _sync_row(api, sync[api], words)

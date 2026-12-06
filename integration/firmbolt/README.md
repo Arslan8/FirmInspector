@@ -1,5 +1,7 @@
 # FirmBOLT binary-analysis extraction
 
+Current FirmBOLT checkouts already contain the FirmInspector submodule. The following instructions reproduce the original extraction with FirmInspector commit `629a74d85805d5bb41c4e85c0ad93ea3d2541ad6`.
+
 Apply `firmbolt-7be4aa0.patch` to FirmBOLT commit `7be4aa08016479dbab3bc96687adfaab5e3eb230`. It replaces the linked-ELF workload inference, task discovery, loop and caller analysis implementations with imports from FirmInspector. Compatibility modules preserve existing internal callers. The extracted library uses Capstone and pyelftools. Its machine-evidence API can run directly on a linked firmware image or on FirmBOLT's live image view after prior passes have edited it. FirmBOLT retains instruction rewriting, pass selection, validation of edits and code generation. Its native LLVM bitcode analyses and dynamic TB profiling are distinct input workflows.
 
 Install alongside FirmBOLT in the same virtual environment.

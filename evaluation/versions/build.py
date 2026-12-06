@@ -22,6 +22,22 @@ HOLDOUT={"V10.4.5":"cb0757ee0b8894090b82e75e83942e3c61a32245",
          "V11.0.1":"0240cd55f20be7100439b606086709b74a105cb1"}
 TRANSFER={"V10.4.4":"8de8a9da1aa9b036812a72fdcd7cbdefc2789365",
           "V10.6.0":"fe005419f0d31264059c61a2f043a0b4e0f24076"}
+ACCURACY_HOLDOUT = {
+    "V10.2.1": "5d78b82acbf69c25925a6df8e267fc71da755a79",
+    "V10.4.3": "9c048e0c71ee43630394981a86f5265bc57131e4",
+    "V10.6.1": "0264280230aa6a828247b5f05bf57e33f1994581",
+    "V11.3.0": "9b777ae5c5b8e9e456065a00294d1e5f5f9facf5",
+}
+QUEUE_HOLDOUT = {
+    "V10.2.0": "233285746e7280e91239d64718ef52b32ee91f68",
+    "V10.3.0": "1049fc776a191006831e9802dd4f9c1246bb67ef",
+    "V10.4.2": "50a23218381574f2ba314109691e1de4f8456684",
+}
+LEGACY_QUEUE_HOLDOUT = {
+    "V10.0.1": "f7bc6297ca132b9acc98e1346cc11ae1c4e9bc6d",
+    "V10.3.1-kernel-only": "88e32327e975ddde97c390bc5b6c1f8e7d9d239e",
+    "V10.4.1-kernel-only": "375b08529593e97c7cf29d405fa3af9b98d0cd8a",
+}
 APPS=("integer","semtest","recmutex","BlockQ")
 
 
@@ -33,10 +49,14 @@ def build(version,root,platform,common):
         subprocess.run(["git","clone","--quiet","--depth","1","-b",version,
                         "https://github.com/FreeRTOS/FreeRTOS-Kernel.git",kernel],check=True)
     revision=subprocess.check_output(["git","-C",kernel,"rev-parse","HEAD"],text=True).strip()
-    if revision!={**RELEASES,**HOLDOUT,**TRANSFER}[version]:raise ValueError(revision)
+    if revision!={**RELEASES,**HOLDOUT,**TRANSFER,**ACCURACY_HOLDOUT,**QUEUE_HOLDOUT,**LEGACY_QUEUE_HOLDOUT}[version]:raise ValueError(revision)
+    # Older kernel releases predate splitting out the FreeRTOS-Kernel tree.
+    if (kernel / "FreeRTOS/Source/tasks.c").is_file():
+        kernel = kernel / "FreeRTOS/Source"
     (base/"FreeRTOSConfig.h").write_text((platform/"FreeRTOSConfig.h").read_text().replace('#include "trcRecorder.h"',''))
     # The callback's stack-size out parameter changed after V11.0.
-    sig=re.search(r"(?m)^\s*void vApplicationGetIdleTaskMemory\s*\(([^;]+)\);",(kernel/"include/task.h").read_text())
+    declarations = (kernel / "include/task.h").read_text() + "\n" + (kernel / "tasks.c").read_text()
+    sig = re.search(r"(?m)^\s*(?:extern\s+)?void vApplicationGetIdleTaskMemory\s*\(([^;]+)\);", declarations)
     if not sig:
         raise ValueError("unknown kernel idle-memory hook declaration")
     hooks=HOOKS.replace("configSTACK_DEPTH_TYPE *sz","uint32_t *sz") if "uint32_t *" in sig.group(1) else HOOKS
@@ -81,13 +101,22 @@ def main():
     for arg in ("work","freertos","fastdyn"):p.add_argument(arg,type=Path)
     p.add_argument("--holdout",action="store_true",help="use the four kernel tags held back from the diagnostic cohort")
     p.add_argument("--transfer",action="store_true",help="use untouched tags for optional reference-library comparison")
+    p.add_argument("--accuracy-holdout", action="store_true", help="use four additional versions held out during constructor matcher development")
+    p.add_argument("--queue-holdout", action="store_true", help="use three additional versions held out through queue constructor improvements")
+    p.add_argument("--legacy-queue-holdout", action="store_true", help="use three additional releases held out through the older SDK queue-library experiment")
     a=p.parse_args()
+    cohorts = [(a.holdout, HOLDOUT), (a.transfer, TRANSFER), (a.accuracy_holdout, ACCURACY_HOLDOUT),
+               (a.queue_holdout, QUEUE_HOLDOUT), (a.legacy_queue_holdout, LEGACY_QUEUE_HOLDOUT)]
+    selected = [versions for enabled, versions in cohorts if enabled]
+    if len(selected) > 1:
+        p.error("choose one release cohort")
+    cohort = selected[0] if selected else RELEASES
     root=a.work.resolve()
     def execute(tag):
         return build(tag,root,a.fastdyn.resolve()/"tools/trebuchet/firmware/compute",
                      a.freertos.resolve()/"FreeRTOS/Demo/Common")
     with ThreadPoolExecutor(5) as pool:
-        results=[r for rows in pool.map(execute, TRANSFER if a.transfer else HOLDOUT if a.holdout else RELEASES) for r in rows]
+        results=[r for rows in pool.map(execute, cohort) for r in rows]
     (root/"manifest.json").write_text(json.dumps(results,indent=2)+"\n")
 
 if __name__=="__main__":

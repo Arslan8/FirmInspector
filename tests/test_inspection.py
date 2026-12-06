@@ -8,8 +8,8 @@ import struct
 
 
 def image(names=(), loaded=()):
-    return SimpleNamespace(names={k:{"symbol"} for k in names},loaded=loaded,objects={},
-                           static_sections={},constants={},machine="EM_ARM",order="little",
+    return SimpleNamespace(names={k:{"symbol"} for k in names},loaded=loaded,objects={},exec_sections=[],
+                           static_sections={},sections=[],constants={},machine="EM_ARM",order="little",
                            elf=SimpleNamespace(elfclass=32),fn={})
 
 
@@ -39,6 +39,23 @@ class Section(dict):
         self.raw=data
     def data(self):
         return self.raw
+
+
+def test_anonymous_sem_table_requires_one_structurally_valid_section():
+    im = image()
+    def table(base):
+        s = Section(struct.pack("<4I", base, base, 1, 3))
+        s.update(sh_type="SHT_PROGBITS", sh_flags=3, sh_addr=base, sh_size=16)
+        return s
+
+    im.sections = [table(0x20000000)]
+    rows, meta = inspect_tables(im)
+    assert meta["semaphores"]["evidence"] == "unique_section_layout"
+    assert rows["semaphores"][0]["initial_count"] == 1
+    im.sections.append(table(0x20010000))
+    rows, meta = inspect_tables(im)
+    assert rows["semaphores"] == []
+    assert meta["semaphores"]["status"] == "unsupported_or_ambiguous_layout"
 
 
 def test_static_sem_table_validates_every_record_including_tail():

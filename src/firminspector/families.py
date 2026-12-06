@@ -1,6 +1,8 @@
 """Family-specific kernel implementations and boot messages with explicit evidence."""
 import re
 
+from .runtime_observation.port import find_restore_pair
+
 RULES = {
     "FreeRTOS": (r"(?:vTaskSwitchContext|xTaskIncrementTick|vTaskStartScheduler|xTaskCreate(?:Static)?|vPortEnterCritical|vListInitialise|uxListRemove|pxCurrentTCB|pxReadyTasksLists|xDelayedTaskList1|xQueueGeneric(?:Create|Send)|prvInitialiseNewTask)",),
     "Zephyr": (r"(?:z_(?:cstart|ready_thread|reschedule|setup_new_thread|thread_entry|swap|main_thread|arm_pendsv|add_timeout|sys_post_kernel)|z_impl_k_(?:thread_create|sem_take|sem_give|mutex_lock|sleep|yield))",),
@@ -47,8 +49,14 @@ def identify(im, matches=()):
         if hits or banners or sections or sdk:
             groups[family] = dict(anchors=hits, banners=banners, iterable_sections=sections,
                                   sdk_function_count=len({m["address"] for m in sdk}))
+        if (family == "FreeRTOS" and sdk and im.machine == "EM_ARM"
+                and im.elf.elfclass == 32 and im.order == "little"):
+            pair = find_restore_pair(im.loaded, im.exec_sections)
+            if pair:
+                groups[family]["paired_context_handlers"] = pair
     qualified = [name for name, g in groups.items()
                  if len(g["anchors"]) >= 2 or g["banners"] or g["sdk_function_count"] >= 3 or
+                 g.get("paired_context_handlers") or
                  (name == "Zephyr" and "initlevel" in g["iterable_sections"] and len(g["iterable_sections"]) >= 3)]
     family = qualified[0] if len(qualified) == 1 else None
     return {"family": family, "status": "identified" if family else ("ambiguous" if qualified else "unknown"),

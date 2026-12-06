@@ -28,7 +28,7 @@ def freertos_calls(image):
     dis = subprocess.check_output(["arm-none-eabi-objdump", "-d", image], text=True)
     pattern = r"^\s*([0-9a-f]+):\s+(?:[0-9a-f]{4}\s+){1,2}(bl|b(?:\.w|\.n)?|blx)\s+([0-9a-f]+)\s+<([^>]+)>"
     for m in re.finditer(pattern, dis, re.M):
-        calls[int(m[1], 16)] = m[4]
+        calls[int(m[1], 16)] = (int(m[3], 16), m[4])
     return calls
 
 
@@ -107,11 +107,16 @@ def main():
                     for x in reported:
                         if x.get("origin") == "static_descriptor":
                             continue
-                        actual = calls.get(x["site"])
+                        target, actual = calls.get(x["site"], (None, None))
+                        exact = target == x["target"] and actual == x["api"]
+                        same_abi = (target == x["target"] and actual == "xTaskCreate"
+                                    and x["api"] == "freertos_dynamic_task_constructor")
                         save(
                             "reported_" + typ + "_target",
                             "exact"
-                            if actual == x["api"]
+                            if exact
+                            else "verified_dynamic_creator_abi"
+                            if same_abi
                             else "different"
                             if actual
                             else "unverifiable",

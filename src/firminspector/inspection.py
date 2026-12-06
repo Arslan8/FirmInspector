@@ -1,24 +1,25 @@
 """Orchestrate one inspection and bind every fact to the exact image."""
 import hashlib
+from io import BytesIO
 from importlib.resources import files
 from pathlib import Path
 
 from elftools.elf.elffile import ELFFile
 
+from . import __version__
 from .configuration import infer
 from .debug import inspect_debug
 from .families import identify
 from .image import Image
 from .signatures import recover
-from .workload import analyze_workload
+from .workload import analyze_stream
 from .zephyr_objects import inspect_tables
 
 
 def inspect(elf_path, *, use_dwarf=True, signature_packs=()):
-    path = Path(elf_path)
-    with path.open("rb") as stream:
-        digest = hashlib.file_digest(stream, "sha256").hexdigest()
-        stream.seek(0)
+    data = Path(elf_path).read_bytes()
+    digest = hashlib.sha256(data).hexdigest()
+    with BytesIO(data) as stream:
         elf = ELFFile(stream)
         if elf["e_type"] not in {"ET_EXEC","ET_DYN"}:
             raise ValueError("inspection requires a linked ELF executable or shared image")
@@ -32,7 +33,7 @@ def inspect(elf_path, *, use_dwarf=True, signature_packs=()):
         rtos = identify(im, matches)
         family = rtos["family"]
         config = infer(im, family, debug)
-        workload = analyze_workload(path, im.fn, family)
+        workload = analyze_stream(BytesIO(data), im.fn, family)
         if family == "Zephyr":
             static, coverage = inspect_tables(im)
             workload["static_tables"] = coverage
@@ -43,7 +44,7 @@ def inspect(elf_path, *, use_dwarf=True, signature_packs=()):
         workload["unknown_initial_priority_sites"] = priorities.count(None)
         workload["observed_same_initial_priority"] = (
             len(set(priorities)) == 1 if len(priorities) >= 2 and None not in priorities else None)
-        return {"schema_version": 1, "tool": "FirmInspector", "tool_version": "0.1.0",
+        return {"schema_version": 1, "tool": "FirmInspector", "tool_version": __version__,
                 "input": {"sha256": digest, "machine": im.machine, "elf_class":elf.elfclass,
                           "endianness":im.order}, "debug":debug_status,
                 "signature_matches":matches, "rtos":rtos, "configuration":config,

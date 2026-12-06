@@ -1,0 +1,398 @@
+{
+  "source_and_signatures_sha256": "909b9ecdc37d1795194bfa3be5494cdc4afd99c3cf765f20cbf858cc52a1a6e2",
+  "binutils": "GNU objcopy (2.42-1ubuntu1+23) 2.42",
+  "cases": [
+    {
+      "project": "Crazyflie 2",
+      "expected": "FreeRTOS",
+      "asset_member_sha256": "9b745fe76da30e071ba8e04e6a8535d1dbd747d7ce6ca72d2d3ccf8c18978298",
+      "flash_file_bytes": 306720,
+      "blind": {
+        "input_sha256": "d7cd37b92e582fcb70b5d6d82d4501fbc6f30f033d2c7e4f6673afea9d17e3e7",
+        "predicted": "FreeRTOS",
+        "status": "identified",
+        "evidence": {
+          "FreeRTOS": {
+            "anchors": [],
+            "banners": [],
+            "iterable_sections": [],
+            "sdk_function_count": 1,
+            "paired_context_handlers": {
+              "vector_base": 134234112,
+              "current_tcb_slot": 536963336,
+              "svc_entry": 134451872,
+              "pendsv_entry": 134452032,
+              "svc_return": 134451898,
+              "pendsv_return": 134452120,
+              "profile": "cortex-m-fp"
+            }
+          }
+        },
+        "qualified": [
+          "FreeRTOS"
+        ],
+        "workload_coverage": "no_identified_creation_api",
+        "tasks": 0,
+        "semaphores": 0,
+        "config_fields": {}
+      }
+    },
+    {
+      "project": "IronOS TS100 English",
+      "expected": "FreeRTOS",
+      "asset_member_sha256": "ffe5bfb1a72249e13aaf2a920ac584d3278fb9a49b7028b418a2f6db9a53a250",
+      "flash_file_bytes": 36432,
+      "blind": {
+        "input_sha256": "d7ac56ff4ff943cc6b244bb2807c40f4db8c43ba971cd2db1bd0994810ae57f7",
+        "predicted": "FreeRTOS",
+        "status": "identified",
+        "evidence": {
+          "FreeRTOS": {
+            "anchors": [
+              {
+                "name": "uxListRemove",
+                "sources": [
+                  "sdk_code_signature"
+                ]
+              }
+            ],
+            "banners": [],
+            "iterable_sections": [],
+            "sdk_function_count": 3,
+            "paired_context_handlers": {
+              "vector_base": 134234112,
+              "current_tcb_slot": 536881716,
+              "svc_entry": 134257984,
+              "pendsv_entry": 134258032,
+              "svc_return": 134258014,
+              "pendsv_return": 134258094,
+              "profile": "cortex-m3-integer"
+            }
+          }
+        },
+        "qualified": [
+          "FreeRTOS"
+        ],
+        "workload_coverage": "no_identified_creation_api",
+        "tasks": 0,
+        "semaphores": 0,
+        "config_fields": {}
+      }
+    },
+    {
+      "project": "InfiniTime PineTime",
+      "expected": "FreeRTOS",
+      "asset_member_sha256": "d964e89032c5282fe85ddcc0869a5dc21c369fc4bd4af209b56dcc8ba44d2612",
+      "flash_file_bytes": 386176,
+      "blind": {
+        "input_sha256": "a6fa5b32428425b8b97c40b06d6806f36a21246291668ea66423792be685f02e",
+        "predicted": "FreeRTOS",
+        "status": "identified",
+        "evidence": {
+          "FreeRTOS": {
+            "anchors": [],
+            "banners": [],
+            "iterable_sections": [],
+            "sdk_function_count": 1,
+            "paired_context_handlers": {
+              "vector_base": 32800,
+              "current_tcb_slot": 536893224,
+              "svc_entry": 131820,
+              "pendsv_entry": 131852,
+              "svc_return": 131846,
+              "pendsv_return": 131940,
+              "profile": "cortex-m-fp"
+            }
+          }
+        },
+        "qualified": [
+          "FreeRTOS"
+        ],
+        "workload_coverage": "no_identified_creation_api",
+        "tasks": 0,
+        "semaphores": 0,
+        "config_fields": {}
+      }
+    },
+    {
+      "project": "PX4 FMUv5",
+      "expected": "NuttX",
+      "asset_member_sha256": "222dec2a2f121ca4f025c21b3b0dc5cebfb00ec1c3a5cc79a9ea4310c5188e98",
+      "flash_file_bytes": 1995660,
+      "blind": {
+        "input_sha256": "87d11db297cfbd422b8249c11d0512c0365e1ee4a2fd1b44087a3bdc027da7d9",
+        "predicted": "NuttX",
+        "status": "identified",
+        "evidence": {
+          "NuttX": {
+            "anchors": [],
+            "banners": [
+              {
+                "kind": "runtime_banner",
+                "address": 135874948,
+                "text": "NuttShell (NSH) NuttX-"
+              }
+            ],
+            "iterable_sections": [],
+            "sdk_function_count": 0
+          }
+        },
+        "qualified": [
+          "NuttX"
+        ],
+        "workload_coverage": "no_identified_creation_api",
+        "tasks": 0,
+        "semaphores": 0,
+        "config_fields": {}
+      }
+    },
+    {
+      "project": "EdgeTX Pocket",
+      "expected": "FreeRTOS",
+      "asset_member_sha256": "4d4bdb9afb96e5e1f12b046b94c19d783a90f82083cd445235790cc6a40123aa",
+      "flash_file_bytes": 522296,
+      "blind": {
+        "input_sha256": "d3dc3043bd512f8d5087a450ec77e6828517ddf321fc6b3811aae382464b1f2d",
+        "predicted": "FreeRTOS",
+        "status": "identified",
+        "evidence": {
+          "FreeRTOS": {
+            "anchors": [],
+            "banners": [],
+            "iterable_sections": [],
+            "sdk_function_count": 3,
+            "paired_context_handlers": {
+              "vector_base": 134250496,
+              "current_tcb_slot": 268465108,
+              "svc_entry": 134623184,
+              "pendsv_entry": 134623264,
+              "svc_return": 134623210,
+              "pendsv_return": 134623352,
+              "profile": "cortex-m-fp"
+            }
+          }
+        },
+        "qualified": [
+          "FreeRTOS"
+        ],
+        "workload_coverage": "no_identified_creation_api",
+        "tasks": 0,
+        "semaphores": 0,
+        "config_fields": {}
+      }
+    },
+    {
+      "project": "Meshtastic RAK4631",
+      "expected": "FreeRTOS",
+      "asset_member_sha256": "5bf0f5890c2c780f6e5cbd1381b833338a7c156a79594d9defd6610ebd740178",
+      "flash_file_bytes": 759052,
+      "blind": {
+        "input_sha256": "5e4f6eb1a3584a6483cca7dd51f9b3c29bbe8e50b1009ae43924877f00fac89c",
+        "predicted": "FreeRTOS",
+        "status": "identified",
+        "evidence": {
+          "FreeRTOS": {
+            "anchors": [
+              {
+                "name": "xTaskCreateStatic",
+                "sources": [
+                  "sdk_layout_signature"
+                ]
+              }
+            ],
+            "banners": [],
+            "iterable_sections": [],
+            "sdk_function_count": 3,
+            "paired_context_handlers": {
+              "vector_base": 155648,
+              "current_tcb_slot": 536995088,
+              "svc_entry": 658228,
+              "pendsv_entry": 658260,
+              "svc_return": 658254,
+              "pendsv_return": 658348,
+              "profile": "cortex-m-fp"
+            }
+          }
+        },
+        "qualified": [
+          "FreeRTOS"
+        ],
+        "workload_coverage": "identified_direct_api_sites",
+        "tasks": 8,
+        "semaphores": 0,
+        "config_fields": {
+          "configSUPPORT_STATIC_ALLOCATION": 1
+        }
+      },
+      "as_shipped_symbols_no_dwarf": {
+        "input_sha256": "5bf0f5890c2c780f6e5cbd1381b833338a7c156a79594d9defd6610ebd740178",
+        "predicted": "FreeRTOS",
+        "status": "identified",
+        "evidence": {
+          "FreeRTOS": {
+            "anchors": [
+              {
+                "name": "pxCurrentTCB",
+                "sources": [
+                  "symbol"
+                ]
+              },
+              {
+                "name": "pxReadyTasksLists",
+                "sources": [
+                  "symbol"
+                ]
+              },
+              {
+                "name": "uxListRemove",
+                "sources": [
+                  "symbol"
+                ]
+              },
+              {
+                "name": "vListInitialise",
+                "sources": [
+                  "symbol"
+                ]
+              },
+              {
+                "name": "vPortEnterCritical",
+                "sources": [
+                  "symbol"
+                ]
+              },
+              {
+                "name": "vTaskStartScheduler",
+                "sources": [
+                  "symbol"
+                ]
+              },
+              {
+                "name": "vTaskSwitchContext",
+                "sources": [
+                  "symbol"
+                ]
+              },
+              {
+                "name": "xDelayedTaskList1",
+                "sources": [
+                  "symbol"
+                ]
+              },
+              {
+                "name": "xQueueGenericCreate",
+                "sources": [
+                  "symbol"
+                ]
+              },
+              {
+                "name": "xQueueGenericSend",
+                "sources": [
+                  "symbol"
+                ]
+              },
+              {
+                "name": "xTaskCreate",
+                "sources": [
+                  "symbol"
+                ]
+              },
+              {
+                "name": "xTaskCreateStatic",
+                "sources": [
+                  "sdk_layout_signature",
+                  "symbol"
+                ]
+              },
+              {
+                "name": "xTaskIncrementTick",
+                "sources": [
+                  "symbol"
+                ]
+              }
+            ],
+            "banners": [],
+            "iterable_sections": [],
+            "sdk_function_count": 3,
+            "paired_context_handlers": {
+              "vector_base": 155648,
+              "current_tcb_slot": 536995088,
+              "svc_entry": 658228,
+              "pendsv_entry": 658260,
+              "svc_return": 658254,
+              "pendsv_return": 658348,
+              "profile": "cortex-m-fp"
+            }
+          }
+        },
+        "qualified": [
+          "FreeRTOS"
+        ],
+        "workload_coverage": "identified_direct_api_sites",
+        "tasks": 8,
+        "semaphores": 20,
+        "config_fields": {
+          "configSUPPORT_DYNAMIC_ALLOCATION": 1,
+          "configSUPPORT_STATIC_ALLOCATION": 1,
+          "configUSE_TIMERS": 1,
+          "configUSE_MUTEXES": 1,
+          "configUSE_COUNTING_SEMAPHORES": 1,
+          "configMAX_PRIORITIES": 5,
+          "tick_width_bits": 32
+        },
+        "objdump_task_sites": [
+          158624,
+          310984,
+          641928,
+          641966,
+          654722,
+          656710,
+          658736,
+          662146
+        ],
+        "task_sites_match_objdump": true,
+        "requested_priority_histogram": {
+          "0": 1,
+          "1": 1,
+          "2": 2,
+          "3": 3,
+          "10": 1
+        }
+      }
+    },
+    {
+      "project": "Betaflight STM32F405",
+      "expected": null,
+      "asset_member_sha256": "9af93b255b372a43ccb34fe0f17b9a8702c8b6133cb1117e8806712677b1b46e",
+      "flash_file_bytes": 648337,
+      "blind": {
+        "input_sha256": "69e9f82fafea12479d2f2c311c6fd07d7105ef8f7ecc85fefd0fda1d04baf5d3",
+        "predicted": null,
+        "status": "unknown",
+        "evidence": {},
+        "qualified": [],
+        "workload_coverage": "unsupported_rtos",
+        "tasks": 0,
+        "semaphores": 0,
+        "config_fields": {}
+      }
+    },
+    {
+      "project": "FreeJoy",
+      "expected": null,
+      "asset_member_sha256": "a9111bcc15f7ecdf8459c8f7e97816a55596dfdd502ff095899827f89ae0843b",
+      "flash_file_bytes": 65536,
+      "blind": {
+        "input_sha256": "c56590ae9444b71accb0dc16e3271c03ea1c634f56236d4f63b2e5972d03d14c",
+        "predicted": null,
+        "status": "unknown",
+        "evidence": {},
+        "qualified": [],
+        "workload_coverage": "unsupported_rtos",
+        "tasks": 0,
+        "semaphores": 0,
+        "config_fields": {}
+      }
+    }
+  ]
+}

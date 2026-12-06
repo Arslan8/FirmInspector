@@ -1,5 +1,6 @@
 """ARM machine-code tests for conservative task and synchronization-site recovery."""
 import shutil
+import hashlib
 import subprocess
 
 import pytest
@@ -100,6 +101,25 @@ def program(tmp_path_factory):
         syms = ELFFile(stream).get_section_by_name(".symtab")
         apis = {s["st_value"] & ~1: s.name for s in syms.iter_symbols() if s.name.startswith(("xQueue", "xTask", "vTaskPriority"))}
     return exe, stripped, apis
+
+
+def test_input_hash_and_workload_survive_concurrent_file_replacement(program, tmp_path, monkeypatch):
+    from firminspector import inspection
+
+    path = tmp_path / "current.elf"
+    original = program[0].read_bytes()
+    path.write_bytes(original)
+    identify = inspection.identify
+
+    def replace_input(image, matches):
+        result = identify(image, matches)
+        path.write_bytes(b"new build")
+        return result
+
+    monkeypatch.setattr(inspection, "identify", replace_input)
+    report = inspection.inspect(path)
+    assert report["input"]["sha256"] == hashlib.sha256(original).hexdigest()
+    assert report["workload"]["task_site_count"] == 2
 
 
 @pytest.mark.parametrize("strip", [False, True])

@@ -10,11 +10,13 @@ from array import array
 from bisect import bisect_right
 from dataclasses import dataclass
 import struct
+from .cortexm_vectors import reset_vectors
 from sys import byteorder
 
 from capstone import Cs, CS_ARCH_ARM, CS_MODE_MCLASS, CS_MODE_THUMB, arm as A
 from elftools.elf.elffile import ELFFile
 
+from .call_context import recover_forwarded
 from .linked.freertos.caller_facts import _computed_jump, _incoming_states, _it_members, _return, _step
 
 
@@ -35,19 +37,30 @@ class Image:
         elf = ELFFile(stream)
         attr = elf.get_section_by_name(".ARM.attributes")
         values = {}
+        file_abi = False
+        special_r9 = False
         if attr and hasattr(attr, "iter_subsections"):
             for subsection in attr.iter_subsections():
                 for group in subsection.iter_subsubsections():
-                    for a in group.iter_attributes():
-                        values[a.tag] = a.value
-        self.supported = (elf["e_machine"] == "EM_ARM" and elf.elfclass == 32 and
-                          elf.little_endian and elf["e_type"] == "ET_EXEC" and
-                          (values.get("TAG_CPU_ARCH_PROFILE") == ord("M") or
-                           values.get("TAG_CPU_NAME") in ("6-M", "6S-M", "7E-M", "7-M", "8-M.MAIN", "8-M.BASE")))
+                    attributes = {a.tag: a.value for a in group.iter_attributes()}
+                    values.update(attributes)
+                    if subsection.header["vendor_name"] == "aeabi":
+                        file_abi |= group.header.tag == "TAG_FILE"
+                        special_r9 |= "TAG_NODEFAULTS" in attributes or attributes.get("TAG_ABI_PCS_R9_USE", 0) != 0
+        # Under AEABI the omitted public tag defaults to zero (R9 is callee-saved V6).
+        self.r9_preserved = file_abi and not special_r9
+        arm = (elf["e_machine"] == "EM_ARM" and elf.elfclass == 32 and
+               elf.little_endian and elf["e_type"] == "ET_EXEC")
+        profile = values.get("TAG_CPU_ARCH_PROFILE")
+        m_profile = profile == ord("M") or values.get("TAG_CPU_NAME") in (
+            "6-M", "6S-M", "7E-M", "7-M", "8-M.MAIN", "8-M.BASE")
+        vectors = reset_vectors(elf) if arm and not attr else set()
+        self.isa_evidence = "elf_attributes" if arm and m_profile else "reset_vector_table" if vectors else None
+        self.supported = self.isa_evidence is not None
         self.regions = []
         self.functions = dict(functions)
         self.sizes = {}
-        self.roots = set()
+        self.roots = set(vectors)
         self.mode = {}
         if not self.supported:
             return
@@ -90,6 +103,7 @@ class Image:
             for (word,) in struct.iter_unpack("<I", data[4:len(data) & ~3]):
                 if word & 1 and self.code(word & ~1):
                     self.roots.add(word & ~1)
+        self.boot_roots = self.roots.copy()
         self.roots.update(self.functions)
         self.starts = sorted(self.sizes)
 
@@ -166,12 +180,14 @@ def candidate_sites(image, targets):
     return result
 
 
-def decode_function(image, decoder, start, global_seen=None):
+def decode_function(image, decoder, start, global_seen=None, *, limit=None):
     queue = [start]
     region = image.region(start)
     if not region:
         return {}, set(), False
     end = min(start + image.sizes.get(start, region.end-start), region.end)
+    if limit is not None:
+        end = min(end, start + limit)
     insns, callees = {}, set()
     unresolved = False
     while queue:
@@ -230,27 +246,68 @@ def workload_transfer(ins, regs, stack, literals, immutable_word):
     _step(ins, regs, stack, literals, immutable_word)
 
 
-def find_calls(image, apis):
+def indirect_entries(image):
+    """Function tables can make otherwise unreachable indirect dispatchers inspectable.
+
+    Require adjacent aligned Thumb pointers into executable memory and a
+    recognizable LR-saving function prologue at the candidate target.
+    """
+    roots = {}
+    for region in image.regions:
+        if region.writable:
+            continue
+        offset = -region.address % 4
+        data = memoryview(region.data)[offset:]
+        last = None
+        for idx, (pointer,) in enumerate(struct.iter_unpack("<I", data[:len(data) & ~3])):
+            if not pointer & 1 or not image.code(pointer - 1):
+                last = None
+                continue
+            if last is not None:
+                slot = region.address + offset + idx * 4
+                for start, address in ((last - 1, slot - 4), (pointer - 1, slot)):
+                    if start in roots:
+                        continue
+                    target = image.region(start, 4)
+                    if target:
+                        lo, hi = struct.unpack_from("<HH", target.data, start - target.address)
+                        if lo & 0xff00 == 0xb500 or lo == 0xe92d and hi & 0x4000:
+                            roots[start] = address
+            last = pointer
+    return roots
+
+
+def find_calls(image, apis, requested, task_entries):
     potential = candidate_sites(image, apis)
     owners = set(filter(lambda n: n is not None, map(image.owner, potential)))
     decoder = Cs(CS_ARCH_ARM, CS_MODE_THUMB | CS_MODE_MCLASS)
     decoder.detail = True
     found = {}
-    visited = set()
+    visited = {}
     explored = set()
-    pending = sorted(owners)
+    pending = [(start, None) for start in sorted(owners)]
     search_without_symbols = any(image.owner(site) is None for site in potential)
     if search_without_symbols:
-        pending.extend(sorted(image.roots))
-    while pending:
-        start = pending.pop()
+        pending.extend((start, None) for start in sorted(image.roots))
+    try_tables = search_without_symbols
+    while pending or try_tables:
+        if not pending:
+            try_tables = False
+            if set(potential) <= found.keys():
+                break
+            for entry, table_slot in sorted(indirect_entries(image).items()):
+                if entry not in explored:
+                    pending.append((entry, dict(kind="readonly_function_table", entry=entry, source=table_slot)))
+            if not pending:
+                break
+        start, origin = pending.pop()
         if start in explored or not image.code(start):
             continue
         explored.add(start)
         insns, callees, unresolved_jump = decode_function(image, decoder, start, visited)
-        visited.update(insns)
+        visited.update(dict.fromkeys(insns, start))
         if search_without_symbols:
-            pending.extend(callees - explored)
+            pending.extend((dst, origin) for dst in sorted(callees - explored))
         sites = [(pc, potential[pc]) for pc in insns.keys() & potential.keys()
                  if insns[pc].id in (A.ARM_INS_BL, A.ARM_INS_B) and
                  (insns[pc].operands[0].imm & 0xffffffff) == potential[pc]]
@@ -274,5 +331,13 @@ def find_calls(image, apis):
             regs, stack = states.get(site, ({}, {}))
             words = [regs.get(r) for r in (A.ARM_REG_R0, A.ARM_REG_R1, A.ARM_REG_R2, A.ARM_REG_R3)]
             words.extend(stack.get(4*i) for i in range(7))
-            found[site] = (site, start, dst, words)
-    return [found[pc] for pc in sorted(found)]
+            found[site] = (site, start, dst, words, {}, origin)
+            entry_slot = task_entries.get(dst)
+            if search_without_symbols and entry_slot is not None:
+                entry = words[entry_slot]
+                if isinstance(entry, int) and entry & 1 and image.code(entry - 1):
+                    pending.append((entry - 1, dict(kind="registered_task_entry", entry=entry - 1, source=site)))
+    rows = [found[pc] for pc in sorted(found)]
+    recover_forwarded(image, rows, requested, visited, explored,
+                      lambda owner: decode_function(image, decoder, owner), candidate_sites)
+    return rows

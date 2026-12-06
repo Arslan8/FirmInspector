@@ -1,5 +1,7 @@
 # How much RTOS and workload information can FirmInspector recover?
 
+This report records the published 0.1 baseline. The [0.2 accuracy evaluation](evaluation/accuracy/README.md) repeats these comparisons and evaluates task dispatch on stripped firmware.
+
 FirmInspector identified the RTOS in **145/169 (85.8%)** fully stripped RTOS images in the main evaluation. The result on independently selected deployment releases was **3/6 (50%)**. Recovering task priorities and synchronization objects depended more strongly on the available build evidence. In one Nordic release, FirmInspector recovered 11 linked static threads all at priority 14 and 24 static semaphores from a stripped ELF. On eight blind deployment images it recovered zero task or semaphore registration records. These results support using individual evidenced facts to qualify an optimization. They do not establish a complete scheduler model for an arbitrary firmware image.
 
 ## Inputs and independent checks

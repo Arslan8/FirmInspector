@@ -1,4 +1,4 @@
-"""Command-line interface for a portable, offline firmware report."""
+"""Inspect linked firmware and observe task dispatch on supported guest machines."""
 import argparse
 import json
 import sys
@@ -18,10 +18,22 @@ def main(argv=None):
     inspect.add_argument("--signatures", type=Path, action="append", default=[],
                          help="additional independently built kernel-object signature pack")
     inspect.add_argument("-o", "--output", type=Path)
+    observe = commands.add_parser("observe-tasks", help="observe bounded task dispatch on QEMU MPS2-AN385")
+    observe.add_argument("elf", type=Path)
+    observe.add_argument("--qemu", default="qemu-system-arm")
+    observe.add_argument("--gdb", default="gdb-multiarch")
+    observe.add_argument("--max-dispatches", type=int, default=64)
+    observe.add_argument("--timeout", type=float, default=20.0, help="wall-clock time limit in seconds")
+    observe.add_argument("-o", "--output", type=Path)
     args = parser.parse_args(argv)
     try:
-        report = inspect_firmware(args.elf, use_dwarf=not args.no_dwarf,
-                                  signature_packs=args.signatures)
+        if args.command == "observe-tasks":
+            from .runtime_observation import observe_tasks
+            report = observe_tasks(args.elf, qemu=args.qemu, gdb=args.gdb,
+                                   max_dispatches=args.max_dispatches, timeout=args.timeout)
+        else:
+            report = inspect_firmware(args.elf, use_dwarf=not args.no_dwarf,
+                                      signature_packs=args.signatures)
         encoded = json.dumps(report, indent=2, sort_keys=True, allow_nan=False) + "\n"
         if args.output:
             args.output.write_text(encoded, encoding="utf-8")
@@ -29,4 +41,6 @@ def main(argv=None):
             sys.stdout.write(encoded)
     except (ValueError, ELFError, OSError) as error:
         parser.exit(2, f"firminspector: {error}\n")
+    if args.command == "observe-tasks" and report["status"] != "completed_window":
+        return 3 if report["status"] == "partial_timeout" else 2
     return 0

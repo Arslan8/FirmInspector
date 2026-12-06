@@ -1,5 +1,7 @@
 """Static firmware inspection independent of a compiler or emulator."""
 
+__version__ = "0.2.0"
+
 
 def inspect_firmware(elf_path, *, use_dwarf=True, signature_packs=()):
     from .inspection import inspect

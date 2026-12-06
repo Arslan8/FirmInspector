@@ -23,3 +23,5 @@ python scripts/build_other_signatures.py ChibiOS "$WORK/ChibiOS" -o "$WORK/refer
 | ChibiOS | `88b84600b59d2f39c9d9137aacdc9f098b374b4a` | 43 |
 
 For optional FreeRTOS libraries built with a supplied board configuration, pass `--config path/to/FreeRTOSConfig.h`. The script records the supplied header's digest. [Controlled configuration experiment](../evaluation/versions/README.md)
+
+The FreeRTOS constructor libraries add whole-function fingerprints that allow SDK-dependent structure layout operands. The reference headers, kernel commits and rebuild commands are in [constructor recovery](../evaluation/accuracy/constructors.md).
