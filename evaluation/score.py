@@ -90,6 +90,24 @@ def summarize(records, keys):
     return out
 
 
+def complete_workloads(facts, runs):
+    """Count an image only if it has independently scored workload fields."""
+    by_image = defaultdict(list)
+    for row in facts:
+        if row["metric"].startswith(("init_", "static_")):
+            by_image[row["id"], row["mode"]].append(row)
+    counts = defaultdict(Counter)
+    for run in runs:
+        fields = by_image.get((run["id"], run["mode"]))
+        if not fields:
+            continue
+        group = (fields[0]["family"], run["mode"], run.get("dwarf"))
+        counts[group]["images"] += 1
+        counts[group]["complete"] += all(row["result"] == "correct" for row in fields)
+    return [dict(family=family, mode=mode, dwarf=dwarf, **counts[family, mode, dwarf])
+            for family, mode, dwarf in sorted(counts, key=lambda k: (k[0], k[1], str(k[2])))]
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     for flag in ("campaign", "work", "freertos", "out"):
@@ -249,6 +267,7 @@ def main():
             [r for r in raw if r["metric"].startswith(("init_", "static_"))],
             ("group", "metric", "mode"),
         ),
+        complete_workloads=complete_workloads(raw, runs),
     )
     (a.out / "summary.json").write_text(
         json.dumps(summary, indent=2, sort_keys=True) + "\n"

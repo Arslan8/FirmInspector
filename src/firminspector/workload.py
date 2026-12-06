@@ -4,8 +4,10 @@ Integers describe the initial API arguments at an independently discovered
 machine instruction. A static site may execute zero, once or many times.
 """
 from collections import Counter
+from elftools.elf.elffile import ELFFile
 
 from .freertos_creators import DYNAMIC_ABI, dynamic_creator
+from .task_names import private_task_names
 from .thumb_sites import Image, find_calls
 
 
@@ -65,12 +67,12 @@ def _sync_row(api, model, words):
     return "semaphores", model
 
 
-def analyze_workload(elf_path, functions, rtos):
+def analyze_workload(elf_path, functions, rtos, *, use_dwarf=True):
     with open(elf_path, "rb") as stream:
-        return analyze_stream(stream, functions, rtos)
+        return analyze_stream(stream, functions, rtos, use_dwarf=use_dwarf)
 
 
-def analyze_stream(stream, functions, rtos):
+def analyze_stream(stream, functions, rtos, *, use_dwarf=True):
     tasks, sync = _TASKS.get(rtos, {}), _SYNC.get(rtos, {})
     mutations = _PRIORITY_CHANGE.get(rtos, {})
     result = dict(priority_change_sites=[], tasks=[], semaphores=[], queues=[], unclassified_queue_sites=[],
@@ -106,7 +108,10 @@ def analyze_stream(stream, functions, rtos):
         return result
     task_words = {pc: {n for n in tasks[api] if n is not None} for pc, api in apis.items() if api in tasks}
     task_entries = {pc: tasks[apis[pc]][0] for pc in task_words}
-    for site, owner, dst, words, contexts, origin in find_calls(image, apis, task_words, task_entries):
+    calls = find_calls(image, apis, task_words, task_entries)
+    name_args = {pc: tasks[apis[pc]][1] for pc in task_words}
+    private_names = private_task_names(ELFFile(stream), image, calls, name_args) if use_dwarf else {}
+    for site, owner, dst, words, contexts, origin in calls:
         api = apis[dst]
         caller = image.functions.get(owner)
         # A public creating API implemented using another creating API is
@@ -133,6 +138,8 @@ def analyze_stream(stream, functions, rtos):
             row.update(entry=entry, entry_name=image.functions.get(entry),
                        name=image.string(words[name_arg]) if name_arg is not None else None,
                        priority=priority)
+            if site in private_names:
+                row["name"], row["name_evidence"] = private_names[site]
             if contexts:
                 row["direct_caller_evidence"] = {field: contexts[i] for field, i in
                                                   zip(("entry", "name", "priority"), tasks[api]) if i in contexts}

@@ -1,0 +1,454 @@
+{
+  "baseline_commit": "783b051c1abd001a9471a2b6b36c7fdfafeedef1",
+  "changed": [
+    {
+      "after": "correct",
+      "before": "missing",
+      "id": "FreeRTOS/AbortDelay/O0",
+      "metric": "init_task_name",
+      "mode": "original",
+      "new": "AbtCtrl",
+      "old": "",
+      "site": "0x118",
+      "truth": "AbtCtrl"
+    },
+    {
+      "after": "correct",
+      "before": "missing",
+      "id": "FreeRTOS/AbortDelay/O0",
+      "metric": "init_task_name",
+      "mode": "original",
+      "new": "AbtBlk",
+      "old": "",
+      "site": "0x12e",
+      "truth": "AbtBlk"
+    },
+    {
+      "after": "correct",
+      "before": "missing",
+      "id": "FreeRTOS/IntSemTest/O2",
+      "metric": "init_task_priority",
+      "mode": "original",
+      "new": "1",
+      "old": "",
+      "site": "0x43c",
+      "truth": "1"
+    },
+    {
+      "after": "correct",
+      "before": "missing",
+      "id": "FreeRTOS/MessageBufferDemo/O2",
+      "metric": "init_task_priority",
+      "mode": "original",
+      "new": "1",
+      "old": "",
+      "site": "0x79a",
+      "truth": "1"
+    },
+    {
+      "after": "correct",
+      "before": "missing",
+      "id": "FreeRTOS/MessageBufferDemo/O2",
+      "metric": "init_task_priority",
+      "mode": "original",
+      "new": "0",
+      "old": "",
+      "site": "0x820",
+      "truth": "0"
+    },
+    {
+      "after": "correct",
+      "before": "missing",
+      "id": "FreeRTOS/StreamBufferInterrupt/O2",
+      "metric": "init_task_priority",
+      "mode": "original",
+      "new": "2",
+      "old": "",
+      "site": "0x1bc",
+      "truth": "2"
+    },
+    {
+      "after": "correct",
+      "before": "missing",
+      "id": "FreeRTOS/IntSemTest/O2",
+      "metric": "init_task_priority",
+      "mode": "symbols",
+      "new": "1",
+      "old": "",
+      "site": "0x43c",
+      "truth": "1"
+    },
+    {
+      "after": "correct",
+      "before": "missing",
+      "id": "FreeRTOS/MessageBufferDemo/O2",
+      "metric": "init_task_priority",
+      "mode": "symbols",
+      "new": "1",
+      "old": "",
+      "site": "0x79a",
+      "truth": "1"
+    },
+    {
+      "after": "correct",
+      "before": "missing",
+      "id": "FreeRTOS/MessageBufferDemo/O2",
+      "metric": "init_task_priority",
+      "mode": "symbols",
+      "new": "0",
+      "old": "",
+      "site": "0x820",
+      "truth": "0"
+    },
+    {
+      "after": "correct",
+      "before": "missing",
+      "id": "FreeRTOS/StreamBufferInterrupt/O2",
+      "metric": "init_task_priority",
+      "mode": "symbols",
+      "new": "2",
+      "old": "",
+      "site": "0x1bc",
+      "truth": "2"
+    },
+    {
+      "after": "correct",
+      "before": "missing",
+      "id": "FreeRTOS/IntSemTest/O2",
+      "metric": "init_task_priority",
+      "mode": "stripped",
+      "new": "1",
+      "old": "",
+      "site": "0x43c",
+      "truth": "1"
+    },
+    {
+      "after": "correct",
+      "before": "missing",
+      "id": "FreeRTOS/MessageBufferDemo/O2",
+      "metric": "init_task_priority",
+      "mode": "stripped",
+      "new": "1",
+      "old": "",
+      "site": "0x79a",
+      "truth": "1"
+    },
+    {
+      "after": "correct",
+      "before": "missing",
+      "id": "FreeRTOS/MessageBufferDemo/O2",
+      "metric": "init_task_priority",
+      "mode": "stripped",
+      "new": "0",
+      "old": "",
+      "site": "0x820",
+      "truth": "0"
+    },
+    {
+      "after": "correct",
+      "before": "missing",
+      "id": "FreeRTOS/StreamBufferInterrupt/O2",
+      "metric": "init_task_priority",
+      "mode": "stripped",
+      "new": "2",
+      "old": "",
+      "site": "0x1bc",
+      "truth": "2"
+    },
+    {
+      "after": "correct",
+      "before": "missing",
+      "id": "FreeRTOS/IntSemTest/O2",
+      "metric": "init_task_priority",
+      "mode": "neutral",
+      "new": "1",
+      "old": "",
+      "site": "0x43c",
+      "truth": "1"
+    },
+    {
+      "after": "correct",
+      "before": "missing",
+      "id": "FreeRTOS/MessageBufferDemo/O2",
+      "metric": "init_task_priority",
+      "mode": "neutral",
+      "new": "1",
+      "old": "",
+      "site": "0x79a",
+      "truth": "1"
+    },
+    {
+      "after": "correct",
+      "before": "missing",
+      "id": "FreeRTOS/MessageBufferDemo/O2",
+      "metric": "init_task_priority",
+      "mode": "neutral",
+      "new": "0",
+      "old": "",
+      "site": "0x820",
+      "truth": "0"
+    },
+    {
+      "after": "correct",
+      "before": "missing",
+      "id": "FreeRTOS/StreamBufferInterrupt/O2",
+      "metric": "init_task_priority",
+      "mode": "neutral",
+      "new": "2",
+      "old": "",
+      "site": "0x1bc",
+      "truth": "2"
+    }
+  ],
+  "compared_facts": 12084,
+  "complete_workloads": [
+    {
+      "complete": 54,
+      "dwarf": false,
+      "family": "FreeRTOS",
+      "images": 63,
+      "mode": "neutral"
+    },
+    {
+      "complete": 63,
+      "dwarf": true,
+      "family": "FreeRTOS",
+      "images": 63,
+      "mode": "original"
+    },
+    {
+      "complete": 54,
+      "dwarf": false,
+      "family": "FreeRTOS",
+      "images": 63,
+      "mode": "stripped"
+    },
+    {
+      "complete": 62,
+      "dwarf": false,
+      "family": "FreeRTOS",
+      "images": 63,
+      "mode": "symbols"
+    },
+    {
+      "complete": 18,
+      "dwarf": false,
+      "family": "Zephyr",
+      "images": 18,
+      "mode": "neutral"
+    },
+    {
+      "complete": 18,
+      "dwarf": true,
+      "family": "Zephyr",
+      "images": 18,
+      "mode": "original"
+    },
+    {
+      "complete": 18,
+      "dwarf": false,
+      "family": "Zephyr",
+      "images": 18,
+      "mode": "stripped"
+    },
+    {
+      "complete": 18,
+      "dwarf": false,
+      "family": "Zephyr",
+      "images": 18,
+      "mode": "symbols"
+    }
+  ],
+  "kernel_transfer_originals": [
+    {
+      "family_correct": 24,
+      "images": 24,
+      "sem_site_and_kind": 18,
+      "sem_truth": 18,
+      "tags": [
+        "V10.0.1",
+        "V10.3.1-kernel-only",
+        "V10.4.1-kernel-only"
+      ],
+      "task_comparable": 84,
+      "task_name_and_priority": 84,
+      "task_site_and_kind": 84,
+      "task_truth": 84
+    },
+    {
+      "family_correct": 24,
+      "images": 24,
+      "sem_site_and_kind": 18,
+      "sem_truth": 18,
+      "tags": [
+        "V10.2.0",
+        "V10.3.0",
+        "V10.4.2"
+      ],
+      "task_comparable": 84,
+      "task_name_and_priority": 84,
+      "task_site_and_kind": 84,
+      "task_truth": 84
+    },
+    {
+      "family_correct": 32,
+      "images": 32,
+      "sem_site_and_kind": 24,
+      "sem_truth": 24,
+      "tags": [
+        "V10.2.1",
+        "V10.4.3",
+        "V10.6.1",
+        "V11.3.0"
+      ],
+      "task_comparable": 112,
+      "task_name_and_priority": 112,
+      "task_site_and_kind": 112,
+      "task_truth": 112
+    },
+    {
+      "family_correct": 32,
+      "images": 32,
+      "sem_site_and_kind": 24,
+      "sem_truth": 24,
+      "tags": [
+        "V10.4.5",
+        "V10.5.0",
+        "V11.0.0",
+        "V11.0.1"
+      ],
+      "task_comparable": 112,
+      "task_name_and_priority": 112,
+      "task_site_and_kind": 112,
+      "task_truth": 112
+    },
+    {
+      "family_correct": 16,
+      "images": 16,
+      "sem_site_and_kind": 12,
+      "sem_truth": 12,
+      "tags": [
+        "V10.4.4",
+        "V10.6.0"
+      ],
+      "task_comparable": 56,
+      "task_name_and_priority": 56,
+      "task_site_and_kind": 56,
+      "task_truth": 56
+    },
+    {
+      "family_correct": 40,
+      "images": 40,
+      "sem_site_and_kind": 30,
+      "sem_truth": 30,
+      "tags": [
+        "V10.4.6",
+        "V10.5.1",
+        "V10.6.2",
+        "V11.1.0",
+        "V11.2.0"
+      ],
+      "task_comparable": 140,
+      "task_name_and_priority": 140,
+      "task_site_and_kind": 140,
+      "task_truth": 140
+    }
+  ],
+  "matched_runs": 696,
+  "modes": {
+    "neutral": {
+      "metrics": {
+        "init_semaphore_kind": {
+          "correct": 22
+        },
+        "init_semaphore_site": {
+          "correct": 22
+        },
+        "init_task_name": {
+          "correct": 189,
+          "missing": 2
+        },
+        "init_task_priority": {
+          "correct": 180,
+          "missing": 11
+        },
+        "init_task_site": {
+          "correct": 191
+        }
+      },
+      "previous_complete": 51,
+      "scored_images": 63,
+      "updated_complete": 54
+    },
+    "original": {
+      "metrics": {
+        "init_semaphore_kind": {
+          "correct": 22
+        },
+        "init_semaphore_site": {
+          "correct": 22
+        },
+        "init_task_name": {
+          "correct": 191
+        },
+        "init_task_priority": {
+          "correct": 191
+        },
+        "init_task_site": {
+          "correct": 191
+        }
+      },
+      "previous_complete": 59,
+      "scored_images": 63,
+      "updated_complete": 63
+    },
+    "stripped": {
+      "metrics": {
+        "init_semaphore_kind": {
+          "correct": 22
+        },
+        "init_semaphore_site": {
+          "correct": 22
+        },
+        "init_task_name": {
+          "correct": 189,
+          "missing": 2
+        },
+        "init_task_priority": {
+          "correct": 180,
+          "missing": 11
+        },
+        "init_task_site": {
+          "correct": 191
+        }
+      },
+      "previous_complete": 51,
+      "scored_images": 63,
+      "updated_complete": 54
+    },
+    "symbols": {
+      "metrics": {
+        "init_semaphore_kind": {
+          "correct": 22
+        },
+        "init_semaphore_site": {
+          "correct": 22
+        },
+        "init_task_name": {
+          "correct": 189,
+          "missing": 2
+        },
+        "init_task_priority": {
+          "correct": 191
+        },
+        "init_task_site": {
+          "correct": 191
+        }
+      },
+      "previous_complete": 59,
+      "scored_images": 63,
+      "updated_complete": 62
+    }
+  },
+  "source_and_signatures_sha256": "223217b3bd84f5d6a526427dcc1db8a01c0f0b9a16f46512348e00fba79ed2e1"
+}

@@ -9,6 +9,7 @@ direct calls from the reset entry, vectors and identified function entries.
 from array import array
 from bisect import bisect_right
 from dataclasses import dataclass
+from functools import partial
 import struct
 from .cortexm_vectors import reset_vectors
 from sys import byteorder
@@ -16,7 +17,7 @@ from sys import byteorder
 from capstone import Cs, CS_ARCH_ARM, CS_MODE_MCLASS, CS_MODE_THUMB, arm as A
 from elftools.elf.elffile import ELFFile
 
-from .call_context import recover_forwarded
+from .call_context import _private_frame, recover_forwarded
 from .linked.freertos.caller_facts import _computed_jump, _incoming_states, _it_members, _return, _step
 
 
@@ -30,6 +31,17 @@ class Region:
     @property
     def end(self):
         return self.address + len(self.data)
+
+
+def _disjoint_extents(extents):
+    """Yield intervals that overlap no other interval, including enclosing ones."""
+    ordered = sorted(extents)
+    previous_end = 0
+    for i, item in enumerate(ordered):
+        lo, hi = item[:2]
+        if previous_end <= lo and (i + 1 == len(ordered) or hi <= ordered[i + 1][0]):
+            yield item
+        previous_end = max(previous_end, hi)
 
 
 class Image:
@@ -64,10 +76,26 @@ class Image:
         self.mode = {}
         if not self.supported:
             return
-        for section in elf.iter_sections():
-            if section["sh_flags"] & 2 and section["sh_type"] != "SHT_NOBITS" and section.data_size:
+        section_spans = []
+        data_sections = {}
+        for index, section in enumerate(elf.iter_sections()):
+            if not section["sh_flags"] & 2 or not section.data_size:
+                continue
+            lo = section["sh_addr"]
+            hi = lo + section.data_size
+            section_spans.append((lo, hi, index))
+            # Exclude executable and thread-local storage from absolute data objects.
+            if (section["sh_flags"] & (1 | 4 | 0x400) == 1
+                    and section["sh_type"] in ("SHT_PROGBITS", "SHT_NOBITS")):
+                data_sections[index] = (lo, hi)
+            if section["sh_type"] != "SHT_NOBITS":
                 self.regions.append(Region(section["sh_addr"], section.data(),
                                            bool(section["sh_flags"] & 4), bool(section["sh_flags"] & 1)))
+        data_sections = {i: (lo, hi) for lo, hi, i in _disjoint_extents(section_spans)
+                         if i in data_sections}
+        # A one-word section also bounds the storage when symbols were stripped.
+        candidates = {(lo, hi) for lo, hi in data_sections.values() if hi - lo == 4 and lo % 4 == 0}
+        objects = set(candidates)
         self.regions.sort(key=lambda r: r.address)
         self.bases = [r.address for r in self.regions]
         for name in (".symtab", ".dynsym"):
@@ -78,6 +106,13 @@ class Image:
                 addr = sym["st_value"]
                 if not isinstance(sym["st_shndx"], int):
                     continue
+                if sym["st_info"]["type"] == "STT_OBJECT" and sym["st_size"]:
+                    end = addr + sym["st_size"]
+                    objects.add((addr, end))
+                    section = data_sections.get(sym["st_shndx"])
+                    if (sym["st_size"] == 4 and addr % 4 == 0 and section
+                            and section[0] <= addr and end <= section[1]):
+                        candidates.add((addr, end))
                 if sym.name.partition(".")[0] in ("$t", "$d", "$a"):
                     self.mode[addr] = sym.name.partition(".")[0]
                 if sym["st_info"]["type"] == "STT_FUNC" and addr & 1:
@@ -85,6 +120,10 @@ class Image:
                     self.functions.setdefault(entry, sym.name)
                     if sym["st_size"]:
                         self.sizes[entry] = sym["st_size"]
+        # A small label inside a larger object, e.g. an RTOS stack array, is
+        # insufficient evidence for a distinct global allocation.
+        self.isolated_data_words = {lo for lo, hi in _disjoint_extents(objects)
+                                    if (lo, hi) in candidates}
         self.modes = sorted(self.mode)
         self.roots.add(elf["e_entry"] & ~1)
         # Some vendor scripts merge vectors into .text. Admit first words as
@@ -227,9 +266,17 @@ def decode_function(image, decoder, start, global_seen=None, *, limit=None):
     return insns, callees, unresolved
 
 
-def workload_transfer(ins, regs, stack, literals, immutable_word):
-    """Recognize aligned outgoing double-word stores used in optimized RTOS callers."""
+def workload_transfer(ins, regs, stack, literals, immutable_word, *, isolated_words=(), read_at=None):
+    """Track outgoing stack words across ordinary stores to distinct linked objects."""
     operands = ins.operands
+    if ins.id == A.ARM_INS_STR and len(operands) == 2 and not ins.writeback and stack:
+        dst = operands[1]
+        if dst.type == A.ARM_OP_MEM and not dst.mem.index and not dst.subtracted:
+            base = regs.get(dst.mem.base)
+            if base is not None and base + dst.mem.disp in isolated_words:
+                # A plain STR changes no registers. A separately allocated word
+                # cannot contain this function's nonescaping ABI frame.
+                return
     if ins.id == A.ARM_INS_STRD and len(operands) == 3:
         pair = operands[:2]
         mem = operands[2]
@@ -243,6 +290,8 @@ def workload_transfer(ins, regs, stack, literals, immutable_word):
                 else:
                     stack.pop(slot, None)
             return
+    if read_at is not None and ins.id == A.ARM_INS_LDR:
+        immutable_word = partial(read_at, ins.address)
     _step(ins, regs, stack, literals, immutable_word)
 
 
@@ -275,6 +324,22 @@ def indirect_entries(image):
                             roots[start] = address
             last = pointer
     return roots
+
+
+def workload_states(image, start, insns, read_at=None):
+    """Evaluate the caller with a policy for loading words from guest memory."""
+    literal = {}
+    for pc, ins in insns.items():
+        if ins.id == A.ARM_INS_LDR and len(ins.operands) == 2:
+            op = ins.operands[1]
+            if op.type == A.ARM_OP_MEM and op.mem.base == A.ARM_REG_PC and not op.mem.index:
+                value = image.word(((pc + 4) & ~3) + op.mem.disp)
+                if value is not None:
+                    literal[pc] = value
+    isolated = image.isolated_data_words if image.isolated_data_words and _private_frame(insns) else ()
+    transfer = partial(workload_transfer, isolated_words=isolated, read_at=read_at)
+    return _incoming_states(insns, {start}, {}, _it_members(dict(sorted(insns.items()))),
+                            {}, literal, immutable_word=image.word, aapcs_calls=True, transfer=transfer)
 
 
 def find_calls(image, apis, requested, task_entries):
@@ -313,18 +378,7 @@ def find_calls(image, apis, requested, task_entries):
                  (insns[pc].operands[0].imm & 0xffffffff) == potential[pc]]
         if not sites:
             continue
-        literal = {}
-        for pc, ins in insns.items():
-            if ins.id == A.ARM_INS_LDR and len(ins.operands) == 2:
-                operand = ins.operands[1]
-                if operand.type == A.ARM_OP_MEM and operand.mem.base == A.ARM_REG_PC and not operand.mem.index:
-                    val = image.word(((pc + 4) & ~3) + operand.mem.disp)
-                    if val is not None:
-                        literal[pc] = val
-        states = {}
-        if not unresolved_jump:
-            states = _incoming_states(insns, {start}, {}, _it_members(dict(sorted(insns.items()))),
-                                      {}, literal, immutable_word=image.word, aapcs_calls=True, transfer=workload_transfer)
+        states = workload_states(image, start, insns) if not unresolved_jump else {}
         for site, dst in sites:
             if site in found or start == dst:
                 continue

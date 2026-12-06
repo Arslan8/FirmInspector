@@ -53,6 +53,8 @@ FirmBOLT pins FirmInspector at `third_party/firminspector`. A plan may reference
 
 ## Evaluation
 
+Version 0.2.1 recovers all scored startup workload fields on the 63 FreeRTOS and 18 Zephyr primary builds with DWARF. The evaluation also checks firmware that changes a task name before registration. [Dataflow results and reproduction](evaluation/accuracy/dataflow.md)
+
 Version 0.2 measurements compare stripped task and semaphore recovery against the published 0.1 engine. [Accuracy report and reproduction](evaluation/accuracy/README.md)
 
 The original evaluation covered 284 distinct input artifacts, including rebuilds of applications across boards, compiler levels, configurations and kernel versions. The main matrix, separate field holdout, kernel-version experiments and debugger censuses have individual denominators. [Evaluation report](EVALUATION.md) · [Main matrix reproduction](evaluation/reproduce.md) · [ThreadX holdout](evaluation/middleware/README.md)

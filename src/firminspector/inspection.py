@@ -33,7 +33,7 @@ def inspect(elf_path, *, use_dwarf=True, signature_packs=()):
         rtos = identify(im, matches)
         family = rtos["family"]
         config = infer(im, family, debug)
-        workload = analyze_stream(BytesIO(data), im.fn, family)
+        workload = analyze_stream(BytesIO(data), im.fn, family, use_dwarf=use_dwarf)
         if family == "Zephyr":
             static, coverage = inspect_tables(im)
             workload["static_tables"] = coverage
