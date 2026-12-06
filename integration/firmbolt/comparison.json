@@ -1,0 +1,71 @@
+[
+  {
+    "image": "compute/fw/O0/RTOSDemo.out",
+    "input_sha256": "0ece0a4941a34e01ef3c441da9f87f2d2e3d5167fb124e8e97ed2b5082b8d62c",
+    "rtos": "freertos",
+    "output_sha256": "0ece0a4941a34e01ef3c441da9f87f2d2e3d5167fb124e8e97ed2b5082b8d62c",
+    "bytes_changed": [],
+    "workload_sha256": "1ce9e69fcdc5e6cbb2c2d1b96ff4c58d09d94116f8ffc94c58f6ce80cc7fc910",
+    "reported_tasks": 0,
+    "service_calls": 61
+  },
+  {
+    "image": "fwbench/fw/O0/RTOSDemo.out",
+    "input_sha256": "a51a2f5e3d4e6e624172d353c0e04d27a7962bb2edc651b46bb0791517781792",
+    "rtos": "freertos",
+    "output_sha256": "a51a2f5e3d4e6e624172d353c0e04d27a7962bb2edc651b46bb0791517781792",
+    "bytes_changed": [],
+    "workload_sha256": "67849187edf94b9a61f68d3356ee4b9ee36cba8974d596301f5dfe2087ab1f9b",
+    "reported_tasks": 0,
+    "service_calls": 28
+  },
+  {
+    "image": "kernbench/fw/O0/RTOSDemo.out",
+    "input_sha256": "bb3018606f25c785e25aecfb07a7da08cd27eb54bc6c15b83d0504a60eaddf83",
+    "rtos": "freertos",
+    "output_sha256": "bb3018606f25c785e25aecfb07a7da08cd27eb54bc6c15b83d0504a60eaddf83",
+    "bytes_changed": [],
+    "workload_sha256": "955e90bdf0a4f3d742e00d4d52d3a2d7360f47ba61331fc3ad02fdceb040c8ba",
+    "reported_tasks": 0,
+    "service_calls": 44
+  },
+  {
+    "image": "libbench/fw/O0/RTOSDemo.out",
+    "input_sha256": "642a4242676968885a4bf2aeeb76c368ef2d8a0e2c0f3e057bdd01a868e2ae98",
+    "rtos": "freertos",
+    "output_sha256": "642a4242676968885a4bf2aeeb76c368ef2d8a0e2c0f3e057bdd01a868e2ae98",
+    "bytes_changed": [],
+    "workload_sha256": "5b251c4f6d1fd199d44704fe6631275d712e13265cb5ab2714939a77a7597c35",
+    "reported_tasks": 0,
+    "service_calls": 18
+  },
+  {
+    "image": "algobench/fw/O0/RTOSDemo.out",
+    "input_sha256": "59d04056a8ea78e899cf4848163f59061455c8486b4c4d7f406433714f2c8169",
+    "rtos": "freertos",
+    "output_sha256": "59d04056a8ea78e899cf4848163f59061455c8486b4c4d7f406433714f2c8169",
+    "bytes_changed": [],
+    "workload_sha256": "658697583916ef623c8eb065f3e8328270628a98e64b168582f5e91d224faad7",
+    "reported_tasks": 0,
+    "service_calls": 18
+  },
+  {
+    "image": "libbench/fw/O2/RTOSDemo.out",
+    "input_sha256": "dfa04fd7d75ccf337db04440369a97e99c0ba33abc371f3ee01248aec376893c",
+    "rtos": "freertos",
+    "output_sha256": "f35ac58e7b3271f1406badc07a0517286edce400d563a2d1585d88ff18642e3c",
+    "bytes_changed": [
+      [
+        "0x35e",
+        "0x362"
+      ],
+      [
+        "0x36a",
+        "0x36e"
+      ]
+    ],
+    "workload_sha256": "ff04a1ea8eb088fd9aa555719de6899dfa21a711efea60254b0127c853e5bbd1",
+    "reported_tasks": 0,
+    "service_calls": 19
+  }
+]

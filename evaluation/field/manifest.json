@@ -1,0 +1,121 @@
+[
+  {
+    "project": "Crazyflie 2",
+    "expected_family": "FreeRTOS",
+    "format": "bin",
+    "member": null,
+    "base": "0x08004000",
+    "release": "https://github.com/bitcraze/crazyflie-firmware/releases/tag/2026.08",
+    "asset": "cf2-2026.08.bin",
+    "asset_sha256": "9b745fe76da30e071ba8e04e6a8535d1dbd747d7ce6ca72d2d3ccf8c18978298",
+    "url": "https://github.com/bitcraze/crazyflie-firmware/releases/download/2026.08/cf2-2026.08.bin",
+    "sources": [
+      "https://github.com/bitcraze/crazyflie-firmware/blob/2026.08/Makefile",
+      "https://github.com/bitcraze/crazyflie-firmware/blob/2026.08/tools/make/F405/linker/FLASH_CLOAD.ld"
+    ]
+  },
+  {
+    "project": "IronOS TS100 English",
+    "expected_family": "FreeRTOS",
+    "format": "ihex",
+    "member": "TS100_EN.hex",
+    "base": null,
+    "release": "https://github.com/Ralim/IronOS/releases/tag/v2.23",
+    "asset": "TS100.zip",
+    "asset_sha256": "a11afd2cd5ea00c8598b72a5efe8080359ed635d56bb51f0ac9e95aeb76a4c43",
+    "url": "https://github.com/Ralim/IronOS/releases/download/v2.23/TS100.zip",
+    "sources": [
+      "https://github.com/Ralim/IronOS/blob/v2.23/source/Core/BSP/Miniware/FreeRTOSConfig.h"
+    ]
+  },
+  {
+    "project": "InfiniTime PineTime",
+    "expected_family": "FreeRTOS",
+    "format": "mcuboot",
+    "member": "pinetime-mcuboot-app-image-1.16.1.bin",
+    "base": "0x8000",
+    "release": "https://github.com/InfiniTimeOrg/InfiniTime/releases/tag/1.16.1",
+    "asset": "pinetime-mcuboot-app-dfu-1.16.1.zip",
+    "asset_sha256": "dcc13be8b03fd8c77c34fc957b78e11d89e968c55e0dfb4de0b9f5d61da07bb7",
+    "url": "https://github.com/InfiniTimeOrg/InfiniTime/releases/download/1.16.1/pinetime-mcuboot-app-dfu-1.16.1.zip",
+    "sources": [
+      "https://github.com/InfiniTimeOrg/InfiniTime/blob/1.16.1/README.md",
+      "https://github.com/InfiniTimeOrg/InfiniTime/blob/1.16.1/gcc_nrf52-mcuboot.ld"
+    ]
+  },
+  {
+    "project": "PX4 FMUv5",
+    "expected_family": "NuttX",
+    "format": "px4",
+    "member": null,
+    "base": "0x08008000",
+    "release": "https://github.com/PX4/PX4-Autopilot/releases/tag/v1.18.0",
+    "asset": "px4_fmu-v5_default.px4",
+    "asset_sha256": "222dec2a2f121ca4f025c21b3b0dc5cebfb00ec1c3a5cc79a9ea4310c5188e98",
+    "url": "https://github.com/PX4/PX4-Autopilot/releases/download/v1.18.0/px4_fmu-v5_default.px4",
+    "sources": [
+      "https://github.com/PX4/PX4-Autopilot/blob/v1.18.0/boards/px4/fmu-v5/nuttx-config/nsh/defconfig",
+      "https://github.com/PX4/PX4-Autopilot/blob/v1.18.0/boards/px4/fmu-v5/nuttx-config/scripts/script.ld"
+    ]
+  },
+  {
+    "project": "EdgeTX Pocket",
+    "expected_family": "FreeRTOS",
+    "format": "bin",
+    "member": "pocket-d218bfe.bin",
+    "base": "0x08000000",
+    "release": "https://github.com/EdgeTX/edgetx/releases/tag/v2.12.6",
+    "asset": "edgetx-firmware-v2.12.6.zip",
+    "asset_sha256": "cd53d4c03c2bc97dc9cf3007b7148a0462193151e333b05045ecc26fe694eb40",
+    "url": "https://github.com/EdgeTX/edgetx/releases/download/v2.12.6/edgetx-firmware-v2.12.6.zip",
+    "sources": [
+      "https://github.com/EdgeTX/edgetx/blob/v2.12.6/radio/src/rtos.h",
+      "https://github.com/EdgeTX/edgetx/blob/v2.12.6/radio/src/boards/generic_stm32/linker/stm32f40x/layout.ld"
+    ]
+  },
+  {
+    "project": "Meshtastic RAK4631",
+    "expected_family": "FreeRTOS",
+    "format": "elf",
+    "member": "firmware-rak4631-2.7.26.54e0d8d.elf",
+    "base": null,
+    "release": "https://github.com/meshtastic/firmware/releases/tag/v2.7.26.54e0d8d",
+    "asset": "debug-elfs-nrf52840-2.7.26.54e0d8d.zip",
+    "asset_sha256": "a734410efaf063fb82dd0bcc8ba4fd3c7825a02e216b598d3685215132816629",
+    "url": "https://github.com/meshtastic/firmware/releases/download/v2.7.26.54e0d8d/debug-elfs-nrf52840-2.7.26.54e0d8d.zip",
+    "sources": [
+      "https://github.com/meshtastic/firmware/blob/v2.7.26.54e0d8d/variants/nrf52840/rak4631/platformio.ini",
+      "https://github.com/meshtastic/firmware/blob/v2.7.26.54e0d8d/src/concurrency/BinarySemaphoreFreeRTOS.h",
+      "https://github.com/meshtastic/firmware/blob/v2.7.26.54e0d8d/variants/nrf52840/nrf52.ini",
+      "https://github.com/meshtastic/Adafruit_nRF52_Arduino/blob/9ddcbc9568b12f102f9e88bd4d1b88ea789213a4/cores/nRF5/main.cpp"
+    ]
+  },
+  {
+    "project": "Betaflight STM32F405",
+    "expected_family": null,
+    "format": "ihex",
+    "member": null,
+    "base": null,
+    "release": "https://github.com/betaflight/betaflight/releases/tag/2026.12.1",
+    "asset": "betaflight_2026.12.1_STM32F405.hex",
+    "asset_sha256": "9af93b255b372a43ccb34fe0f17b9a8702c8b6133cb1117e8806712677b1b46e",
+    "url": "https://github.com/betaflight/betaflight/releases/download/2026.12.1/betaflight_2026.12.1_STM32F405.hex",
+    "sources": [
+      "https://github.com/betaflight/betaflight/blob/2026.12.1/src/main/scheduler/scheduler.c"
+    ]
+  },
+  {
+    "project": "FreeJoy",
+    "expected_family": null,
+    "format": "ihex",
+    "member": null,
+    "base": null,
+    "release": "https://github.com/FreeJoy-Team/FreeJoy/releases/tag/v1.7.3b0",
+    "asset": "FreeJoy_v1_7_3b0.hex",
+    "asset_sha256": "a9111bcc15f7ecdf8459c8f7e97816a55596dfdd502ff095899827f89ae0843b",
+    "url": "https://github.com/FreeJoy-Team/FreeJoy/releases/download/v1.7.3b0/FreeJoy_v1_7_3b0.hex",
+    "sources": [
+      "https://github.com/FreeJoy-Team/FreeJoy/blob/v1.7.3b0/application/Src/main.c"
+    ]
+  }
+]

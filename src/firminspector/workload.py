@@ -1,0 +1,128 @@
+"""Profile-linked RTOS task and synchronization API calls on Cortex-M.
+
+Integers describe the initial API arguments at an independently discovered
+machine instruction. A static site may execute zero, once or many times.
+"""
+from collections import Counter
+
+from .thumb_sites import Image, find_calls
+
+
+# (argument word with entry, name, initial priority). Word 4 starts at [SP].
+_TASKS = {
+    "FreeRTOS": {"xTaskCreate": (0, 1, 4), "xTaskCreateStatic": (0, 1, 4),
+                 "xTaskCreateAffinitySet": (0, 1, 4), "xTaskCreateStaticAffinitySet": (0, 1, 4)},
+    "Zephyr": {name: (3, None, 7) for name in ("k_thread_create", "z_impl_k_thread_create")},
+    "ChibiOS": {"chThdCreateStatic": (3, None, 2), "chThdCreateFromHeap": (4, 2, 3),
+                "chThdCreateFromMemoryPool": (3, 1, 2),
+                **{name: (None, None, None) for name in ("chThdCreate", "chThdCreateI",
+                   "chThdCreateSuspended", "chThdCreateSuspendedI")}},
+    "ThreadX": {name: (2, 1, 6) for name in ("tx_thread_create", "_tx_thread_create", "_txe_thread_create")},
+    "RT-Thread": {"rt_thread_init": (2, 1, 6), "rt_thread_create": (1, 0, 4)},
+    "RIOT": {"thread_create": (4, 6, 2)},
+}
+# Entries named 'queue-type' below are disambiguated by the actual FreeRTOS
+# ucQueueType (queue.h), so ordinary data queues do not inflate semaphore counts.
+_SYNC = {
+    "FreeRTOS": {"xQueueGenericCreate": "queue-type", "xQueueGenericCreateStatic": "queue-type",
+                 "xQueueCreateMutex": "mutex-type", "xQueueCreateMutexStatic": "mutex-type",
+                 "xQueueCreateCountingSemaphore": "counting", "xQueueCreateCountingSemaphoreStatic": "counting"},
+    "Zephyr": {"z_impl_k_sem_init": "limited", "k_sem_init": "limited",
+               "z_impl_k_mutex_init": "mutex", "k_mutex_init": "mutex"},
+    "ChibiOS": {"chSemObjectInit": "counting", "chBSemObjectInit": "binary", "chMtxObjectInit": "mutex"},
+    "ThreadX": {**{n: "counting" for n in ("_txe_semaphore_create","_tx_semaphore_create","tx_semaphore_create")},
+                **{n: "mutex" for n in ("_txe_mutex_create","_tx_mutex_create","tx_mutex_create")}},
+    "RT-Thread": {"rt_sem_init": "counting", "rt_sem_create": "counting", "rt_mutex_init": "mutex", "rt_mutex_create": "mutex"},
+    "RIOT": {"sema_create": "counting", "mutex_init": "mutex"},
+}
+_PRIORITY_CHANGE = {
+    "FreeRTOS": {"vTaskPrioritySet": 1},
+    "Zephyr": {"k_thread_priority_set": 1, "z_impl_k_thread_priority_set": 1},
+    "ChibiOS": {"chThdSetPriority": 0},
+    "ThreadX": {n: 1 for n in ("tx_thread_priority_change", "_tx_thread_priority_change", "_txe_thread_priority_change")},
+}
+_KERNEL_CREATORS = {"prvCreateIdleTasks", "xTimerCreateTimerTask", "vTaskStartScheduler", "prvCreateTimerTask",
+                    "prvCheckForValidListAndQueue", "kernel_init", "chSysInit", "chInstanceObjectInit",
+                    "z_init_static_threads", "z_setup_new_thread", "z_cstart"}
+_TYPE = {0: "queue", 1: "mutex", 2: "counting", 3: "binary", 4: "recursive_mutex", 5: "queue_set"}
+
+
+def _sync_row(api, model, words):
+    if model == "queue-type":
+        tag = words[4 if api.endswith("Static") else 2]
+        kind = _TYPE.get(tag, "unknown")
+        return ("semaphores" if kind in ("counting", "binary", "mutex", "recursive_mutex")
+                else "queues" if kind in ("queue", "queue_set") else "unclassified_queue_sites"), kind
+    if model == "mutex-type":
+        return "semaphores", {1: "mutex", 4: "recursive_mutex"}.get(words[0], "mutex_unspecified")
+    if model == "limited":
+        return "semaphores", "binary" if words[2] == 1 else "counting" if words[2] else "unknown"
+    return "semaphores", model
+
+
+def analyze_workload(elf_path, functions, rtos):
+    tasks, sync = _TASKS.get(rtos, {}), _SYNC.get(rtos, {})
+    mutations = _PRIORITY_CHANGE.get(rtos, {})
+    result = dict(priority_change_sites=[], tasks=[], semaphores=[], queues=[], unclassified_queue_sites=[],
+                  runtime_task_count=None, runtime_semaphore_count=None, observed_same_initial_priority=None,
+                  task_site_count=None, semaphore_site_count=None, coverage="unsupported_rtos",
+                  interpretation="Direct API sites in linked code. Reachability from reset, successful "
+                                 "creation, runtime multiplicity, final priorities and object lifetimes are unproven.")
+    if not (tasks or sync):
+        return result
+    with open(elf_path, "rb") as stream:
+        image = Image(stream, functions)
+    if not image.supported:
+        result["coverage"] = "unsupported_instruction_set"
+        return result
+    # C++ emits a local Itanium symbol for the ChibiOS inline binary
+    # semaphore initializer when it is outlined. Its implementation delegates
+    # to a counting semaphore. Classify outer user sites at their declared API.
+    if rtos == "ChibiOS":
+        for address, name in list(image.functions.items()):
+            if name == "_ZL16chBSemObjectInitP19ch_binary_semaphoreb":
+                image.functions[address] = "chBSemObjectInit"
+    apis = {pc: name for pc, name in image.functions.items() if name in tasks or name in sync or name in mutations}
+    result["identified_apis"] = sorted(set(apis.values()))
+    if not apis:
+        result["coverage"] = "no_identified_creation_api"
+        return result
+    for site, owner, dst, words in find_calls(image, apis):
+        api = apis[dst]
+        caller = image.functions.get(owner)
+        # A public creating API implemented using another creating API is
+        # represented at its outer user call site. Keep scheduler creation sites.
+        if caller in tasks or caller in sync or caller in mutations:
+            continue
+        scope = ("kernel" if caller in _KERNEL_CREATORS else
+                 "application" if caller and (caller == "main" or caller.startswith("main_")) else "unknown")
+        row = dict(site=site, caller_pc=owner, caller=caller, api=api, target=dst, scope=scope)
+        if api in mutations:
+            value = words[mutations[api]]
+            if rtos == "Zephyr" and value is not None and value >= 1 << 31:
+                value -= 1 << 32
+            result["priority_change_sites"].append(dict(row, new_priority=value))
+        elif api in tasks:
+            entry_arg, name_arg, priority_arg = tasks[api]
+            raw = words[entry_arg] if entry_arg is not None else None
+            entry = (raw & ~1) if raw is not None and raw & 1 and image.code(raw & ~1) else None
+            priority = words[priority_arg] if priority_arg is not None else None
+            if rtos == "Zephyr" and priority is not None and priority >= 1 << 31:
+                priority -= 1 << 32
+            row.update(entry=entry, entry_name=image.functions.get(entry),
+                       name=image.string(words[name_arg]) if name_arg is not None else None,
+                       priority=priority)
+            result["tasks"].append(row)
+        else:
+            group, kind = _sync_row(api, sync[api], words)
+            row["kind"] = kind
+            result[group].append(row)
+    priorities = [row["priority"] for row in result["tasks"]]
+    result["known_initial_priority_site_counts"] = dict(sorted(Counter(p for p in priorities if p is not None).items()))
+    result["unknown_initial_priority_sites"] = priorities.count(None)
+    if len(priorities) >= 2 and all(p is not None for p in priorities):
+        result["observed_same_initial_priority"] = len(set(priorities)) == 1
+    result.update(task_site_count=len(result["tasks"]) if any(n in tasks for n in apis.values()) else None,
+                  semaphore_site_count=len(result["semaphores"]) if any(n in sync for n in apis.values()) else None,
+                  coverage="identified_direct_api_sites")
+    return result

@@ -1,0 +1,3094 @@
+{
+  "source_commit": "06dabb0ad0403f59889ce85eeb3d48dbd9d3759b",
+  "summary": {
+    "declared": 21,
+    "linked": 14,
+    "complete_censuses": 14,
+    "original": {
+      "family_correct": 14,
+      "family_unknown": 0,
+      "known": 61,
+      "matched": 48,
+      "application_live": 48,
+      "application_matched": 48,
+      "live_semaphores": 4,
+      "live_mutexes": 7,
+      "live": 62,
+      "exact_images": 0
+    },
+    "stripped": {
+      "family_correct": 14,
+      "family_unknown": 0,
+      "known": 0,
+      "matched": 0,
+      "application_live": 48,
+      "application_matched": 0,
+      "live_semaphores": 4,
+      "live_mutexes": 7,
+      "live": 62,
+      "exact_images": 0
+    }
+  },
+  "rows": [
+    {
+      "app": "sample_threadx",
+      "source": "ports/cortex_m3/gnu/example_build/sample_threadx.c",
+      "returncode": 0,
+      "image": "sample_threadx.elf",
+      "inference": {
+        "original": {
+          "family": "ThreadX",
+          "identification_evidence": {
+            "ThreadX": {
+              "anchors": [
+                {
+                  "name": "_tx_byte_pool_create",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_initialize_high_level",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_initialize_kernel_enter",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_semaphore_create",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_semaphore_get",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_semaphore_put",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_create",
+                  "sources": [
+                    "dwarf_code_definition",
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_current_ptr",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_execute_ptr",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_initialize",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_schedule",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_system_resume",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_system_suspend",
+                  "sources": [
+                    "symbol"
+                  ]
+                }
+              ],
+              "banners": [
+                {
+                  "kind": "runtime_banner",
+                  "address": 536870958,
+                  "text": "ThreadX Cortex-M3/GNU Version 6"
+                }
+              ],
+              "iterable_sections": [],
+              "sdk_function_count": 0
+            }
+          },
+          "sha256": "53e7bcc62e1a1e8e7d69d946585b97ac7db20b55957274234d264748090eed47",
+          "tasks": [
+            {
+              "site": 450,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 0",
+              "priority": 1
+            },
+            {
+              "site": 508,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 1",
+              "priority": 16
+            },
+            {
+              "site": 566,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 2",
+              "priority": 16
+            },
+            {
+              "site": 624,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 3",
+              "priority": 8
+            },
+            {
+              "site": 682,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 4",
+              "priority": 8
+            },
+            {
+              "site": 740,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 5",
+              "priority": 4
+            },
+            {
+              "site": 798,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 6",
+              "priority": 8
+            },
+            {
+              "site": 856,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 7",
+              "priority": 8
+            },
+            {
+              "site": 3790,
+              "api": "_tx_thread_create",
+              "caller": "_tx_timer_initialize",
+              "name": "System Timer Thread",
+              "priority": null
+            }
+          ],
+          "semaphores": [
+            {
+              "site": 906,
+              "kind": "counting",
+              "caller": "tx_application_define"
+            },
+            {
+              "site": 928,
+              "kind": "mutex",
+              "caller": "tx_application_define"
+            }
+          ],
+          "coverage": "identified_direct_api_sites",
+          "paired": {
+            "application_live": 8,
+            "application_matched": 8,
+            "registered_semaphores": 1,
+            "registered_mutexes": 1,
+            "direct_semaphore_sites": 1,
+            "direct_mutex_sites": 1,
+            "known_name_and_priority": 8,
+            "live_threads": 9,
+            "matched": 8,
+            "exact_multiset": false
+          }
+        },
+        "stripped": {
+          "family": "ThreadX",
+          "identification_evidence": {
+            "ThreadX": {
+              "anchors": [],
+              "banners": [
+                {
+                  "kind": "runtime_banner",
+                  "address": 536870958,
+                  "text": "ThreadX Cortex-M3/GNU Version 6"
+                }
+              ],
+              "iterable_sections": [],
+              "sdk_function_count": 0
+            }
+          },
+          "sha256": "e7522424e479ada03a19c34aa67ef64befe6e917b349a07389e9bad86969d109",
+          "tasks": [],
+          "semaphores": [],
+          "coverage": "no_identified_creation_api",
+          "paired": {
+            "application_live": 8,
+            "application_matched": 0,
+            "registered_semaphores": 1,
+            "registered_mutexes": 1,
+            "direct_semaphore_sites": 0,
+            "direct_mutex_sites": 0,
+            "known_name_and_priority": 0,
+            "live_threads": 9,
+            "matched": 0,
+            "exact_multiset": false
+          }
+        }
+      },
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 1680,
+        "registries": {
+          "thread": [
+            {
+              "name": "System Timer Thread",
+              "address": 536882272,
+              "priority": 0
+            },
+            {
+              "name": "thread 0",
+              "address": 536871000,
+              "priority": 1
+            },
+            {
+              "name": "thread 1",
+              "address": 536871180,
+              "priority": 16
+            },
+            {
+              "name": "thread 2",
+              "address": 536871360,
+              "priority": 16
+            },
+            {
+              "name": "thread 3",
+              "address": 536871540,
+              "priority": 8
+            },
+            {
+              "name": "thread 4",
+              "address": 536871720,
+              "priority": 8
+            },
+            {
+              "name": "thread 5",
+              "address": 536871900,
+              "priority": 4
+            },
+            {
+              "name": "thread 6",
+              "address": 536872080,
+              "priority": 8
+            },
+            {
+              "name": "thread 7",
+              "address": 536872260,
+              "priority": 8
+            }
+          ],
+          "semaphore": [
+            {
+              "name": "semaphore 0",
+              "address": 536872500
+            }
+          ],
+          "mutex": [
+            {
+              "name": "mutex 0",
+              "address": 536872532
+            }
+          ]
+        }
+      }
+    },
+    {
+      "app": "block_memory_basic",
+      "source": "test/tx/regression/threadx_block_memory_basic_test.c",
+      "returncode": 1,
+      "reason": "/build/newlib-38V0JC/newlib-4.4.0.20231231/build/arm-none-eabi/thumb/v7-m/nofp/newlib/../../../../../../newlib/libc/reent/isattyr.c:52:(.text+0xc): warning: _isatty is not implemented and will always fail\n/usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/bin/ld: /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libg.a(libc_a-signalr.o): in function `_kill_r':\n/build/newlib-38V0JC/newlib-4.4.0.20231231/build/arm-none-eabi/thumb/v7-m/nofp/newlib/../../../../../../newlib/libc/reent/signalr.c:53:(.text+0xe): warning: _kill is not implemented and will always fail\n/usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/bin/ld: /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libg.a(libc_a-lseekr.o): in function `_lseek_r':\n/build/newlib-38V0JC/newlib-4.4.0.20231231/build/arm-none-eabi/thumb/v7-m/nofp/newlib/../../../../../../newlib/libc/reent/lseekr.c:49:(.text+0x14): warning: _lseek is not implemented and will always fail\n/usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/bin/ld: /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libg.a(libc_a-readr.o): in function `_read_r':\n/build/newlib-38V0JC/newlib-4.4.0.20231231/build/arm-none-eabi/thumb/v7-m/nofp/newlib/../../../../../../newlib/libc/reent/readr.c:49:(.text+0x14): warning: _read is not implemented and will always fail\n/usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/bin/ld: /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libg.a(libc_a-writer.o): in function `_write_r':\n/build/newlib-38V0JC/newlib-4.4.0.20231231/build/arm-none-eabi/thumb/v7-m/nofp/newlib/../../../../../../newlib/libc/reent/writer.c:49:(.text+0x14): warning: _write is not implemented and will always fail\n/usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/bin/ld: /tmp/cczStAVt.o: in function `timer_entry':\n/tmp/firminspector-corpus/threadx-extra/test/tx/regression/threadx_block_memory_basic_test.c:124:(.text+0x90): undefined reference to `test_block_pool_create_init'\ncollect2: error: ld returned 1 exit status"
+    },
+    {
+      "app": "block_memory_suspension",
+      "source": "test/tx/regression/threadx_block_memory_suspension_test.c",
+      "returncode": 0,
+      "image": "block_memory_suspension.elf",
+      "inference": {
+        "original": {
+          "family": "ThreadX",
+          "identification_evidence": {
+            "ThreadX": {
+              "anchors": [
+                {
+                  "name": "_tx_initialize_high_level",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_initialize_kernel_enter",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_create",
+                  "sources": [
+                    "dwarf_code_definition",
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_current_ptr",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_execute_ptr",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_initialize",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_schedule",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_system_resume",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_system_suspend",
+                  "sources": [
+                    "symbol"
+                  ]
+                }
+              ],
+              "banners": [
+                {
+                  "kind": "runtime_banner",
+                  "address": 536870958,
+                  "text": "ThreadX Cortex-M3/GNU Version 6"
+                }
+              ],
+              "iterable_sections": [],
+              "sdk_function_count": 0
+            }
+          },
+          "sha256": "290a8cf8c30c2fde54e511f9c506628421119d184faffc7e94ba09b80dcfe94b",
+          "tasks": [
+            {
+              "site": 426,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 0",
+              "priority": 17
+            },
+            {
+              "site": 496,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 1",
+              "priority": 17
+            },
+            {
+              "site": 566,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 2",
+              "priority": 17
+            },
+            {
+              "site": 2382,
+              "api": "_tx_thread_create",
+              "caller": "_tx_timer_initialize",
+              "name": "System Timer Thread",
+              "priority": null
+            }
+          ],
+          "semaphores": [],
+          "coverage": "identified_direct_api_sites",
+          "paired": {
+            "application_live": 3,
+            "application_matched": 3,
+            "registered_semaphores": 0,
+            "registered_mutexes": 0,
+            "direct_semaphore_sites": 0,
+            "direct_mutex_sites": 0,
+            "known_name_and_priority": 3,
+            "live_threads": 4,
+            "matched": 3,
+            "exact_multiset": false
+          }
+        },
+        "stripped": {
+          "family": "ThreadX",
+          "identification_evidence": {
+            "ThreadX": {
+              "anchors": [],
+              "banners": [
+                {
+                  "kind": "runtime_banner",
+                  "address": 536870958,
+                  "text": "ThreadX Cortex-M3/GNU Version 6"
+                }
+              ],
+              "iterable_sections": [],
+              "sdk_function_count": 0
+            }
+          },
+          "sha256": "338384d3fead018626c47e80a372d937e808170909aae1af7ca5017f9338f985",
+          "tasks": [],
+          "semaphores": [],
+          "coverage": "no_identified_creation_api",
+          "paired": {
+            "application_live": 3,
+            "application_matched": 0,
+            "registered_semaphores": 0,
+            "registered_mutexes": 0,
+            "direct_semaphore_sites": 0,
+            "direct_mutex_sites": 0,
+            "known_name_and_priority": 0,
+            "live_threads": 4,
+            "matched": 0,
+            "exact_multiset": false
+          }
+        }
+      },
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 1328,
+        "registries": {
+          "thread": [
+            {
+              "name": "System Timer Thread",
+              "address": 536873704,
+              "priority": 0
+            },
+            {
+              "name": "thread 0",
+              "address": 536872720,
+              "priority": 17
+            },
+            {
+              "name": "thread 1",
+              "address": 536872904,
+              "priority": 17
+            },
+            {
+              "name": "thread 2",
+              "address": 536873088,
+              "priority": 17
+            }
+          ],
+          "semaphore": [],
+          "mutex": []
+        }
+      }
+    },
+    {
+      "app": "byte_memory_basic",
+      "source": "test/tx/regression/threadx_byte_memory_basic_test.c",
+      "returncode": 1,
+      "reason": "/build/newlib-38V0JC/newlib-4.4.0.20231231/build/arm-none-eabi/thumb/v7-m/nofp/newlib/../../../../../../newlib/libc/reent/isattyr.c:52:(.text+0xc): warning: _isatty is not implemented and will always fail\n/usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/bin/ld: /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libg.a(libc_a-signalr.o): in function `_kill_r':\n/build/newlib-38V0JC/newlib-4.4.0.20231231/build/arm-none-eabi/thumb/v7-m/nofp/newlib/../../../../../../newlib/libc/reent/signalr.c:53:(.text+0xe): warning: _kill is not implemented and will always fail\n/usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/bin/ld: /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libg.a(libc_a-lseekr.o): in function `_lseek_r':\n/build/newlib-38V0JC/newlib-4.4.0.20231231/build/arm-none-eabi/thumb/v7-m/nofp/newlib/../../../../../../newlib/libc/reent/lseekr.c:49:(.text+0x14): warning: _lseek is not implemented and will always fail\n/usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/bin/ld: /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libg.a(libc_a-readr.o): in function `_read_r':\n/build/newlib-38V0JC/newlib-4.4.0.20231231/build/arm-none-eabi/thumb/v7-m/nofp/newlib/../../../../../../newlib/libc/reent/readr.c:49:(.text+0x14): warning: _read is not implemented and will always fail\n/usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/bin/ld: /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libg.a(libc_a-writer.o): in function `_write_r':\n/build/newlib-38V0JC/newlib-4.4.0.20231231/build/arm-none-eabi/thumb/v7-m/nofp/newlib/../../../../../../newlib/libc/reent/writer.c:49:(.text+0x14): warning: _write is not implemented and will always fail\n/usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/bin/ld: /tmp/cciXrDTW.o: in function `timer_entry':\n/tmp/firminspector-corpus/threadx-extra/test/tx/regression/threadx_byte_memory_basic_test.c:152:(.text+0xcc): undefined reference to `test_byte_pool_create_init'\ncollect2: error: ld returned 1 exit status"
+    },
+    {
+      "app": "byte_memory_suspension",
+      "source": "test/tx/regression/threadx_byte_memory_suspension_test.c",
+      "returncode": 1,
+      "reason": "/tmp/firminspector-corpus/threadx-extra/test/tx/regression/threadx_byte_memory_suspension_test.c:32:8: error: unknown type name 'TEST_FLAG'\n   32 | extern TEST_FLAG    threadx_byte_allocate_loop_test;\n      |        ^~~~~~~~~\n/tmp/firminspector-corpus/threadx-extra/test/tx/regression/threadx_byte_memory_suspension_test.c:33:8: error: unknown type name 'TEST_FLAG'\n   33 | extern TEST_FLAG    threadx_byte_release_loop_test;\n      |        ^~~~~~~~~"
+    },
+    {
+      "app": "event_flag_basic",
+      "source": "test/tx/regression/threadx_event_flag_basic_test.c",
+      "returncode": 1,
+      "reason": "/build/newlib-38V0JC/newlib-4.4.0.20231231/build/arm-none-eabi/thumb/v7-m/nofp/newlib/../../../../../../newlib/libc/reent/isattyr.c:52:(.text+0xc): warning: _isatty is not implemented and will always fail\n/usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/bin/ld: /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libg.a(libc_a-signalr.o): in function `_kill_r':\n/build/newlib-38V0JC/newlib-4.4.0.20231231/build/arm-none-eabi/thumb/v7-m/nofp/newlib/../../../../../../newlib/libc/reent/signalr.c:53:(.text+0xe): warning: _kill is not implemented and will always fail\n/usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/bin/ld: /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libg.a(libc_a-lseekr.o): in function `_lseek_r':\n/build/newlib-38V0JC/newlib-4.4.0.20231231/build/arm-none-eabi/thumb/v7-m/nofp/newlib/../../../../../../newlib/libc/reent/lseekr.c:49:(.text+0x14): warning: _lseek is not implemented and will always fail\n/usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/bin/ld: /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libg.a(libc_a-readr.o): in function `_read_r':\n/build/newlib-38V0JC/newlib-4.4.0.20231231/build/arm-none-eabi/thumb/v7-m/nofp/newlib/../../../../../../newlib/libc/reent/readr.c:49:(.text+0x14): warning: _read is not implemented and will always fail\n/usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/bin/ld: /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libg.a(libc_a-writer.o): in function `_write_r':\n/build/newlib-38V0JC/newlib-4.4.0.20231231/build/arm-none-eabi/thumb/v7-m/nofp/newlib/../../../../../../newlib/libc/reent/writer.c:49:(.text+0x14): warning: _write is not implemented and will always fail\n/usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/bin/ld: /tmp/ccluKghA.o: in function `timer_entry':\n/tmp/firminspector-corpus/threadx-extra/test/tx/regression/threadx_event_flag_basic_test.c:118:(.text+0x94): undefined reference to `test_event_flags_from_init'\ncollect2: error: ld returned 1 exit status"
+    },
+    {
+      "app": "event_flag_suspension",
+      "source": "test/tx/regression/threadx_event_flag_suspension_test.c",
+      "returncode": 0,
+      "image": "event_flag_suspension.elf",
+      "inference": {
+        "original": {
+          "family": "ThreadX",
+          "identification_evidence": {
+            "ThreadX": {
+              "anchors": [
+                {
+                  "name": "_tx_initialize_high_level",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_initialize_kernel_enter",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_create",
+                  "sources": [
+                    "dwarf_code_definition",
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_current_ptr",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_execute_ptr",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_initialize",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_schedule",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_system_resume",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_system_suspend",
+                  "sources": [
+                    "symbol"
+                  ]
+                }
+              ],
+              "banners": [
+                {
+                  "kind": "runtime_banner",
+                  "address": 536870958,
+                  "text": "ThreadX Cortex-M3/GNU Version 6"
+                }
+              ],
+              "iterable_sections": [],
+              "sdk_function_count": 0
+            }
+          },
+          "sha256": "4781452aabb7e0b3666889f689dc53496b6384c6bfde2d4a5a192b81efbc9b08",
+          "tasks": [
+            {
+              "site": 444,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 0",
+              "priority": 17
+            },
+            {
+              "site": 514,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 1",
+              "priority": 16
+            },
+            {
+              "site": 584,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 2",
+              "priority": 16
+            },
+            {
+              "site": 654,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 3",
+              "priority": 16
+            },
+            {
+              "site": 724,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 4",
+              "priority": 16
+            },
+            {
+              "site": 2638,
+              "api": "_tx_thread_create",
+              "caller": "_tx_timer_initialize",
+              "name": "System Timer Thread",
+              "priority": null
+            }
+          ],
+          "semaphores": [],
+          "coverage": "identified_direct_api_sites",
+          "paired": {
+            "application_live": 5,
+            "application_matched": 5,
+            "registered_semaphores": 0,
+            "registered_mutexes": 0,
+            "direct_semaphore_sites": 0,
+            "direct_mutex_sites": 0,
+            "known_name_and_priority": 5,
+            "live_threads": 6,
+            "matched": 5,
+            "exact_multiset": false
+          }
+        },
+        "stripped": {
+          "family": "ThreadX",
+          "identification_evidence": {
+            "ThreadX": {
+              "anchors": [],
+              "banners": [
+                {
+                  "kind": "runtime_banner",
+                  "address": 536870958,
+                  "text": "ThreadX Cortex-M3/GNU Version 6"
+                }
+              ],
+              "iterable_sections": [],
+              "sdk_function_count": 0
+            }
+          },
+          "sha256": "95088fb80582a7449018ed6add931c74457f19f3413841cb68125d33973cbe35",
+          "tasks": [],
+          "semaphores": [],
+          "coverage": "no_identified_creation_api",
+          "paired": {
+            "application_live": 5,
+            "application_matched": 0,
+            "registered_semaphores": 0,
+            "registered_mutexes": 0,
+            "direct_semaphore_sites": 0,
+            "direct_mutex_sites": 0,
+            "known_name_and_priority": 0,
+            "live_threads": 6,
+            "matched": 0,
+            "exact_multiset": false
+          }
+        }
+      },
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 1584,
+        "registries": {
+          "thread": [
+            {
+              "name": "System Timer Thread",
+              "address": 536874064,
+              "priority": 0
+            },
+            {
+              "name": "thread 0",
+              "address": 536872720,
+              "priority": 17
+            },
+            {
+              "name": "thread 1",
+              "address": 536872904,
+              "priority": 16
+            },
+            {
+              "name": "thread 2",
+              "address": 536873088,
+              "priority": 16
+            },
+            {
+              "name": "thread 3",
+              "address": 536873272,
+              "priority": 16
+            },
+            {
+              "name": "thread 4",
+              "address": 536873456,
+              "priority": 16
+            }
+          ],
+          "semaphore": [],
+          "mutex": []
+        }
+      }
+    },
+    {
+      "app": "mutex_basic",
+      "source": "test/tx/regression/threadx_mutex_basic_test.c",
+      "returncode": 0,
+      "image": "mutex_basic.elf",
+      "inference": {
+        "original": {
+          "family": "ThreadX",
+          "identification_evidence": {
+            "ThreadX": {
+              "anchors": [
+                {
+                  "name": "_tx_initialize_high_level",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_initialize_kernel_enter",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_create",
+                  "sources": [
+                    "dwarf_code_definition",
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_current_ptr",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_execute_ptr",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_initialize",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_schedule",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_system_resume",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_system_suspend",
+                  "sources": [
+                    "symbol"
+                  ]
+                }
+              ],
+              "banners": [
+                {
+                  "kind": "runtime_banner",
+                  "address": 536870958,
+                  "text": "ThreadX Cortex-M3/GNU Version 6"
+                }
+              ],
+              "iterable_sections": [],
+              "sdk_function_count": 0
+            }
+          },
+          "sha256": "00bb6f0a202d3ccebbaba2cecb243c607f1c7166361eed30c99307f18e0d2233",
+          "tasks": [
+            {
+              "site": 722,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 0",
+              "priority": 16
+            },
+            {
+              "site": 774,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 1",
+              "priority": 16
+            },
+            {
+              "site": 832,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 2",
+              "priority": 18
+            },
+            {
+              "site": 890,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 3",
+              "priority": 18
+            },
+            {
+              "site": 948,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 4",
+              "priority": 18
+            },
+            {
+              "site": 6738,
+              "api": "_tx_thread_create",
+              "caller": "_tx_timer_initialize",
+              "name": "System Timer Thread",
+              "priority": null
+            }
+          ],
+          "semaphores": [
+            {
+              "site": 392,
+              "kind": "mutex",
+              "caller": "timer_entry"
+            },
+            {
+              "site": 514,
+              "kind": "mutex",
+              "caller": "test_isr"
+            },
+            {
+              "site": 994,
+              "kind": "mutex",
+              "caller": "tx_application_define"
+            },
+            {
+              "site": 1026,
+              "kind": "mutex",
+              "caller": "tx_application_define"
+            },
+            {
+              "site": 1058,
+              "kind": "mutex",
+              "caller": "tx_application_define"
+            },
+            {
+              "site": 1090,
+              "kind": "mutex",
+              "caller": "tx_application_define"
+            },
+            {
+              "site": 1122,
+              "kind": "mutex",
+              "caller": "tx_application_define"
+            },
+            {
+              "site": 1326,
+              "kind": "mutex",
+              "caller": "thread_0_entry"
+            },
+            {
+              "site": 1414,
+              "kind": "mutex",
+              "caller": "thread_0_entry"
+            },
+            {
+              "site": 1446,
+              "kind": "mutex",
+              "caller": "thread_0_entry"
+            },
+            {
+              "site": 1478,
+              "kind": "mutex",
+              "caller": "thread_0_entry"
+            },
+            {
+              "site": 1510,
+              "kind": "mutex",
+              "caller": "thread_0_entry"
+            },
+            {
+              "site": 2632,
+              "kind": "mutex",
+              "caller": "thread_1_entry"
+            },
+            {
+              "site": 2646,
+              "kind": "mutex",
+              "caller": "thread_1_entry"
+            }
+          ],
+          "coverage": "identified_direct_api_sites",
+          "paired": {
+            "application_live": 5,
+            "application_matched": 5,
+            "registered_semaphores": 0,
+            "registered_mutexes": 5,
+            "direct_semaphore_sites": 0,
+            "direct_mutex_sites": 14,
+            "known_name_and_priority": 5,
+            "live_threads": 6,
+            "matched": 5,
+            "exact_multiset": false
+          }
+        },
+        "stripped": {
+          "family": "ThreadX",
+          "identification_evidence": {
+            "ThreadX": {
+              "anchors": [],
+              "banners": [
+                {
+                  "kind": "runtime_banner",
+                  "address": 536870958,
+                  "text": "ThreadX Cortex-M3/GNU Version 6"
+                }
+              ],
+              "iterable_sections": [],
+              "sdk_function_count": 0
+            }
+          },
+          "sha256": "cb7a6dfc1e6b710dd9a80eb0b833c6767274f3479c94ef0138fc5924bdfcd951",
+          "tasks": [],
+          "semaphores": [],
+          "coverage": "no_identified_creation_api",
+          "paired": {
+            "application_live": 5,
+            "application_matched": 0,
+            "registered_semaphores": 0,
+            "registered_mutexes": 5,
+            "direct_semaphore_sites": 0,
+            "direct_mutex_sites": 0,
+            "known_name_and_priority": 0,
+            "live_threads": 6,
+            "matched": 0,
+            "exact_multiset": false
+          }
+        }
+      },
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 2864,
+        "registries": {
+          "thread": [
+            {
+              "name": "System Timer Thread",
+              "address": 536874604,
+              "priority": 0
+            },
+            {
+              "name": "thread 0",
+              "address": 536872792,
+              "priority": 16
+            },
+            {
+              "name": "thread 1",
+              "address": 536872972,
+              "priority": 16
+            },
+            {
+              "name": "thread 2",
+              "address": 536873152,
+              "priority": 18
+            },
+            {
+              "name": "thread 3",
+              "address": 536873332,
+              "priority": 18
+            },
+            {
+              "name": "thread 4",
+              "address": 536873512,
+              "priority": 18
+            }
+          ],
+          "semaphore": [],
+          "mutex": [
+            {
+              "name": "mutex 0",
+              "address": 536873692
+            },
+            {
+              "name": "mutex 1",
+              "address": 536873744
+            },
+            {
+              "name": "mutex 2",
+              "address": 536873796
+            },
+            {
+              "name": "mutex 3",
+              "address": 536873848
+            },
+            {
+              "name": "mutex 8",
+              "address": 536874108
+            }
+          ]
+        }
+      }
+    },
+    {
+      "app": "mutex_suspension_timeout",
+      "source": "test/tx/regression/threadx_mutex_suspension_timeout_test.c",
+      "returncode": 1,
+      "reason": "/tmp/firminspector-corpus/threadx-extra/test/tx/regression/threadx_mutex_suspension_timeout_test.c:41:8: error: unknown type name 'TEST_FLAG'\n   41 | extern TEST_FLAG    threadx_mutex_suspension_put_test;\n      |        ^~~~~~~~~\n/tmp/firminspector-corpus/threadx-extra/test/tx/regression/threadx_mutex_suspension_timeout_test.c:42:8: error: unknown type name 'TEST_FLAG'\n   42 | extern TEST_FLAG    threadx_mutex_suspension_priority_test;\n      |        ^~~~~~~~~"
+    },
+    {
+      "app": "queue_basic_one_word",
+      "source": "test/tx/regression/threadx_queue_basic_one_word_test.c",
+      "returncode": 1,
+      "reason": "/build/newlib-38V0JC/newlib-4.4.0.20231231/build/arm-none-eabi/thumb/v7-m/nofp/newlib/../../../../../../newlib/libc/reent/isattyr.c:52:(.text+0xc): warning: _isatty is not implemented and will always fail\n/usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/bin/ld: /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libg.a(libc_a-signalr.o): in function `_kill_r':\n/build/newlib-38V0JC/newlib-4.4.0.20231231/build/arm-none-eabi/thumb/v7-m/nofp/newlib/../../../../../../newlib/libc/reent/signalr.c:53:(.text+0xe): warning: _kill is not implemented and will always fail\n/usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/bin/ld: /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libg.a(libc_a-lseekr.o): in function `_lseek_r':\n/build/newlib-38V0JC/newlib-4.4.0.20231231/build/arm-none-eabi/thumb/v7-m/nofp/newlib/../../../../../../newlib/libc/reent/lseekr.c:49:(.text+0x14): warning: _lseek is not implemented and will always fail\n/usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/bin/ld: /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libg.a(libc_a-readr.o): in function `_read_r':\n/build/newlib-38V0JC/newlib-4.4.0.20231231/build/arm-none-eabi/thumb/v7-m/nofp/newlib/../../../../../../newlib/libc/reent/readr.c:49:(.text+0x14): warning: _read is not implemented and will always fail\n/usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/bin/ld: /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libg.a(libc_a-writer.o): in function `_write_r':\n/build/newlib-38V0JC/newlib-4.4.0.20231231/build/arm-none-eabi/thumb/v7-m/nofp/newlib/../../../../../../newlib/libc/reent/writer.c:49:(.text+0x14): warning: _write is not implemented and will always fail\n/usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/bin/ld: /tmp/ccSaF2TW.o: in function `timer_entry':\n/tmp/firminspector-corpus/threadx-extra/test/tx/regression/threadx_queue_basic_one_word_test.c:132:(.text+0xd4): undefined reference to `test_queue_from_init'\ncollect2: error: ld returned 1 exit status"
+    },
+    {
+      "app": "queue_empty_suspension",
+      "source": "test/tx/regression/threadx_queue_empty_suspension_test.c",
+      "returncode": 0,
+      "image": "queue_empty_suspension.elf",
+      "inference": {
+        "original": {
+          "family": "ThreadX",
+          "identification_evidence": {
+            "ThreadX": {
+              "anchors": [
+                {
+                  "name": "_tx_initialize_high_level",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_initialize_kernel_enter",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_create",
+                  "sources": [
+                    "dwarf_code_definition",
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_current_ptr",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_execute_ptr",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_initialize",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_schedule",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_system_resume",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_system_suspend",
+                  "sources": [
+                    "symbol"
+                  ]
+                }
+              ],
+              "banners": [
+                {
+                  "kind": "runtime_banner",
+                  "address": 536870958,
+                  "text": "ThreadX Cortex-M3/GNU Version 6"
+                }
+              ],
+              "iterable_sections": [],
+              "sdk_function_count": 0
+            }
+          },
+          "sha256": "f3c9cba72ba7229657bfd93d86a2930752b39034898164a46c5bc15a062dc81b",
+          "tasks": [
+            {
+              "site": 444,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 0",
+              "priority": 16
+            },
+            {
+              "site": 514,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 1",
+              "priority": 15
+            },
+            {
+              "site": 584,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 2",
+              "priority": 15
+            },
+            {
+              "site": 2302,
+              "api": "_tx_thread_create",
+              "caller": "_tx_timer_initialize",
+              "name": "System Timer Thread",
+              "priority": null
+            }
+          ],
+          "semaphores": [],
+          "coverage": "identified_direct_api_sites",
+          "paired": {
+            "application_live": 3,
+            "application_matched": 3,
+            "registered_semaphores": 0,
+            "registered_mutexes": 0,
+            "direct_semaphore_sites": 0,
+            "direct_mutex_sites": 0,
+            "known_name_and_priority": 3,
+            "live_threads": 4,
+            "matched": 3,
+            "exact_multiset": false
+          }
+        },
+        "stripped": {
+          "family": "ThreadX",
+          "identification_evidence": {
+            "ThreadX": {
+              "anchors": [],
+              "banners": [
+                {
+                  "kind": "runtime_banner",
+                  "address": 536870958,
+                  "text": "ThreadX Cortex-M3/GNU Version 6"
+                }
+              ],
+              "iterable_sections": [],
+              "sdk_function_count": 0
+            }
+          },
+          "sha256": "163292ad84636ecc1fe10ff88766ad78303837cbc0c813561df539b3686dc958",
+          "tasks": [],
+          "semaphores": [],
+          "coverage": "no_identified_creation_api",
+          "paired": {
+            "application_live": 3,
+            "application_matched": 0,
+            "registered_semaphores": 0,
+            "registered_mutexes": 0,
+            "direct_semaphore_sites": 0,
+            "direct_mutex_sites": 0,
+            "known_name_and_priority": 0,
+            "live_threads": 4,
+            "matched": 0,
+            "exact_multiset": false
+          }
+        }
+      },
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 1248,
+        "registries": {
+          "thread": [
+            {
+              "name": "System Timer Thread",
+              "address": 536873776,
+              "priority": 0
+            },
+            {
+              "name": "thread 0",
+              "address": 536872720,
+              "priority": 16
+            },
+            {
+              "name": "thread 1",
+              "address": 536872904,
+              "priority": 15
+            },
+            {
+              "name": "thread 2",
+              "address": 536873088,
+              "priority": 15
+            }
+          ],
+          "semaphore": [],
+          "mutex": []
+        }
+      }
+    },
+    {
+      "app": "queue_full_suspension",
+      "source": "test/tx/regression/threadx_queue_full_suspension_test.c",
+      "returncode": 0,
+      "image": "queue_full_suspension.elf",
+      "inference": {
+        "original": {
+          "family": "ThreadX",
+          "identification_evidence": {
+            "ThreadX": {
+              "anchors": [
+                {
+                  "name": "_tx_initialize_high_level",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_initialize_kernel_enter",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_create",
+                  "sources": [
+                    "dwarf_code_definition",
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_current_ptr",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_execute_ptr",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_initialize",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_schedule",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_system_resume",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_system_suspend",
+                  "sources": [
+                    "symbol"
+                  ]
+                }
+              ],
+              "banners": [
+                {
+                  "kind": "runtime_banner",
+                  "address": 536870958,
+                  "text": "ThreadX Cortex-M3/GNU Version 6"
+                }
+              ],
+              "iterable_sections": [],
+              "sdk_function_count": 0
+            }
+          },
+          "sha256": "29390f8375815a9a3159ff3896a8e9d30122d7095d7a93a623481b44a5fa5ec2",
+          "tasks": [
+            {
+              "site": 444,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 0",
+              "priority": 16
+            },
+            {
+              "site": 514,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 1",
+              "priority": 17
+            },
+            {
+              "site": 566,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 1a",
+              "priority": 17
+            },
+            {
+              "site": 642,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 2",
+              "priority": 16
+            },
+            {
+              "site": 694,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 2a",
+              "priority": 16
+            },
+            {
+              "site": 3134,
+              "api": "_tx_thread_create",
+              "caller": "_tx_timer_initialize",
+              "name": "System Timer Thread",
+              "priority": null
+            }
+          ],
+          "semaphores": [],
+          "coverage": "identified_direct_api_sites",
+          "paired": {
+            "application_live": 5,
+            "application_matched": 5,
+            "registered_semaphores": 0,
+            "registered_mutexes": 0,
+            "direct_semaphore_sites": 0,
+            "direct_mutex_sites": 0,
+            "known_name_and_priority": 5,
+            "live_threads": 6,
+            "matched": 5,
+            "exact_multiset": false
+          }
+        },
+        "stripped": {
+          "family": "ThreadX",
+          "identification_evidence": {
+            "ThreadX": {
+              "anchors": [],
+              "banners": [
+                {
+                  "kind": "runtime_banner",
+                  "address": 536870958,
+                  "text": "ThreadX Cortex-M3/GNU Version 6"
+                }
+              ],
+              "iterable_sections": [],
+              "sdk_function_count": 0
+            }
+          },
+          "sha256": "971cb3798bc0a62716640923c3625d66b114165c072a29874146a18f151d7d33",
+          "tasks": [],
+          "semaphores": [],
+          "coverage": "no_identified_creation_api",
+          "paired": {
+            "application_live": 5,
+            "application_matched": 0,
+            "registered_semaphores": 0,
+            "registered_mutexes": 0,
+            "direct_semaphore_sites": 0,
+            "direct_mutex_sites": 0,
+            "known_name_and_priority": 0,
+            "live_threads": 6,
+            "matched": 0,
+            "exact_multiset": false
+          }
+        }
+      },
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 2080,
+        "registries": {
+          "thread": [
+            {
+              "name": "System Timer Thread",
+              "address": 536874152,
+              "priority": 0
+            },
+            {
+              "name": "thread 0",
+              "address": 536872716,
+              "priority": 16
+            },
+            {
+              "name": "thread 1",
+              "address": 536872900,
+              "priority": 17
+            },
+            {
+              "name": "thread 1a",
+              "address": 536873328,
+              "priority": 17
+            },
+            {
+              "name": "thread 2",
+              "address": 536873084,
+              "priority": 16
+            },
+            {
+              "name": "thread 2a",
+              "address": 536873512,
+              "priority": 16
+            }
+          ],
+          "semaphore": [],
+          "mutex": []
+        }
+      }
+    },
+    {
+      "app": "semaphore_basic",
+      "source": "test/tx/regression/threadx_semaphore_basic_test.c",
+      "returncode": 1,
+      "reason": "/build/newlib-38V0JC/newlib-4.4.0.20231231/build/arm-none-eabi/thumb/v7-m/nofp/newlib/../../../../../../newlib/libc/reent/isattyr.c:52:(.text+0xc): warning: _isatty is not implemented and will always fail\n/usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/bin/ld: /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libg.a(libc_a-signalr.o): in function `_kill_r':\n/build/newlib-38V0JC/newlib-4.4.0.20231231/build/arm-none-eabi/thumb/v7-m/nofp/newlib/../../../../../../newlib/libc/reent/signalr.c:53:(.text+0xe): warning: _kill is not implemented and will always fail\n/usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/bin/ld: /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libg.a(libc_a-lseekr.o): in function `_lseek_r':\n/build/newlib-38V0JC/newlib-4.4.0.20231231/build/arm-none-eabi/thumb/v7-m/nofp/newlib/../../../../../../newlib/libc/reent/lseekr.c:49:(.text+0x14): warning: _lseek is not implemented and will always fail\n/usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/bin/ld: /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libg.a(libc_a-readr.o): in function `_read_r':\n/build/newlib-38V0JC/newlib-4.4.0.20231231/build/arm-none-eabi/thumb/v7-m/nofp/newlib/../../../../../../newlib/libc/reent/readr.c:49:(.text+0x14): warning: _read is not implemented and will always fail\n/usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/bin/ld: /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libg.a(libc_a-writer.o): in function `_write_r':\n/build/newlib-38V0JC/newlib-4.4.0.20231231/build/arm-none-eabi/thumb/v7-m/nofp/newlib/../../../../../../newlib/libc/reent/writer.c:49:(.text+0x14): warning: _write is not implemented and will always fail\n/usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/bin/ld: /tmp/ccZYI3z3.o: in function `timer_entry':\n/tmp/firminspector-corpus/threadx-extra/test/tx/regression/threadx_semaphore_basic_test.c:116:(.text+0x78): undefined reference to `test_semaphore_from_init'\ncollect2: error: ld returned 1 exit status"
+    },
+    {
+      "app": "semaphore_timeout",
+      "source": "test/tx/regression/threadx_semaphore_timeout_test.c",
+      "returncode": 0,
+      "image": "semaphore_timeout.elf",
+      "inference": {
+        "original": {
+          "family": "ThreadX",
+          "identification_evidence": {
+            "ThreadX": {
+              "anchors": [
+                {
+                  "name": "_tx_initialize_high_level",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_initialize_kernel_enter",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_semaphore_create",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_semaphore_get",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_create",
+                  "sources": [
+                    "dwarf_code_definition",
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_current_ptr",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_execute_ptr",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_initialize",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_schedule",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_system_resume",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_system_suspend",
+                  "sources": [
+                    "symbol"
+                  ]
+                }
+              ],
+              "banners": [
+                {
+                  "kind": "runtime_banner",
+                  "address": 536870958,
+                  "text": "ThreadX Cortex-M3/GNU Version 6"
+                }
+              ],
+              "iterable_sections": [],
+              "sdk_function_count": 0
+            }
+          },
+          "sha256": "ff1604e7be56b917d6ce671df2980dcf3868c16c4d509957ca8273bc5cea16af",
+          "tasks": [
+            {
+              "site": 444,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 0",
+              "priority": 16
+            },
+            {
+              "site": 2990,
+              "api": "_tx_thread_create",
+              "caller": "_tx_timer_initialize",
+              "name": "System Timer Thread",
+              "priority": null
+            }
+          ],
+          "semaphores": [
+            {
+              "site": 484,
+              "kind": "counting",
+              "caller": "tx_application_define"
+            }
+          ],
+          "coverage": "identified_direct_api_sites",
+          "paired": {
+            "application_live": 1,
+            "application_matched": 1,
+            "registered_semaphores": 1,
+            "registered_mutexes": 0,
+            "direct_semaphore_sites": 1,
+            "direct_mutex_sites": 0,
+            "known_name_and_priority": 1,
+            "live_threads": 2,
+            "matched": 1,
+            "exact_multiset": false
+          }
+        },
+        "stripped": {
+          "family": "ThreadX",
+          "identification_evidence": {
+            "ThreadX": {
+              "anchors": [],
+              "banners": [
+                {
+                  "kind": "runtime_banner",
+                  "address": 536870958,
+                  "text": "ThreadX Cortex-M3/GNU Version 6"
+                }
+              ],
+              "iterable_sections": [],
+              "sdk_function_count": 0
+            }
+          },
+          "sha256": "8dfcb3a1fb8ad5f076da7fdb2b411634190af69c35d4db014d92d904d19d5d65",
+          "tasks": [],
+          "semaphores": [],
+          "coverage": "no_identified_creation_api",
+          "paired": {
+            "application_live": 1,
+            "application_matched": 0,
+            "registered_semaphores": 1,
+            "registered_mutexes": 0,
+            "direct_semaphore_sites": 0,
+            "direct_mutex_sites": 0,
+            "known_name_and_priority": 0,
+            "live_threads": 2,
+            "matched": 0,
+            "exact_multiset": false
+          }
+        }
+      },
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 768,
+        "registries": {
+          "thread": [
+            {
+              "name": "System Timer Thread",
+              "address": 536873348,
+              "priority": 0
+            },
+            {
+              "name": "thread 0",
+              "address": 536872716,
+              "priority": 16
+            }
+          ],
+          "semaphore": [
+            {
+              "name": "semaphore 0",
+              "address": 536872896
+            }
+          ],
+          "mutex": []
+        }
+      }
+    },
+    {
+      "app": "thread_basic_execution",
+      "source": "test/tx/regression/threadx_thread_basic_execution_test.c",
+      "returncode": 0,
+      "image": "thread_basic_execution.elf",
+      "inference": {
+        "original": {
+          "family": "ThreadX",
+          "identification_evidence": {
+            "ThreadX": {
+              "anchors": [
+                {
+                  "name": "_tx_initialize_high_level",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_initialize_kernel_enter",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_create",
+                  "sources": [
+                    "dwarf_code_definition",
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_current_ptr",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_execute_ptr",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_initialize",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_schedule",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_system_resume",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_system_suspend",
+                  "sources": [
+                    "symbol"
+                  ]
+                }
+              ],
+              "banners": [
+                {
+                  "kind": "runtime_banner",
+                  "address": 536870958,
+                  "text": "ThreadX Cortex-M3/GNU Version 6"
+                }
+              ],
+              "iterable_sections": [],
+              "sdk_function_count": 0
+            }
+          },
+          "sha256": "66955bc25ddcaa7f6a04ca41185d24d5269a73779b052aa50e4b2192a7dcf256",
+          "tasks": [
+            {
+              "site": 428,
+              "api": "_txe_thread_create",
+              "caller": "timer_entry",
+              "name": "thread 1",
+              "priority": 16
+            },
+            {
+              "site": 564,
+              "api": "_txe_thread_create",
+              "caller": "test_isr",
+              "name": "thread 1",
+              "priority": 16
+            },
+            {
+              "site": 992,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 0",
+              "priority": 16
+            },
+            {
+              "site": 1054,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 4",
+              "priority": 15
+            },
+            {
+              "site": 1476,
+              "api": "_txe_thread_create",
+              "caller": "thread_0_entry",
+              "name": "thread memory",
+              "priority": 16
+            },
+            {
+              "site": 1622,
+              "api": "_txe_thread_create",
+              "caller": "thread_0_entry",
+              "name": "thread 0",
+              "priority": 16
+            },
+            {
+              "site": 1688,
+              "api": "_txe_thread_create",
+              "caller": "thread_0_entry",
+              "name": "thread 3",
+              "priority": 16
+            },
+            {
+              "site": 1754,
+              "api": "_txe_thread_create",
+              "caller": "thread_0_entry",
+              "name": "thread 3",
+              "priority": 16
+            },
+            {
+              "site": 1820,
+              "api": "_txe_thread_create",
+              "caller": "thread_0_entry",
+              "name": "thread 0",
+              "priority": 16
+            },
+            {
+              "site": 1990,
+              "api": "_txe_thread_create",
+              "caller": "thread_0_entry",
+              "name": "thread 1",
+              "priority": 16
+            },
+            {
+              "site": 2064,
+              "api": "_txe_thread_create",
+              "caller": "thread_0_entry",
+              "name": "thread 1",
+              "priority": 16
+            },
+            {
+              "site": 2128,
+              "api": "_txe_thread_create",
+              "caller": "thread_0_entry",
+              "name": "thread 1",
+              "priority": 16
+            },
+            {
+              "site": 2198,
+              "api": "_txe_thread_create",
+              "caller": "thread_0_entry",
+              "name": "thread 1",
+              "priority": 5000
+            },
+            {
+              "site": 2264,
+              "api": "_txe_thread_create",
+              "caller": "thread_0_entry",
+              "name": "thread 1",
+              "priority": 16
+            },
+            {
+              "site": 2332,
+              "api": "_txe_thread_create",
+              "caller": "thread_0_entry",
+              "name": "thread 1",
+              "priority": 16
+            },
+            {
+              "site": 10150,
+              "api": "_tx_thread_create",
+              "caller": "_tx_timer_initialize",
+              "name": "System Timer Thread",
+              "priority": null
+            }
+          ],
+          "semaphores": [],
+          "coverage": "identified_direct_api_sites",
+          "paired": {
+            "application_live": 2,
+            "application_matched": 2,
+            "registered_semaphores": 0,
+            "registered_mutexes": 0,
+            "direct_semaphore_sites": 0,
+            "direct_mutex_sites": 0,
+            "known_name_and_priority": 15,
+            "live_threads": 3,
+            "matched": 2,
+            "exact_multiset": false
+          }
+        },
+        "stripped": {
+          "family": "ThreadX",
+          "identification_evidence": {
+            "ThreadX": {
+              "anchors": [],
+              "banners": [
+                {
+                  "kind": "runtime_banner",
+                  "address": 536870958,
+                  "text": "ThreadX Cortex-M3/GNU Version 6"
+                }
+              ],
+              "iterable_sections": [],
+              "sdk_function_count": 0
+            }
+          },
+          "sha256": "9d876b48ca51d2ecc3d871d8d8e84b7592280fef9be81b4a5499bc98c75badf7",
+          "tasks": [],
+          "semaphores": [],
+          "coverage": "no_identified_creation_api",
+          "paired": {
+            "application_live": 2,
+            "application_matched": 0,
+            "registered_semaphores": 0,
+            "registered_mutexes": 0,
+            "direct_semaphore_sites": 0,
+            "direct_mutex_sites": 0,
+            "known_name_and_priority": 0,
+            "live_threads": 3,
+            "matched": 0,
+            "exact_multiset": false
+          }
+        }
+      },
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 3776,
+        "registries": {
+          "thread": [
+            {
+              "name": "System Timer Thread",
+              "address": 536882652,
+              "priority": 0
+            },
+            {
+              "name": "thread 0",
+              "address": 536874972,
+              "priority": 16
+            },
+            {
+              "name": "thread 4",
+              "address": 536882072,
+              "priority": 15
+            }
+          ],
+          "semaphore": [],
+          "mutex": []
+        }
+      }
+    },
+    {
+      "app": "thread_basic_time_slice",
+      "source": "test/tx/regression/threadx_thread_basic_time_slice_test.c",
+      "returncode": 0,
+      "image": "thread_basic_time_slice.elf",
+      "inference": {
+        "original": {
+          "family": "ThreadX",
+          "identification_evidence": {
+            "ThreadX": {
+              "anchors": [
+                {
+                  "name": "_tx_initialize_high_level",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_initialize_kernel_enter",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_create",
+                  "sources": [
+                    "dwarf_code_definition",
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_current_ptr",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_execute_ptr",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_initialize",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_schedule",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_system_resume",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_system_suspend",
+                  "sources": [
+                    "symbol"
+                  ]
+                }
+              ],
+              "banners": [
+                {
+                  "kind": "runtime_banner",
+                  "address": 536870958,
+                  "text": "ThreadX Cortex-M3/GNU Version 6"
+                }
+              ],
+              "iterable_sections": [],
+              "sdk_function_count": 0
+            }
+          },
+          "sha256": "d36b6c3f017846d15e34f67ac15cbeeda60593b63d1e8e0204c66e07951fcfe6",
+          "tasks": [
+            {
+              "site": 422,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 0",
+              "priority": 16
+            },
+            {
+              "site": 1654,
+              "api": "_tx_thread_create",
+              "caller": "_tx_timer_initialize",
+              "name": "System Timer Thread",
+              "priority": null
+            }
+          ],
+          "semaphores": [],
+          "coverage": "identified_direct_api_sites",
+          "paired": {
+            "application_live": 1,
+            "application_matched": 1,
+            "registered_semaphores": 0,
+            "registered_mutexes": 0,
+            "direct_semaphore_sites": 0,
+            "direct_mutex_sites": 0,
+            "known_name_and_priority": 1,
+            "live_threads": 2,
+            "matched": 1,
+            "exact_multiset": false
+          }
+        },
+        "stripped": {
+          "family": "ThreadX",
+          "identification_evidence": {
+            "ThreadX": {
+              "anchors": [],
+              "banners": [
+                {
+                  "kind": "runtime_banner",
+                  "address": 536870958,
+                  "text": "ThreadX Cortex-M3/GNU Version 6"
+                }
+              ],
+              "iterable_sections": [],
+              "sdk_function_count": 0
+            }
+          },
+          "sha256": "6a9f61699eb0f0697d1b04fc36d805212357e39bf6ae14529a25a0857e8fcc2b",
+          "tasks": [],
+          "semaphores": [],
+          "coverage": "no_identified_creation_api",
+          "paired": {
+            "application_live": 1,
+            "application_matched": 0,
+            "registered_semaphores": 0,
+            "registered_mutexes": 0,
+            "direct_semaphore_sites": 0,
+            "direct_mutex_sites": 0,
+            "known_name_and_priority": 0,
+            "live_threads": 2,
+            "matched": 0,
+            "exact_multiset": false
+          }
+        }
+      },
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 544,
+        "registries": {
+          "thread": [
+            {
+              "name": "System Timer Thread",
+              "address": 536873288,
+              "priority": 0
+            },
+            {
+              "name": "thread 0",
+              "address": 536872720,
+              "priority": 16
+            }
+          ],
+          "semaphore": [],
+          "mutex": []
+        }
+      }
+    },
+    {
+      "app": "thread_delayed_suspension",
+      "source": "test/tx/regression/threadx_thread_delayed_suspension_test.c",
+      "returncode": 0,
+      "image": "thread_delayed_suspension.elf",
+      "inference": {
+        "original": {
+          "family": "ThreadX",
+          "identification_evidence": {
+            "ThreadX": {
+              "anchors": [
+                {
+                  "name": "_tx_initialize_high_level",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_initialize_kernel_enter",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_semaphore_create",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_semaphore_get",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_semaphore_put",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_create",
+                  "sources": [
+                    "dwarf_code_definition",
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_current_ptr",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_execute_ptr",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_initialize",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_schedule",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_system_resume",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_system_suspend",
+                  "sources": [
+                    "symbol"
+                  ]
+                }
+              ],
+              "banners": [
+                {
+                  "kind": "runtime_banner",
+                  "address": 536870958,
+                  "text": "ThreadX Cortex-M3/GNU Version 6"
+                }
+              ],
+              "iterable_sections": [],
+              "sdk_function_count": 0
+            }
+          },
+          "sha256": "9c2c2f4465a7ba5106a178123f1a7771667ca448759f5cbf10178a1765442db6",
+          "tasks": [
+            {
+              "site": 938,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 0",
+              "priority": 2
+            },
+            {
+              "site": 988,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 1",
+              "priority": 2
+            },
+            {
+              "site": 1050,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 2",
+              "priority": 1
+            },
+            {
+              "site": 3854,
+              "api": "_tx_thread_create",
+              "caller": "_tx_timer_initialize",
+              "name": "System Timer Thread",
+              "priority": null
+            }
+          ],
+          "semaphores": [
+            {
+              "site": 1008,
+              "kind": "counting",
+              "caller": "tx_application_define"
+            },
+            {
+              "site": 1070,
+              "kind": "counting",
+              "caller": "tx_application_define"
+            }
+          ],
+          "coverage": "identified_direct_api_sites",
+          "paired": {
+            "application_live": 3,
+            "application_matched": 3,
+            "registered_semaphores": 2,
+            "registered_mutexes": 0,
+            "direct_semaphore_sites": 2,
+            "direct_mutex_sites": 0,
+            "known_name_and_priority": 3,
+            "live_threads": 4,
+            "matched": 3,
+            "exact_multiset": false
+          }
+        },
+        "stripped": {
+          "family": "ThreadX",
+          "identification_evidence": {
+            "ThreadX": {
+              "anchors": [],
+              "banners": [
+                {
+                  "kind": "runtime_banner",
+                  "address": 536870958,
+                  "text": "ThreadX Cortex-M3/GNU Version 6"
+                }
+              ],
+              "iterable_sections": [],
+              "sdk_function_count": 0
+            }
+          },
+          "sha256": "d07d10029f4d75d09d4714c5240645b3be179aa2250baa71c7cbe2970e2c474f",
+          "tasks": [],
+          "semaphores": [],
+          "coverage": "no_identified_creation_api",
+          "paired": {
+            "application_live": 3,
+            "application_matched": 0,
+            "registered_semaphores": 2,
+            "registered_mutexes": 0,
+            "direct_semaphore_sites": 0,
+            "direct_mutex_sites": 0,
+            "known_name_and_priority": 0,
+            "live_threads": 4,
+            "matched": 0,
+            "exact_multiset": false
+          }
+        }
+      },
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 1744,
+        "registries": {
+          "thread": [
+            {
+              "name": "System Timer Thread",
+              "address": 536873796,
+              "priority": 0
+            },
+            {
+              "name": "thread 0",
+              "address": 536872716,
+              "priority": 2
+            },
+            {
+              "name": "thread 1",
+              "address": 536872896,
+              "priority": 2
+            },
+            {
+              "name": "thread 2",
+              "address": 536873156,
+              "priority": 1
+            }
+          ],
+          "semaphore": [
+            {
+              "name": "semaphore 0",
+              "address": 536873076
+            },
+            {
+              "name": "semaphore 1",
+              "address": 536873336
+            }
+          ],
+          "mutex": []
+        }
+      }
+    },
+    {
+      "app": "thread_multiple_suspension",
+      "source": "test/tx/regression/threadx_thread_multiple_suspension_test.c",
+      "returncode": 0,
+      "image": "thread_multiple_suspension.elf",
+      "inference": {
+        "original": {
+          "family": "ThreadX",
+          "identification_evidence": {
+            "ThreadX": {
+              "anchors": [
+                {
+                  "name": "_tx_initialize_high_level",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_initialize_kernel_enter",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_create",
+                  "sources": [
+                    "dwarf_code_definition",
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_current_ptr",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_execute_ptr",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_initialize",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_schedule",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_system_resume",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_system_suspend",
+                  "sources": [
+                    "symbol"
+                  ]
+                }
+              ],
+              "banners": [
+                {
+                  "kind": "runtime_banner",
+                  "address": 536870958,
+                  "text": "ThreadX Cortex-M3/GNU Version 6"
+                }
+              ],
+              "iterable_sections": [],
+              "sdk_function_count": 0
+            }
+          },
+          "sha256": "ccde1bc30ce71a6dd97dfe8d013867fff08e7f931d1efb1fe1e73ee9e0c6967e",
+          "tasks": [
+            {
+              "site": 426,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 0",
+              "priority": 13
+            },
+            {
+              "site": 496,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 1",
+              "priority": 16
+            },
+            {
+              "site": 566,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 2",
+              "priority": 16
+            },
+            {
+              "site": 636,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 3",
+              "priority": 16
+            },
+            {
+              "site": 706,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 4",
+              "priority": 15
+            },
+            {
+              "site": 776,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 5",
+              "priority": 31
+            },
+            {
+              "site": 3182,
+              "api": "_tx_thread_create",
+              "caller": "_tx_timer_initialize",
+              "name": "System Timer Thread",
+              "priority": null
+            }
+          ],
+          "semaphores": [],
+          "coverage": "identified_direct_api_sites",
+          "paired": {
+            "application_live": 6,
+            "application_matched": 6,
+            "registered_semaphores": 0,
+            "registered_mutexes": 0,
+            "direct_semaphore_sites": 0,
+            "direct_mutex_sites": 0,
+            "known_name_and_priority": 6,
+            "live_threads": 7,
+            "matched": 6,
+            "exact_multiset": false
+          }
+        },
+        "stripped": {
+          "family": "ThreadX",
+          "identification_evidence": {
+            "ThreadX": {
+              "anchors": [],
+              "banners": [
+                {
+                  "kind": "runtime_banner",
+                  "address": 536870958,
+                  "text": "ThreadX Cortex-M3/GNU Version 6"
+                }
+              ],
+              "iterable_sections": [],
+              "sdk_function_count": 0
+            }
+          },
+          "sha256": "3c2b47e8542bef3ddb7ee33530db5390aed2377af034e86abf4d4c57589de03d",
+          "tasks": [],
+          "semaphores": [],
+          "coverage": "no_identified_creation_api",
+          "paired": {
+            "application_live": 6,
+            "application_matched": 0,
+            "registered_semaphores": 0,
+            "registered_mutexes": 0,
+            "direct_semaphore_sites": 0,
+            "direct_mutex_sites": 0,
+            "known_name_and_priority": 0,
+            "live_threads": 7,
+            "matched": 0,
+            "exact_multiset": false
+          }
+        }
+      },
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 2128,
+        "registries": {
+          "thread": [
+            {
+              "name": "System Timer Thread",
+              "address": 536874208,
+              "priority": 0
+            },
+            {
+              "name": "thread 0",
+              "address": 536872720,
+              "priority": 13
+            },
+            {
+              "name": "thread 1",
+              "address": 536872904,
+              "priority": 16
+            },
+            {
+              "name": "thread 2",
+              "address": 536873088,
+              "priority": 16
+            },
+            {
+              "name": "thread 3",
+              "address": 536873272,
+              "priority": 16
+            },
+            {
+              "name": "thread 4",
+              "address": 536873456,
+              "priority": 15
+            },
+            {
+              "name": "thread 5",
+              "address": 536873640,
+              "priority": 31
+            }
+          ],
+          "semaphore": [],
+          "mutex": []
+        }
+      }
+    },
+    {
+      "app": "thread_preemption_change",
+      "source": "test/tx/regression/threadx_thread_preemption_change_test.c",
+      "returncode": 0,
+      "image": "thread_preemption_change.elf",
+      "inference": {
+        "original": {
+          "family": "ThreadX",
+          "identification_evidence": {
+            "ThreadX": {
+              "anchors": [
+                {
+                  "name": "_tx_initialize_high_level",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_initialize_kernel_enter",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_create",
+                  "sources": [
+                    "dwarf_code_definition",
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_current_ptr",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_execute_ptr",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_initialize",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_schedule",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_system_resume",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_system_suspend",
+                  "sources": [
+                    "symbol"
+                  ]
+                }
+              ],
+              "banners": [
+                {
+                  "kind": "runtime_banner",
+                  "address": 536870958,
+                  "text": "ThreadX Cortex-M3/GNU Version 6"
+                }
+              ],
+              "iterable_sections": [],
+              "sdk_function_count": 0
+            }
+          },
+          "sha256": "12ead6fe612a762ce6b192cf1bc9d90fe0709faea49ba290f8af6c58347b4ebc",
+          "tasks": [
+            {
+              "site": 426,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 0",
+              "priority": 16
+            },
+            {
+              "site": 496,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 1",
+              "priority": 15
+            },
+            {
+              "site": 566,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 2",
+              "priority": 14
+            },
+            {
+              "site": 3118,
+              "api": "_tx_thread_create",
+              "caller": "_tx_timer_initialize",
+              "name": "System Timer Thread",
+              "priority": null
+            }
+          ],
+          "semaphores": [
+            {
+              "site": 606,
+              "kind": "mutex",
+              "caller": "tx_application_define"
+            }
+          ],
+          "coverage": "identified_direct_api_sites",
+          "paired": {
+            "application_live": 3,
+            "application_matched": 3,
+            "registered_semaphores": 0,
+            "registered_mutexes": 1,
+            "direct_semaphore_sites": 0,
+            "direct_mutex_sites": 1,
+            "known_name_and_priority": 3,
+            "live_threads": 4,
+            "matched": 3,
+            "exact_multiset": false
+          }
+        },
+        "stripped": {
+          "family": "ThreadX",
+          "identification_evidence": {
+            "ThreadX": {
+              "anchors": [],
+              "banners": [
+                {
+                  "kind": "runtime_banner",
+                  "address": 536870958,
+                  "text": "ThreadX Cortex-M3/GNU Version 6"
+                }
+              ],
+              "iterable_sections": [],
+              "sdk_function_count": 0
+            }
+          },
+          "sha256": "7f49c7c5090d9ca11e96368266bad92a955873f921c0fa93c0f15f28817941cd",
+          "tasks": [],
+          "semaphores": [],
+          "coverage": "no_identified_creation_api",
+          "paired": {
+            "application_live": 3,
+            "application_matched": 0,
+            "registered_semaphores": 0,
+            "registered_mutexes": 1,
+            "direct_semaphore_sites": 0,
+            "direct_mutex_sites": 0,
+            "known_name_and_priority": 0,
+            "live_threads": 4,
+            "matched": 0,
+            "exact_multiset": false
+          }
+        }
+      },
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 1648,
+        "registries": {
+          "thread": [
+            {
+              "name": "System Timer Thread",
+              "address": 536873708,
+              "priority": 0
+            },
+            {
+              "name": "thread 0",
+              "address": 536873140,
+              "priority": 16
+            },
+            {
+              "name": "thread 1",
+              "address": 536872724,
+              "priority": 15
+            },
+            {
+              "name": "thread 2",
+              "address": 536872908,
+              "priority": 14
+            }
+          ],
+          "semaphore": [],
+          "mutex": [
+            {
+              "name": "mutex 0",
+              "address": 536873088
+            }
+          ]
+        }
+      }
+    },
+    {
+      "app": "thread_simple_sleep",
+      "source": "test/tx/regression/threadx_thread_simple_sleep_test.c",
+      "returncode": 0,
+      "image": "thread_simple_sleep.elf",
+      "inference": {
+        "original": {
+          "family": "ThreadX",
+          "identification_evidence": {
+            "ThreadX": {
+              "anchors": [
+                {
+                  "name": "_tx_initialize_high_level",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_initialize_kernel_enter",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_create",
+                  "sources": [
+                    "dwarf_code_definition",
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_current_ptr",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_execute_ptr",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_initialize",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_schedule",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_system_resume",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_system_suspend",
+                  "sources": [
+                    "symbol"
+                  ]
+                }
+              ],
+              "banners": [
+                {
+                  "kind": "runtime_banner",
+                  "address": 536870958,
+                  "text": "ThreadX Cortex-M3/GNU Version 6"
+                }
+              ],
+              "iterable_sections": [],
+              "sdk_function_count": 0
+            }
+          },
+          "sha256": "eb64cba9aec6bf8293074f04143ad6be27cf04f4713621927f20c1a636664949",
+          "tasks": [
+            {
+              "site": 426,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 0",
+              "priority": 16
+            },
+            {
+              "site": 2798,
+              "api": "_tx_thread_create",
+              "caller": "_tx_timer_initialize",
+              "name": "System Timer Thread",
+              "priority": null
+            }
+          ],
+          "semaphores": [],
+          "coverage": "identified_direct_api_sites",
+          "paired": {
+            "application_live": 1,
+            "application_matched": 1,
+            "registered_semaphores": 0,
+            "registered_mutexes": 0,
+            "direct_semaphore_sites": 0,
+            "direct_mutex_sites": 0,
+            "known_name_and_priority": 1,
+            "live_threads": 2,
+            "matched": 1,
+            "exact_multiset": false
+          }
+        },
+        "stripped": {
+          "family": "ThreadX",
+          "identification_evidence": {
+            "ThreadX": {
+              "anchors": [],
+              "banners": [
+                {
+                  "kind": "runtime_banner",
+                  "address": 536870958,
+                  "text": "ThreadX Cortex-M3/GNU Version 6"
+                }
+              ],
+              "iterable_sections": [],
+              "sdk_function_count": 0
+            }
+          },
+          "sha256": "bb0c52a564f80a6917262ef094d8e3101b0d4a2df9500ec56d3003227dbcd5c5",
+          "tasks": [],
+          "semaphores": [],
+          "coverage": "no_identified_creation_api",
+          "paired": {
+            "application_live": 1,
+            "application_matched": 0,
+            "registered_semaphores": 0,
+            "registered_mutexes": 0,
+            "direct_semaphore_sites": 0,
+            "direct_mutex_sites": 0,
+            "known_name_and_priority": 0,
+            "live_threads": 2,
+            "matched": 0,
+            "exact_multiset": false
+          }
+        }
+      },
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 576,
+        "registries": {
+          "thread": [
+            {
+              "name": "System Timer Thread",
+              "address": 536873284,
+              "priority": 0
+            },
+            {
+              "name": "thread 0",
+              "address": 536872716,
+              "priority": 16
+            }
+          ],
+          "semaphore": [],
+          "mutex": []
+        }
+      }
+    },
+    {
+      "app": "thread_simple_suspend",
+      "source": "test/tx/regression/threadx_thread_simple_suspend_test.c",
+      "returncode": 0,
+      "image": "thread_simple_suspend.elf",
+      "inference": {
+        "original": {
+          "family": "ThreadX",
+          "identification_evidence": {
+            "ThreadX": {
+              "anchors": [
+                {
+                  "name": "_tx_initialize_high_level",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_initialize_kernel_enter",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_create",
+                  "sources": [
+                    "dwarf_code_definition",
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_current_ptr",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_execute_ptr",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_initialize",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_schedule",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_system_resume",
+                  "sources": [
+                    "symbol"
+                  ]
+                },
+                {
+                  "name": "_tx_thread_system_suspend",
+                  "sources": [
+                    "symbol"
+                  ]
+                }
+              ],
+              "banners": [
+                {
+                  "kind": "runtime_banner",
+                  "address": 536870958,
+                  "text": "ThreadX Cortex-M3/GNU Version 6"
+                }
+              ],
+              "iterable_sections": [],
+              "sdk_function_count": 0
+            }
+          },
+          "sha256": "b3ff0a890497f658116abecd2e6e186928af50b28fde9f13773b048db80c41f7",
+          "tasks": [
+            {
+              "site": 426,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 0",
+              "priority": 16
+            },
+            {
+              "site": 496,
+              "api": "_txe_thread_create",
+              "caller": "tx_application_define",
+              "name": "thread 1",
+              "priority": 16
+            },
+            {
+              "site": 1774,
+              "api": "_tx_thread_create",
+              "caller": "_tx_timer_initialize",
+              "name": "System Timer Thread",
+              "priority": null
+            }
+          ],
+          "semaphores": [],
+          "coverage": "identified_direct_api_sites",
+          "paired": {
+            "application_live": 2,
+            "application_matched": 2,
+            "registered_semaphores": 0,
+            "registered_mutexes": 0,
+            "direct_semaphore_sites": 0,
+            "direct_mutex_sites": 0,
+            "known_name_and_priority": 2,
+            "live_threads": 3,
+            "matched": 2,
+            "exact_multiset": false
+          }
+        },
+        "stripped": {
+          "family": "ThreadX",
+          "identification_evidence": {
+            "ThreadX": {
+              "anchors": [],
+              "banners": [
+                {
+                  "kind": "runtime_banner",
+                  "address": 536870958,
+                  "text": "ThreadX Cortex-M3/GNU Version 6"
+                }
+              ],
+              "iterable_sections": [],
+              "sdk_function_count": 0
+            }
+          },
+          "sha256": "c1488297534a37a9b3286d04d9d70100592b63ee35ba1df6424737a99375fa59",
+          "tasks": [],
+          "semaphores": [],
+          "coverage": "no_identified_creation_api",
+          "paired": {
+            "application_live": 2,
+            "application_matched": 0,
+            "registered_semaphores": 0,
+            "registered_mutexes": 0,
+            "direct_semaphore_sites": 0,
+            "direct_mutex_sites": 0,
+            "known_name_and_priority": 0,
+            "live_threads": 3,
+            "matched": 0,
+            "exact_multiset": false
+          }
+        }
+      },
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 720,
+        "registries": {
+          "thread": [
+            {
+              "name": "System Timer Thread",
+              "address": 536873468,
+              "priority": 0
+            },
+            {
+              "name": "thread 0",
+              "address": 536872720,
+              "priority": 16
+            },
+            {
+              "name": "thread 1",
+              "address": 536872900,
+              "priority": 16
+            }
+          ],
+          "semaphore": [],
+          "mutex": []
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,278 @@
+"""Recover direct service transfers from linked Cortex-M code using Capstone.
+
+A quick encoding search locates potential calls. Its output may include inline
+data. Only a verified instruction reached from a code entry becomes a site.
+When symbols are available, function sizes restrict decoding to candidate
+callers. On a stripped image we also discover further callers by following
+direct calls from the reset entry, vectors and identified function entries.
+"""
+from array import array
+from bisect import bisect_right
+from dataclasses import dataclass
+import struct
+from sys import byteorder
+
+from capstone import Cs, CS_ARCH_ARM, CS_MODE_MCLASS, CS_MODE_THUMB, arm as A
+from elftools.elf.elffile import ELFFile
+
+from .linked.freertos.caller_facts import _computed_jump, _incoming_states, _it_members, _return, _step
+
+
+@dataclass
+class Region:
+    address: int
+    data: bytes
+    executable: bool
+    writable: bool
+
+    @property
+    def end(self):
+        return self.address + len(self.data)
+
+
+class Image:
+    def __init__(self, stream, functions):
+        elf = ELFFile(stream)
+        attr = elf.get_section_by_name(".ARM.attributes")
+        values = {}
+        if attr and hasattr(attr, "iter_subsections"):
+            for subsection in attr.iter_subsections():
+                for group in subsection.iter_subsubsections():
+                    for a in group.iter_attributes():
+                        values[a.tag] = a.value
+        self.supported = (elf["e_machine"] == "EM_ARM" and elf.elfclass == 32 and
+                          elf.little_endian and elf["e_type"] == "ET_EXEC" and
+                          (values.get("TAG_CPU_ARCH_PROFILE") == ord("M") or
+                           values.get("TAG_CPU_NAME") in ("6-M", "6S-M", "7E-M", "7-M", "8-M.MAIN", "8-M.BASE")))
+        self.regions = []
+        self.functions = dict(functions)
+        self.sizes = {}
+        self.roots = set()
+        self.mode = {}
+        if not self.supported:
+            return
+        for section in elf.iter_sections():
+            if section["sh_flags"] & 2 and section["sh_type"] != "SHT_NOBITS" and section.data_size:
+                self.regions.append(Region(section["sh_addr"], section.data(),
+                                           bool(section["sh_flags"] & 4), bool(section["sh_flags"] & 1)))
+        self.regions.sort(key=lambda r: r.address)
+        self.bases = [r.address for r in self.regions]
+        for name in (".symtab", ".dynsym"):
+            table = elf.get_section_by_name(name)
+            if not table:
+                continue
+            for sym in table.iter_symbols():
+                addr = sym["st_value"]
+                if not isinstance(sym["st_shndx"], int):
+                    continue
+                if sym.name.partition(".")[0] in ("$t", "$d", "$a"):
+                    self.mode[addr] = sym.name.partition(".")[0]
+                if sym["st_info"]["type"] == "STT_FUNC" and addr & 1:
+                    entry = addr & ~1
+                    self.functions.setdefault(entry, sym.name)
+                    if sym["st_size"]:
+                        self.sizes[entry] = sym["st_size"]
+        self.modes = sorted(self.mode)
+        self.roots.add(elf["e_entry"] & ~1)
+        # Some vendor scripts merge vectors into .text. Admit first words as
+        # exception vectors only for a section which has a plausible initial SP.
+        for section in elf.iter_sections():
+            if not section["sh_flags"] & 2 or section["sh_type"] == "SHT_NOBITS":
+                continue
+            if section.name not in (".isr_vector", ".vectors", ".vector_table", ".text", ".rom_start"):
+                continue
+            data = section.data()[:256]
+            if len(data) < 8:
+                continue
+            sp, reset = struct.unpack_from("<II", data)
+            if sp & 3 or not (0x10000000 <= sp <= 0x40000000) or not reset & 1 or not self.code(reset & ~1):
+                continue
+            for (word,) in struct.iter_unpack("<I", data[4:len(data) & ~3]):
+                if word & 1 and self.code(word & ~1):
+                    self.roots.add(word & ~1)
+        self.roots.update(self.functions)
+        self.starts = sorted(self.sizes)
+
+    def region(self, pc, length=1):
+        index = bisect_right(self.bases, pc) - 1
+        if index >= 0 and pc + length <= self.regions[index].end:
+            return self.regions[index]
+        return None
+
+    def code(self, pc):
+        region = self.region(pc, 2)
+        if not region or not region.executable:
+            return False
+        i = bisect_right(self.modes, pc) - 1
+        return i < 0 or self.modes[i] < region.address or self.mode[self.modes[i]] == "$t"
+
+    def word(self, addr):
+        region = self.region(addr, 4)
+        if region and not region.writable and addr % 4 == 0:
+            return struct.unpack_from("<I", region.data, addr-region.address)[0]
+        return None
+
+    def string(self, addr):
+        if not isinstance(addr, int):
+            return None
+        r = self.region(addr)
+        if not r or r.writable:
+            return None
+        buf = r.data[addr-r.address:addr-r.address+128]
+        text, sep, _ = buf.partition(b"\0")
+        if sep and text and all(0x20 <= value < 0x7f for value in text):
+            return text.decode("ascii")
+        return None
+
+    def owner(self, pc):
+        i = bisect_right(self.starts, pc) - 1
+        if i >= 0 and pc < self.starts[i] + self.sizes[self.starts[i]]:
+            return self.starts[i]
+        return None
+
+
+def candidate_sites(image, targets):
+    """Decode immediate BL and tail B/B.W encodings in little-endian Thumb."""
+    result = {}
+    for region in image.regions:
+        if not region.executable:
+            continue
+        half = array("H", region.data[:len(region.data) & ~1])
+        if byteorder != "little":
+            half.byteswap()
+        for i in range(len(half)):
+            first = half[i]
+            if first & 0xf800 == 0xe000:
+                off = ((first & 0x7ff) << 1)
+                if off & 0x800:
+                    off -= 0x1000
+            elif first & 0xf800 == 0xf000 and i + 1 < len(half):
+                second = half[i + 1]
+                if second & 0xd000 not in (0x9000, 0xd000):
+                    continue
+                sign = (first >> 10) & 1
+                i1 = 1 ^ sign ^ ((second >> 13) & 1)
+                i2 = 1 ^ sign ^ ((second >> 11) & 1)
+                off = ((sign << 24) | (i1 << 23) | (i2 << 22) |
+                       ((first & 0x3ff) << 12) | ((second & 0x7ff) << 1))
+                if sign:
+                    off -= 1 << 25
+            else:
+                continue
+            pc = region.address + i * 2
+            dst = pc + 4 + off
+            if dst in targets and image.code(pc):
+                result[pc] = dst
+    return result
+
+
+def decode_function(image, decoder, start, global_seen=None):
+    queue = [start]
+    region = image.region(start)
+    if not region:
+        return {}, set(), False
+    end = min(start + image.sizes.get(start, region.end-start), region.end)
+    insns, callees = {}, set()
+    unresolved = False
+    while queue:
+        pc = queue.pop()
+        while start <= pc < end and pc not in insns and image.code(pc):
+            if pc != start and (pc in image.functions or (global_seen is not None and pc in global_seen)):
+                break
+            idx = pc - region.address
+            block = region.data[idx:min(idx+96, end-region.address)]
+            before = pc
+            for ins in decoder.disasm(block, pc):
+                if ins.address in insns or not image.code(ins.address):
+                    break
+                if ins.address != start and ins.address in image.functions:
+                    break
+                insns[ins.address] = ins
+                pc = ins.address + ins.size
+                if ins.id in (A.ARM_INS_BL, A.ARM_INS_B):
+                    dst = ins.operands[0].imm & 0xffffffff
+                    if ins.id == A.ARM_INS_BL or dst in image.functions or not start <= dst < end:
+                        if image.code(dst):
+                            callees.add(dst)
+                    else:
+                        queue.append(dst)
+                    if ins.id == A.ARM_INS_B and ins.cc in (A.ARM_CC_AL, A.ARM_CC_INVALID):
+                        pc = end
+                        break
+                elif ins.id in (A.ARM_INS_CBZ, A.ARM_INS_CBNZ):
+                    queue.append(ins.operands[-1].imm & 0xffffffff)
+                elif _return(ins) or _computed_jump(ins):
+                    unresolved |= _computed_jump(ins)
+                    if ins.cc in (A.ARM_CC_AL, A.ARM_CC_INVALID):
+                        pc = end
+                        break
+            if before == pc:
+                break
+    return insns, callees, unresolved
+
+
+def workload_transfer(ins, regs, stack, literals, immutable_word):
+    """Recognize aligned outgoing double-word stores used in optimized RTOS callers."""
+    operands = ins.operands
+    if ins.id == A.ARM_INS_STRD and len(operands) == 3:
+        pair = operands[:2]
+        mem = operands[2]
+        if (all(op.type == A.ARM_OP_REG for op in pair) and mem.type == A.ARM_OP_MEM
+                and mem.mem.base == A.ARM_REG_SP and not mem.mem.index and not ins.writeback
+                and mem.mem.disp >= 0 and mem.mem.disp % 4 == 0):
+            for i, reg in enumerate(pair):
+                slot = mem.mem.disp + i * 4
+                if reg.reg in regs:
+                    stack[slot] = regs[reg.reg]
+                else:
+                    stack.pop(slot, None)
+            return
+    _step(ins, regs, stack, literals, immutable_word)
+
+
+def find_calls(image, apis):
+    potential = candidate_sites(image, apis)
+    owners = set(filter(lambda n: n is not None, map(image.owner, potential)))
+    decoder = Cs(CS_ARCH_ARM, CS_MODE_THUMB | CS_MODE_MCLASS)
+    decoder.detail = True
+    found = {}
+    visited = set()
+    explored = set()
+    pending = sorted(owners)
+    search_without_symbols = any(image.owner(site) is None for site in potential)
+    if search_without_symbols:
+        pending.extend(sorted(image.roots))
+    while pending:
+        start = pending.pop()
+        if start in explored or not image.code(start):
+            continue
+        explored.add(start)
+        insns, callees, unresolved_jump = decode_function(image, decoder, start, visited)
+        visited.update(insns)
+        if search_without_symbols:
+            pending.extend(callees - explored)
+        sites = [(pc, potential[pc]) for pc in insns.keys() & potential.keys()
+                 if insns[pc].id in (A.ARM_INS_BL, A.ARM_INS_B) and
+                 (insns[pc].operands[0].imm & 0xffffffff) == potential[pc]]
+        if not sites:
+            continue
+        literal = {}
+        for pc, ins in insns.items():
+            if ins.id == A.ARM_INS_LDR and len(ins.operands) == 2:
+                operand = ins.operands[1]
+                if operand.type == A.ARM_OP_MEM and operand.mem.base == A.ARM_REG_PC and not operand.mem.index:
+                    val = image.word(((pc + 4) & ~3) + operand.mem.disp)
+                    if val is not None:
+                        literal[pc] = val
+        states = {}
+        if not unresolved_jump:
+            states = _incoming_states(insns, {start}, {}, _it_members(dict(sorted(insns.items()))),
+                                      {}, literal, immutable_word=image.word, aapcs_calls=True, transfer=workload_transfer)
+        for site, dst in sites:
+            if site in found or start == dst:
+                continue
+            regs, stack = states.get(site, ({}, {}))
+            words = [regs.get(r) for r in (A.ARM_REG_R0, A.ARM_REG_R1, A.ARM_REG_R2, A.ARM_REG_R3)]
+            words.extend(stack.get(4*i) for i in range(7))
+            found[site] = (site, start, dst, words)
+    return [found[pc] for pc in sorted(found)]

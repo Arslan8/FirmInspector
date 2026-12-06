@@ -1,0 +1,62 @@
+{
+  "source_revision": "1ebd4d996e8b6bbeb1462a9655c00aa861d5beef",
+  "sha256": "46e40ff340e343accd038845d60bf96ff49c387444d22f5ffe6180d9cc65a1c9",
+  "declaration_scope": "Direct chThdCreateStatic calls in AP_HAL_ChibiOS::Scheduler::init for Courbet build",
+  "configuration": "GCC -O0 Cortex-M4, source checkout validated against linked startup sites; no live thread census",
+  "expected": [
+    [
+      "_io_thread",
+      58
+    ],
+    [
+      "_monitor_thread",
+      183
+    ],
+    [
+      "_rcin_thread",
+      177
+    ],
+    [
+      "_rcout_thread",
+      181
+    ],
+    [
+      "_storage_thread",
+      59
+    ],
+    [
+      "_timer_thread",
+      181
+    ]
+  ],
+  "reported": [
+    [
+      "_io_thread",
+      58
+    ],
+    [
+      "_monitor_thread",
+      183
+    ],
+    [
+      "_rcin_thread",
+      177
+    ],
+    [
+      "_rcout_thread",
+      181
+    ],
+    [
+      "_storage_thread",
+      59
+    ],
+    [
+      "_timer_thread",
+      181
+    ]
+  ],
+  "correct_entry_priority_pairs": 6,
+  "expected_count": 6,
+  "reported_count": 6,
+  "exact": true
+}

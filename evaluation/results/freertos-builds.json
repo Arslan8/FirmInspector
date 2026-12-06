@@ -1,0 +1,566 @@
+[
+  {
+    "app": "AbortDelay",
+    "family": "FreeRTOS",
+    "opt": "O0",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O0/AbortDelay/app.elf",
+    "sha256": "dc273044db9484cbe2a4aae46ce4bf872507f847e28f53d61d11f056e4024659"
+  },
+  {
+    "app": "BlockQ",
+    "family": "FreeRTOS",
+    "opt": "O0",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O0/BlockQ/app.elf",
+    "sha256": "c82ed787f1e9dbf21de38c8af180827a49a1a93cee238d88b4ff7c12cfd2add5"
+  },
+  {
+    "app": "EventGroupsDemo",
+    "family": "FreeRTOS",
+    "opt": "O0",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O0/EventGroupsDemo/app.elf",
+    "sha256": "5363c2c0528eddd096c170b2a4ebfba3fe9f2f11a8f28171866b38e0d3bd481f"
+  },
+  {
+    "app": "GenQTest",
+    "family": "FreeRTOS",
+    "opt": "O0",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O0/GenQTest/app.elf",
+    "sha256": "73c7618f28589527b6af37d83570e35a83cb7a2f6fafe8c42656aa9faebe2113"
+  },
+  {
+    "app": "IntSemTest",
+    "family": "FreeRTOS",
+    "opt": "O0",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O0/IntSemTest/app.elf",
+    "sha256": "0111a933ffc094fc633c90f3342a16e0c8679dc85cb59aed032c8fcd654272e9"
+  },
+  {
+    "app": "MessageBufferDemo",
+    "family": "FreeRTOS",
+    "opt": "O0",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O0/MessageBufferDemo/app.elf",
+    "sha256": "69561afe15b283a879b7371ceaac937f3a022f6abc4f6bed97f1e30215893338"
+  },
+  {
+    "app": "PollQ",
+    "family": "FreeRTOS",
+    "opt": "O0",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O0/PollQ/app.elf",
+    "sha256": "4fc25230daba24301898efab78e8e3c3a9fb2c16db49061179cadad1e3004d11"
+  },
+  {
+    "app": "QPeek",
+    "family": "FreeRTOS",
+    "opt": "O0",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O0/QPeek/app.elf",
+    "sha256": "f9cbf3ff523f697944ad08217c85f5bc231eb969cc7d616d848ed6b646555797"
+  },
+  {
+    "app": "QueueOverwrite",
+    "family": "FreeRTOS",
+    "opt": "O0",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O0/QueueOverwrite/app.elf",
+    "sha256": "6c2d8d2190d1a4d8f92586b12875d4654d653faa90394cba0975a2da5bdbda05"
+  },
+  {
+    "app": "QueueSet",
+    "family": "FreeRTOS",
+    "opt": "O0",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O0/QueueSet/app.elf",
+    "sha256": "61d447454fbb702d45f59aa9df7f1a3ced95e978c4fcfc98b48a4a950c11632a"
+  },
+  {
+    "app": "QueueSetPolling",
+    "family": "FreeRTOS",
+    "opt": "O0",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O0/QueueSetPolling/app.elf",
+    "sha256": "2d5a995d4f0810339b4befcccbbcb4d422a0119267aea4c70d7b54e79dd57013"
+  },
+  {
+    "app": "StaticAllocation",
+    "family": "FreeRTOS",
+    "opt": "O0",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O0/StaticAllocation/app.elf",
+    "sha256": "5f957e9b0e5f7d31783b5de68892cf85054aa08cec52bc36cda95e7b43299f50"
+  },
+  {
+    "app": "StreamBufferDemo",
+    "family": "FreeRTOS",
+    "opt": "O0",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O0/StreamBufferDemo/app.elf",
+    "sha256": "eda549f463c1056cbea558c570c686e16b35aca9b102ed6dab3b36f00f5e0871"
+  },
+  {
+    "app": "StreamBufferInterrupt",
+    "family": "FreeRTOS",
+    "opt": "O0",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O0/StreamBufferInterrupt/app.elf",
+    "sha256": "3e3bcf8e5bfb8af1094c0719e375b8afce500122cb095cb354ad9f1fccbc5adc"
+  },
+  {
+    "app": "TaskNotify",
+    "family": "FreeRTOS",
+    "opt": "O0",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O0/TaskNotify/app.elf",
+    "sha256": "a071dfe3cf131c7eb8eec8891ef2f8e6f727d3dc0d3087c760fff77ec044dc86"
+  },
+  {
+    "app": "TaskNotifyArray",
+    "family": "FreeRTOS",
+    "opt": "O0",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O0/TaskNotifyArray/app.elf",
+    "sha256": "b622f13f83e66a9a5d5cab49ca8abb9166a12d8d2dd7f81660222f98626b77b5"
+  },
+  {
+    "app": "TimerDemo",
+    "family": "FreeRTOS",
+    "opt": "O0",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O0/TimerDemo/app.elf",
+    "sha256": "139a6a1a31d72262fd7f2bddd782de293c9959e85804fd98df465adfec2116a4"
+  },
+  {
+    "app": "blocktim",
+    "family": "FreeRTOS",
+    "opt": "O0",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O0/blocktim/app.elf",
+    "sha256": "39c77ccef07f6e51ec180e93ea28e92fe805b96f25840b9eb20d9f70d340ba75"
+  },
+  {
+    "app": "countsem",
+    "family": "FreeRTOS",
+    "opt": "O0",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O0/countsem/app.elf",
+    "sha256": "a1e3911386aad2c69f7102f388daa89cabc0817fcdf1bd64c67bba4660e775d6"
+  },
+  {
+    "app": "death",
+    "family": "FreeRTOS",
+    "opt": "O0",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O0/death/app.elf",
+    "sha256": "800ea5732cdabd2b55dd512c67c0d6b8bed35f6274f2fc850de6e9cdcd0aad99"
+  },
+  {
+    "app": "dynamic",
+    "family": "FreeRTOS",
+    "opt": "O0",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O0/dynamic/app.elf",
+    "sha256": "b283e7b4a8a387645f95c5dd5ecffe6cbca77fe3131269a7eb7b6ecbf2f34c1a"
+  },
+  {
+    "app": "flop",
+    "family": "FreeRTOS",
+    "opt": "O0",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O0/flop/app.elf",
+    "sha256": "4b855e1a43fb2e99906682c7fc18e4832678a670a9eb1b6bc599e20ae0628ad0"
+  },
+  {
+    "app": "integer",
+    "family": "FreeRTOS",
+    "opt": "O0",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O0/integer/app.elf",
+    "sha256": "05580146355e4b3350e5f01d3fd167a1c5f0ac60a9680c13133cd5a329a2c41a"
+  },
+  {
+    "app": "recmutex",
+    "family": "FreeRTOS",
+    "opt": "O0",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O0/recmutex/app.elf",
+    "sha256": "ffabcf45cd2b574062521c5eb0a68a8a76cb08bc6f1d51c5062b26570dfdbf2e"
+  },
+  {
+    "app": "semtest",
+    "family": "FreeRTOS",
+    "opt": "O0",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O0/semtest/app.elf",
+    "sha256": "ade16c650df3a9973431ec328eaf437000ec4d1a7d78d842062b4f2e652723b1"
+  },
+  {
+    "app": "sp_flop",
+    "family": "FreeRTOS",
+    "opt": "O0",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O0/sp_flop/app.elf",
+    "sha256": "38266a814fcd03b6e14f31c1edaf76019f348ba4f16e93d734a23b41ec2520cb"
+  },
+  {
+    "app": "AbortDelay",
+    "family": "FreeRTOS",
+    "opt": "O2",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O2/AbortDelay/app.elf",
+    "sha256": "06db4cfb740b12b2a9a3a397566b25a838207f81cc061fb32df3bbe828998ae7"
+  },
+  {
+    "app": "BlockQ",
+    "family": "FreeRTOS",
+    "opt": "O2",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O2/BlockQ/app.elf",
+    "sha256": "40be6015f25b91d20b5185a5d1dfa5d841a39dadbd6f941df7a2312be90d2b78"
+  },
+  {
+    "app": "EventGroupsDemo",
+    "family": "FreeRTOS",
+    "opt": "O2",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O2/EventGroupsDemo/app.elf",
+    "sha256": "adbcf8786ccf08707c5d1e5963b2e3ebf688f6458eae2d5d3978cf74111fa136"
+  },
+  {
+    "app": "GenQTest",
+    "family": "FreeRTOS",
+    "opt": "O2",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O2/GenQTest/app.elf",
+    "sha256": "e878f135e893a810fc2c9106a0f9f41f756b8f7a04029ee8ab0f85f2aeb8adf6"
+  },
+  {
+    "app": "IntSemTest",
+    "family": "FreeRTOS",
+    "opt": "O2",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O2/IntSemTest/app.elf",
+    "sha256": "e04f6aaba97a042b33d65c8e815b851aec732041730d740d7319e2ddd935f386"
+  },
+  {
+    "app": "MessageBufferDemo",
+    "family": "FreeRTOS",
+    "opt": "O2",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O2/MessageBufferDemo/app.elf",
+    "sha256": "5f73d71a258aebafa9fd1a5a245f700bf6042395c9f60e533f935318d8877b1f"
+  },
+  {
+    "app": "PollQ",
+    "family": "FreeRTOS",
+    "opt": "O2",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O2/PollQ/app.elf",
+    "sha256": "151db371553e79a8d3108dcbf85a126ddbb358dcd4dab6f11de23748cb448978"
+  },
+  {
+    "app": "QPeek",
+    "family": "FreeRTOS",
+    "opt": "O2",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O2/QPeek/app.elf",
+    "sha256": "c8d726b81b271dee8f8dadfd3d5cf1183d52d99ff5d5dd4b6f724fa6b808401d"
+  },
+  {
+    "app": "QueueOverwrite",
+    "family": "FreeRTOS",
+    "opt": "O2",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O2/QueueOverwrite/app.elf",
+    "sha256": "8bc0f3a9a8ec4441f090d9d60e3ab24a9ddcf7887460a088df2518ef9f3dfeb1"
+  },
+  {
+    "app": "QueueSet",
+    "family": "FreeRTOS",
+    "opt": "O2",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O2/QueueSet/app.elf",
+    "sha256": "c66f4d470e6d3f6d669fb2a2afe753598ca950a0f4b83c540532d310b3df92aa"
+  },
+  {
+    "app": "QueueSetPolling",
+    "family": "FreeRTOS",
+    "opt": "O2",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O2/QueueSetPolling/app.elf",
+    "sha256": "77cb26600d0abf5e02df0cf8ad19bc6bd30646c264d148865277043ecf86b263"
+  },
+  {
+    "app": "StaticAllocation",
+    "family": "FreeRTOS",
+    "opt": "O2",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O2/StaticAllocation/app.elf",
+    "sha256": "a67fffaa0f5590637905dc1b3f3d9dc3b5ff121c830422d2b39ce45c2b44cbf3"
+  },
+  {
+    "app": "StreamBufferDemo",
+    "family": "FreeRTOS",
+    "opt": "O2",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O2/StreamBufferDemo/app.elf",
+    "sha256": "583d6c3db55bb2a82beef6d5f2811b735075a8033adf99a04b00bc6fcb7b6d53"
+  },
+  {
+    "app": "StreamBufferInterrupt",
+    "family": "FreeRTOS",
+    "opt": "O2",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O2/StreamBufferInterrupt/app.elf",
+    "sha256": "2c82bd4e1e02c77c9b0bc33989ba1b7afc19807efca63253729813626f08a69a"
+  },
+  {
+    "app": "TaskNotify",
+    "family": "FreeRTOS",
+    "opt": "O2",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O2/TaskNotify/app.elf",
+    "sha256": "e0d0e4196ecaffccbeddb2f5b7592a757d6ba4e9f0acc878d6956ae3b891ee65"
+  },
+  {
+    "app": "TaskNotifyArray",
+    "family": "FreeRTOS",
+    "opt": "O2",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O2/TaskNotifyArray/app.elf",
+    "sha256": "970a15d4a8436088c2e5a1ed08eb70d6a270f7c2ea7624f91b3cb0048d17b8d5"
+  },
+  {
+    "app": "TimerDemo",
+    "family": "FreeRTOS",
+    "opt": "O2",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O2/TimerDemo/app.elf",
+    "sha256": "243ee069c693854f73dac9667429cc30bfeeaee6dc9188317f9ab225118a3258"
+  },
+  {
+    "app": "blocktim",
+    "family": "FreeRTOS",
+    "opt": "O2",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O2/blocktim/app.elf",
+    "sha256": "325c45ef94ede679920220dfc0b931ecd3e79a90e4f40f53003442f4df048aa9"
+  },
+  {
+    "app": "countsem",
+    "family": "FreeRTOS",
+    "opt": "O2",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O2/countsem/app.elf",
+    "sha256": "5802507c3dbb6d7c3f490f98700425377d5ebfdce6ae1919e20f6974741954bc"
+  },
+  {
+    "app": "death",
+    "family": "FreeRTOS",
+    "opt": "O2",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O2/death/app.elf",
+    "sha256": "73cb289e0c3963dca6f77a4e70461cdf959924a854b3c9a3197d75ed6ee1d825"
+  },
+  {
+    "app": "dynamic",
+    "family": "FreeRTOS",
+    "opt": "O2",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O2/dynamic/app.elf",
+    "sha256": "a188a904ce1d9a310b3eced75a1b14359b7c2e5750dcc028911df8af4666b005"
+  },
+  {
+    "app": "flop",
+    "family": "FreeRTOS",
+    "opt": "O2",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O2/flop/app.elf",
+    "sha256": "e7eadcceae9c7b35d95529aca50a7959a5e05f9c70a70c624ae64df692df348e"
+  },
+  {
+    "app": "integer",
+    "family": "FreeRTOS",
+    "opt": "O2",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O2/integer/app.elf",
+    "sha256": "f04586e9123eb15158229c661f50a49febd0ea8076b3c67adf03bb2b96fa587c"
+  },
+  {
+    "app": "recmutex",
+    "family": "FreeRTOS",
+    "opt": "O2",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O2/recmutex/app.elf",
+    "sha256": "edeab1b3ef143935efdab3b20a9af8a3520abe5f7b68fa046934aabb9c60efa8"
+  },
+  {
+    "app": "semtest",
+    "family": "FreeRTOS",
+    "opt": "O2",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O2/semtest/app.elf",
+    "sha256": "5010b92736177ffa9a9680875531c38b4c0f8237bce55bfc55192d1cc09f8fac"
+  },
+  {
+    "app": "sp_flop",
+    "family": "FreeRTOS",
+    "opt": "O2",
+    "macros": {},
+    "returncode": 0,
+    "elf": "freertos-build/O2/sp_flop/app.elf",
+    "sha256": "8e0b241b84abd08e1b92121dc99d51da8b82febb2169e7fbeafdc4fa011e868b"
+  },
+  {
+    "app": "integer",
+    "family": "FreeRTOS",
+    "opt": "O2-cfg1",
+    "macros": {
+      "configMAX_PRIORITIES": 5,
+      "configUSE_16_BIT_TICKS": 1,
+      "configMAX_TASK_NAME_LEN": 8,
+      "configTOTAL_HEAP_SIZE": 49152,
+      "configUSE_TIMERS": 0,
+      "INCLUDE_xTimerPendFunctionCall": 0
+    },
+    "returncode": 0,
+    "elf": "freertos-build/O2-cfg1/integer/app.elf",
+    "sha256": "052eebcb9b208c765f85b13d69ee6acb7f0b8ef33d0d7f690ebb8fbaf2bdc2b5"
+  },
+  {
+    "app": "BlockQ",
+    "family": "FreeRTOS",
+    "opt": "O2-cfg1",
+    "macros": {
+      "configMAX_PRIORITIES": 5,
+      "configUSE_16_BIT_TICKS": 1,
+      "configMAX_TASK_NAME_LEN": 8,
+      "configTOTAL_HEAP_SIZE": 49152,
+      "configUSE_TIMERS": 0,
+      "INCLUDE_xTimerPendFunctionCall": 0
+    },
+    "returncode": 0,
+    "elf": "freertos-build/O2-cfg1/BlockQ/app.elf",
+    "sha256": "04f67aa625d5b38409855df7a12809807c2216dc4d73edace89d0bf9036dd304"
+  },
+  {
+    "app": "integer",
+    "family": "FreeRTOS",
+    "opt": "O2-cfg2",
+    "macros": {
+      "configMAX_PRIORITIES": 12,
+      "configUSE_16_BIT_TICKS": 0,
+      "configMAX_TASK_NAME_LEN": 20,
+      "configTOTAL_HEAP_SIZE": 81920,
+      "configUSE_TIMERS": 1,
+      "INCLUDE_xTimerPendFunctionCall": 1
+    },
+    "returncode": 0,
+    "elf": "freertos-build/O2-cfg2/integer/app.elf",
+    "sha256": "be7364e9249a5fd4321dbb92db0e6044926da7e4c40b0b1a57df451202ad86db"
+  },
+  {
+    "app": "BlockQ",
+    "family": "FreeRTOS",
+    "opt": "O2-cfg2",
+    "macros": {
+      "configMAX_PRIORITIES": 12,
+      "configUSE_16_BIT_TICKS": 0,
+      "configMAX_TASK_NAME_LEN": 20,
+      "configTOTAL_HEAP_SIZE": 81920,
+      "configUSE_TIMERS": 1,
+      "INCLUDE_xTimerPendFunctionCall": 1
+    },
+    "returncode": 0,
+    "elf": "freertos-build/O2-cfg2/BlockQ/app.elf",
+    "sha256": "1f1bc97c4ae6946e1ab95abb28c639de6510d6fa96169d24b3b380325f59f27d"
+  },
+  {
+    "app": "integer",
+    "family": "FreeRTOS",
+    "opt": "O2-cfg3",
+    "macros": {
+      "configMAX_PRIORITIES": 16,
+      "configUSE_16_BIT_TICKS": 0,
+      "configMAX_TASK_NAME_LEN": 24,
+      "configTOTAL_HEAP_SIZE": 98304,
+      "configUSE_TIMERS": 0,
+      "INCLUDE_xTimerPendFunctionCall": 0
+    },
+    "returncode": 0,
+    "elf": "freertos-build/O2-cfg3/integer/app.elf",
+    "sha256": "30b838873463a697145fd5fbd69f67f7d60d6015ecae76f67b17f162f86cc688"
+  },
+  {
+    "app": "BlockQ",
+    "family": "FreeRTOS",
+    "opt": "O2-cfg3",
+    "macros": {
+      "configMAX_PRIORITIES": 16,
+      "configUSE_16_BIT_TICKS": 0,
+      "configMAX_TASK_NAME_LEN": 24,
+      "configTOTAL_HEAP_SIZE": 98304,
+      "configUSE_TIMERS": 0,
+      "INCLUDE_xTimerPendFunctionCall": 0
+    },
+    "returncode": 0,
+    "elf": "freertos-build/O2-cfg3/BlockQ/app.elf",
+    "sha256": "868301896d92abfac24f8189143400aaf071efa024911a41eade9598030a3cf0"
+  }
+]

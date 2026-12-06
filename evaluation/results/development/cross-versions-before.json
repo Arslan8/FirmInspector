@@ -1,0 +1,5176 @@
+{
+  "summary": {
+    "V10.4.6": {
+      "original": {
+        "images": 8,
+        "family_correct": 8,
+        "task_truth": 28,
+        "task_site_and_kind": 28,
+        "task_comparable": 28,
+        "sem_truth": 6,
+        "sem_site_and_kind": 6,
+        "task_name_and_priority": 18
+      },
+      "neutral": {
+        "images": 8,
+        "family_correct": 4,
+        "task_truth": 28,
+        "sem_truth": 6,
+        "sem_site_and_kind": 1
+      }
+    },
+    "V10.5.1": {
+      "original": {
+        "images": 8,
+        "family_correct": 8,
+        "task_truth": 28,
+        "task_site_and_kind": 28,
+        "task_comparable": 28,
+        "sem_truth": 6,
+        "sem_site_and_kind": 6,
+        "task_name_and_priority": 18
+      },
+      "neutral": {
+        "images": 8,
+        "family_correct": 4,
+        "task_truth": 28,
+        "sem_truth": 6,
+        "sem_site_and_kind": 1
+      }
+    },
+    "V10.6.2": {
+      "original": {
+        "images": 8,
+        "family_correct": 8,
+        "task_truth": 28,
+        "task_site_and_kind": 28,
+        "task_comparable": 28,
+        "sem_truth": 6,
+        "sem_site_and_kind": 6,
+        "task_name_and_priority": 18
+      },
+      "neutral": {
+        "images": 8,
+        "family_correct": 4,
+        "task_truth": 28,
+        "sem_truth": 6,
+        "sem_site_and_kind": 1
+      }
+    },
+    "V11.1.0": {
+      "original": {
+        "images": 8,
+        "family_correct": 8,
+        "task_truth": 28,
+        "task_site_and_kind": 28,
+        "task_comparable": 28,
+        "sem_truth": 6,
+        "sem_site_and_kind": 6,
+        "task_name_and_priority": 18
+      },
+      "neutral": {
+        "images": 8,
+        "family_correct": 4,
+        "task_truth": 28,
+        "task_site_and_kind": 14,
+        "task_comparable": 14,
+        "sem_truth": 6,
+        "task_name_and_priority": 9,
+        "sem_site_and_kind": 1
+      }
+    },
+    "V11.2.0": {
+      "original": {
+        "images": 8,
+        "family_correct": 8,
+        "task_truth": 28,
+        "task_site_and_kind": 28,
+        "task_comparable": 28,
+        "sem_truth": 6,
+        "sem_site_and_kind": 6,
+        "task_name_and_priority": 18
+      },
+      "neutral": {
+        "images": 8,
+        "family_correct": 4,
+        "task_truth": 28,
+        "task_site_and_kind": 14,
+        "task_comparable": 14,
+        "sem_truth": 6,
+        "task_name_and_priority": 9,
+        "sem_site_and_kind": 1
+      }
+    },
+    "all": {
+      "original": {
+        "images": 40,
+        "family_correct": 40,
+        "task_truth": 140,
+        "task_site_and_kind": 140,
+        "task_comparable": 140,
+        "sem_truth": 30,
+        "sem_site_and_kind": 30,
+        "task_name_and_priority": 90
+      },
+      "neutral": {
+        "images": 40,
+        "family_correct": 20,
+        "task_truth": 140,
+        "sem_truth": 30,
+        "sem_site_and_kind": 5,
+        "task_site_and_kind": 28,
+        "task_comparable": 28,
+        "task_name_and_priority": 18
+      }
+    }
+  },
+  "attempted": 40,
+  "rows": [
+    {
+      "tag": "V10.4.6",
+      "revision": "a4b28e35103d699edf074dfff4835921b481b301",
+      "app": "integer",
+      "opt": "O0",
+      "returncode": 0,
+      "elf": "V10.4.6/O0/integer/app.elf",
+      "sha256": "e7cd2cd72fff5ed594b656418f85f41c75bc05c3e13d90527a37055b692c100c",
+      "modes": {
+        "original": {
+          "family": "FreeRTOS",
+          "signatures": 11,
+          "input_sha256": "e7cd2cd72fff5ed594b656418f85f41c75bc05c3e13d90527a37055b692c100c",
+          "counts": {
+            "task_truth": 1,
+            "task_site_and_kind": 1,
+            "task_comparable": 1,
+            "task_name_and_priority": 0
+          },
+          "predictions_at_observed_sites": {
+            "296": [
+              "task",
+              "IntMath",
+              null
+            ]
+          }
+        },
+        "neutral": {
+          "family": "FreeRTOS",
+          "signatures": 11,
+          "input_sha256": "2f5391afed1c55a6f7688fdd4e41c61f6b5647fd81aa8b519e405b67bc89df4d",
+          "counts": {
+            "task_truth": 1
+          },
+          "predictions_at_observed_sites": {
+            "296": null
+          }
+        }
+      },
+      "truth": {
+        "name": "integer",
+        "opt": "O0",
+        "complete": true,
+        "error": null,
+        "calls": [
+          {
+            "api": "xTaskCreate",
+            "name": "IntMath",
+            "caller": "vStartIntegerMathTasks",
+            "source": "integer.c",
+            "site": 296,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          }
+        ]
+      }
+    },
+    {
+      "tag": "V10.4.6",
+      "revision": "a4b28e35103d699edf074dfff4835921b481b301",
+      "app": "semtest",
+      "opt": "O0",
+      "returncode": 0,
+      "elf": "V10.4.6/O0/semtest/app.elf",
+      "sha256": "6aa911f0a0f89122766c9bad57dfba008a65df8650cbfd45326be61e806b83b3",
+      "modes": {
+        "original": {
+          "family": "FreeRTOS",
+          "signatures": 13,
+          "input_sha256": "6aa911f0a0f89122766c9bad57dfba008a65df8650cbfd45326be61e806b83b3",
+          "counts": {
+            "sem_truth": 2,
+            "sem_site_and_kind": 2,
+            "task_truth": 4,
+            "task_site_and_kind": 4,
+            "task_comparable": 4,
+            "task_name_and_priority": 2
+          },
+          "predictions_at_observed_sites": {
+            "288": [
+              "binary",
+              null,
+              null
+            ],
+            "362": [
+              "task",
+              "PolSEM1",
+              0
+            ],
+            "382": [
+              "task",
+              "PolSEM2",
+              0
+            ],
+            "418": [
+              "binary",
+              null,
+              null
+            ],
+            "494": [
+              "task",
+              "BlkSEM1",
+              null
+            ],
+            "514": [
+              "task",
+              "BlkSEM2",
+              null
+            ]
+          }
+        },
+        "neutral": {
+          "family": "FreeRTOS",
+          "signatures": 13,
+          "input_sha256": "0970a664af3a4664b5f0b01b5543dd1b682642b2a0b30262afbd443d04933806",
+          "counts": {
+            "sem_truth": 2,
+            "task_truth": 4
+          },
+          "predictions_at_observed_sites": {
+            "288": null,
+            "362": null,
+            "382": null,
+            "418": null,
+            "494": null,
+            "514": null
+          }
+        }
+      },
+      "truth": {
+        "name": "semtest",
+        "opt": "O0",
+        "complete": true,
+        "error": null,
+        "calls": [
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 288,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "binary"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "PolSEM1",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 362,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "PolSEM2",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 382,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 418,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "binary"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "BlkSEM1",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 494,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "BlkSEM2",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 514,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          }
+        ]
+      }
+    },
+    {
+      "tag": "V10.4.6",
+      "revision": "a4b28e35103d699edf074dfff4835921b481b301",
+      "app": "recmutex",
+      "opt": "O0",
+      "returncode": 0,
+      "elf": "V10.4.6/O0/recmutex/app.elf",
+      "sha256": "aa1afa7f04ed901564c640df47584027190abc31d0fdd0fc8719de8f347e08c0",
+      "modes": {
+        "original": {
+          "family": "FreeRTOS",
+          "signatures": 17,
+          "input_sha256": "aa1afa7f04ed901564c640df47584027190abc31d0fdd0fc8719de8f347e08c0",
+          "counts": {
+            "sem_truth": 1,
+            "sem_site_and_kind": 1,
+            "task_truth": 3,
+            "task_site_and_kind": 3,
+            "task_comparable": 3,
+            "task_name_and_priority": 3
+          },
+          "predictions_at_observed_sites": {
+            "264": [
+              "recursive_mutex",
+              null,
+              null
+            ],
+            "310": [
+              "task",
+              "Rec1",
+              2
+            ],
+            "330": [
+              "task",
+              "Rec2",
+              1
+            ],
+            "350": [
+              "task",
+              "Rec3",
+              0
+            ]
+          }
+        },
+        "neutral": {
+          "family": "FreeRTOS",
+          "signatures": 17,
+          "input_sha256": "7748040362760f3d06a1b292bc79641e7a6d19f491618701fbb404a8bd4c9533",
+          "counts": {
+            "sem_truth": 1,
+            "sem_site_and_kind": 1,
+            "task_truth": 3
+          },
+          "predictions_at_observed_sites": {
+            "264": [
+              "recursive_mutex",
+              null,
+              null
+            ],
+            "310": null,
+            "330": null,
+            "350": null
+          }
+        }
+      },
+      "truth": {
+        "name": "recmutex",
+        "opt": "O0",
+        "complete": true,
+        "error": null,
+        "calls": [
+          {
+            "api": "xQueueCreateMutex",
+            "caller": "vStartRecursiveMutexTasks",
+            "source": "recmutex.c",
+            "site": 264,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "recursive_mutex"
+          },
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "xQueueCreateMutex",
+            "source": "queue.c",
+            "site": 7186,
+            "direct_verified": true,
+            "from_application": false,
+            "kind": "ordinary_queue"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "Rec1",
+            "caller": "vStartRecursiveMutexTasks",
+            "source": "recmutex.c",
+            "site": 310,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "Rec2",
+            "caller": "vStartRecursiveMutexTasks",
+            "source": "recmutex.c",
+            "site": 330,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 1
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "Rec3",
+            "caller": "vStartRecursiveMutexTasks",
+            "source": "recmutex.c",
+            "site": 350,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          }
+        ]
+      }
+    },
+    {
+      "tag": "V10.4.6",
+      "revision": "a4b28e35103d699edf074dfff4835921b481b301",
+      "app": "BlockQ",
+      "opt": "O0",
+      "returncode": 0,
+      "elf": "V10.4.6/O0/BlockQ/app.elf",
+      "sha256": "ed03c5e71590279bf6783b94f31dee3bba9ac24164ebbcfb7d3f766d9ef525ae",
+      "modes": {
+        "original": {
+          "family": "FreeRTOS",
+          "signatures": 11,
+          "input_sha256": "ed03c5e71590279bf6783b94f31dee3bba9ac24164ebbcfb7d3f766d9ef525ae",
+          "counts": {
+            "task_truth": 6,
+            "task_site_and_kind": 6,
+            "task_comparable": 6,
+            "task_name_and_priority": 4
+          },
+          "predictions_at_observed_sites": {
+            "362": [
+              "task",
+              "QConsB1",
+              null
+            ],
+            "382": [
+              "task",
+              "QProdB2",
+              0
+            ],
+            "466": [
+              "task",
+              "QConsB3",
+              0
+            ],
+            "486": [
+              "task",
+              "QProdB4",
+              null
+            ],
+            "570": [
+              "task",
+              "QProdB5",
+              0
+            ],
+            "590": [
+              "task",
+              "QConsB6",
+              0
+            ]
+          }
+        },
+        "neutral": {
+          "family": "FreeRTOS",
+          "signatures": 11,
+          "input_sha256": "504ceae01482eb8b9b86156c6cfc15319c4182e40be5c5f1a6130a40b5c19678",
+          "counts": {
+            "task_truth": 6
+          },
+          "predictions_at_observed_sites": {
+            "362": null,
+            "382": null,
+            "466": null,
+            "486": null,
+            "570": null,
+            "590": null
+          }
+        }
+      },
+      "truth": {
+        "name": "BlockQ",
+        "opt": "O0",
+        "complete": true,
+        "error": null,
+        "calls": [
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 296,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "ordinary_queue"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QConsB1",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 362,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QProdB2",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 382,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 400,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "ordinary_queue"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QConsB3",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 466,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QProdB4",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 486,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          },
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 504,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "ordinary_queue"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QProdB5",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 570,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QConsB6",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 590,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          }
+        ]
+      }
+    },
+    {
+      "tag": "V10.4.6",
+      "revision": "a4b28e35103d699edf074dfff4835921b481b301",
+      "app": "integer",
+      "opt": "O2",
+      "returncode": 0,
+      "elf": "V10.4.6/O2/integer/app.elf",
+      "sha256": "7d04979fde4d2b265541263a2bc097b76a2572a3267675e966f9e42396e55c88",
+      "modes": {
+        "original": {
+          "family": "FreeRTOS",
+          "signatures": 3,
+          "input_sha256": "7d04979fde4d2b265541263a2bc097b76a2572a3267675e966f9e42396e55c88",
+          "counts": {
+            "task_truth": 1,
+            "task_site_and_kind": 1,
+            "task_comparable": 1,
+            "task_name_and_priority": 0
+          },
+          "predictions_at_observed_sites": {
+            "368": [
+              "task",
+              "IntMath",
+              null
+            ]
+          }
+        },
+        "neutral": {
+          "family": null,
+          "signatures": 3,
+          "input_sha256": "c8ed50d5d111554ab2c8d53c16a8df3f58cee92c60dab0230c1373278eedc5a9",
+          "counts": {
+            "task_truth": 1
+          },
+          "predictions_at_observed_sites": {
+            "368": null
+          }
+        }
+      },
+      "truth": {
+        "name": "integer",
+        "opt": "O2",
+        "complete": true,
+        "error": null,
+        "calls": [
+          {
+            "api": "xTaskCreate",
+            "name": "IntMath",
+            "caller": "vStartIntegerMathTasks",
+            "source": "integer.c",
+            "site": 368,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          }
+        ]
+      }
+    },
+    {
+      "tag": "V10.4.6",
+      "revision": "a4b28e35103d699edf074dfff4835921b481b301",
+      "app": "semtest",
+      "opt": "O2",
+      "returncode": 0,
+      "elf": "V10.4.6/O2/semtest/app.elf",
+      "sha256": "3cc5ccc550c6c71747915088c5dc8f16d71c6ebe5a26e2ed16aad9eefc3575b6",
+      "modes": {
+        "original": {
+          "family": "FreeRTOS",
+          "signatures": 5,
+          "input_sha256": "3cc5ccc550c6c71747915088c5dc8f16d71c6ebe5a26e2ed16aad9eefc3575b6",
+          "counts": {
+            "sem_truth": 2,
+            "sem_site_and_kind": 2,
+            "task_truth": 4,
+            "task_site_and_kind": 4,
+            "task_comparable": 4,
+            "task_name_and_priority": 2
+          },
+          "predictions_at_observed_sites": {
+            "486": [
+              "binary",
+              null,
+              null
+            ],
+            "538": [
+              "task",
+              "PolSEM1",
+              0
+            ],
+            "554": [
+              "task",
+              "PolSEM2",
+              0
+            ],
+            "582": [
+              "binary",
+              null,
+              null
+            ],
+            "640": [
+              "task",
+              "BlkSEM1",
+              null
+            ],
+            "656": [
+              "task",
+              "BlkSEM2",
+              null
+            ]
+          }
+        },
+        "neutral": {
+          "family": null,
+          "signatures": 5,
+          "input_sha256": "0789375bfcb7cf6c5b760dd8de57d62a3ce8acdc1754715c7d9fb2c40fe36121",
+          "counts": {
+            "sem_truth": 2,
+            "task_truth": 4
+          },
+          "predictions_at_observed_sites": {
+            "486": null,
+            "538": null,
+            "554": null,
+            "582": null,
+            "640": null,
+            "656": null
+          }
+        }
+      },
+      "truth": {
+        "name": "semtest",
+        "opt": "O2",
+        "complete": true,
+        "error": null,
+        "calls": [
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 486,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "binary"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "PolSEM1",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 538,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "PolSEM2",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 554,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 582,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "binary"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "BlkSEM1",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 640,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "BlkSEM2",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 656,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          }
+        ]
+      }
+    },
+    {
+      "tag": "V10.4.6",
+      "revision": "a4b28e35103d699edf074dfff4835921b481b301",
+      "app": "recmutex",
+      "opt": "O2",
+      "returncode": 0,
+      "elf": "V10.4.6/O2/recmutex/app.elf",
+      "sha256": "b16187e8cefbba51a27142c6692744902dca070d60a42861b38c25e939c36c4e",
+      "modes": {
+        "original": {
+          "family": "FreeRTOS",
+          "signatures": 7,
+          "input_sha256": "b16187e8cefbba51a27142c6692744902dca070d60a42861b38c25e939c36c4e",
+          "counts": {
+            "sem_truth": 1,
+            "sem_site_and_kind": 1,
+            "task_truth": 3,
+            "task_site_and_kind": 3,
+            "task_comparable": 3,
+            "task_name_and_priority": 3
+          },
+          "predictions_at_observed_sites": {
+            "730": [
+              "recursive_mutex",
+              null,
+              null
+            ],
+            "766": [
+              "task",
+              "Rec1",
+              2
+            ],
+            "782": [
+              "task",
+              "Rec2",
+              1
+            ],
+            "798": [
+              "task",
+              "Rec3",
+              0
+            ]
+          }
+        },
+        "neutral": {
+          "family": null,
+          "signatures": 7,
+          "input_sha256": "7c45e8a233b29a17f0bc2459577d56a48864b05cdf23c1b43e9050ddb056ab0c",
+          "counts": {
+            "sem_truth": 1,
+            "task_truth": 3
+          },
+          "predictions_at_observed_sites": {
+            "730": null,
+            "766": null,
+            "782": null,
+            "798": null
+          }
+        }
+      },
+      "truth": {
+        "name": "recmutex",
+        "opt": "O2",
+        "complete": true,
+        "error": null,
+        "calls": [
+          {
+            "api": "xQueueCreateMutex",
+            "caller": "vStartRecursiveMutexTasks",
+            "source": "recmutex.c",
+            "site": 730,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "recursive_mutex"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "Rec1",
+            "caller": "vStartRecursiveMutexTasks",
+            "source": "recmutex.c",
+            "site": 766,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "Rec2",
+            "caller": "vStartRecursiveMutexTasks",
+            "source": "recmutex.c",
+            "site": 782,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 1
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "Rec3",
+            "caller": "vStartRecursiveMutexTasks",
+            "source": "recmutex.c",
+            "site": 798,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          }
+        ]
+      }
+    },
+    {
+      "tag": "V10.4.6",
+      "revision": "a4b28e35103d699edf074dfff4835921b481b301",
+      "app": "BlockQ",
+      "opt": "O2",
+      "returncode": 0,
+      "elf": "V10.4.6/O2/BlockQ/app.elf",
+      "sha256": "cf1b18758ef1c575f07b67083375d41293078373b83df2fd3daf585fb1fcdb84",
+      "modes": {
+        "original": {
+          "family": "FreeRTOS",
+          "signatures": 4,
+          "input_sha256": "cf1b18758ef1c575f07b67083375d41293078373b83df2fd3daf585fb1fcdb84",
+          "counts": {
+            "task_truth": 6,
+            "task_site_and_kind": 6,
+            "task_comparable": 6,
+            "task_name_and_priority": 4
+          },
+          "predictions_at_observed_sites": {
+            "466": [
+              "task",
+              "QConsB1",
+              null
+            ],
+            "482": [
+              "task",
+              "QProdB2",
+              0
+            ],
+            "546": [
+              "task",
+              "QConsB3",
+              0
+            ],
+            "568": [
+              "task",
+              "QProdB4",
+              null
+            ],
+            "632": [
+              "task",
+              "QProdB5",
+              0
+            ],
+            "648": [
+              "task",
+              "QConsB6",
+              0
+            ]
+          }
+        },
+        "neutral": {
+          "family": null,
+          "signatures": 4,
+          "input_sha256": "b1eb6f452fec83af6d304f32bae608b1a618ab6fb8c71b4c28146daa54494e67",
+          "counts": {
+            "task_truth": 6
+          },
+          "predictions_at_observed_sites": {
+            "466": null,
+            "482": null,
+            "546": null,
+            "568": null,
+            "632": null,
+            "648": null
+          }
+        }
+      },
+      "truth": {
+        "name": "BlockQ",
+        "opt": "O2",
+        "complete": true,
+        "error": null,
+        "calls": [
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 398,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "ordinary_queue"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QConsB1",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 466,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QProdB2",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 482,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 500,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "ordinary_queue"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QConsB3",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 546,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QProdB4",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 568,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          },
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 586,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "ordinary_queue"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QProdB5",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 632,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QConsB6",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 648,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          }
+        ]
+      }
+    },
+    {
+      "tag": "V10.5.1",
+      "revision": "def7d2df2b0506d3d249334974f51e427c17a41c",
+      "app": "integer",
+      "opt": "O0",
+      "returncode": 0,
+      "elf": "V10.5.1/O0/integer/app.elf",
+      "sha256": "1df980a297d8ee7c0c1d8c4171a4a2e0f188578b4ff3458222683566fa5b7ae5",
+      "modes": {
+        "original": {
+          "family": "FreeRTOS",
+          "signatures": 11,
+          "input_sha256": "1df980a297d8ee7c0c1d8c4171a4a2e0f188578b4ff3458222683566fa5b7ae5",
+          "counts": {
+            "task_truth": 1,
+            "task_site_and_kind": 1,
+            "task_comparable": 1,
+            "task_name_and_priority": 0
+          },
+          "predictions_at_observed_sites": {
+            "296": [
+              "task",
+              "IntMath",
+              null
+            ]
+          }
+        },
+        "neutral": {
+          "family": "FreeRTOS",
+          "signatures": 11,
+          "input_sha256": "4d221f23ebfdd2e34a36e9889f781c7d01e2a7ecd70ddc2e3a1b6e2d85dc5c65",
+          "counts": {
+            "task_truth": 1
+          },
+          "predictions_at_observed_sites": {
+            "296": null
+          }
+        }
+      },
+      "truth": {
+        "name": "integer",
+        "opt": "O0",
+        "complete": true,
+        "error": null,
+        "calls": [
+          {
+            "api": "xTaskCreate",
+            "name": "IntMath",
+            "caller": "vStartIntegerMathTasks",
+            "source": "integer.c",
+            "site": 296,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          }
+        ]
+      }
+    },
+    {
+      "tag": "V10.5.1",
+      "revision": "def7d2df2b0506d3d249334974f51e427c17a41c",
+      "app": "semtest",
+      "opt": "O0",
+      "returncode": 0,
+      "elf": "V10.5.1/O0/semtest/app.elf",
+      "sha256": "a1fe814e6d1bc28adc462c8f6552688993517147fb553a027e78b206cec2c627",
+      "modes": {
+        "original": {
+          "family": "FreeRTOS",
+          "signatures": 13,
+          "input_sha256": "a1fe814e6d1bc28adc462c8f6552688993517147fb553a027e78b206cec2c627",
+          "counts": {
+            "sem_truth": 2,
+            "sem_site_and_kind": 2,
+            "task_truth": 4,
+            "task_site_and_kind": 4,
+            "task_comparable": 4,
+            "task_name_and_priority": 2
+          },
+          "predictions_at_observed_sites": {
+            "288": [
+              "binary",
+              null,
+              null
+            ],
+            "362": [
+              "task",
+              "PolSEM1",
+              0
+            ],
+            "382": [
+              "task",
+              "PolSEM2",
+              0
+            ],
+            "418": [
+              "binary",
+              null,
+              null
+            ],
+            "494": [
+              "task",
+              "BlkSEM1",
+              null
+            ],
+            "514": [
+              "task",
+              "BlkSEM2",
+              null
+            ]
+          }
+        },
+        "neutral": {
+          "family": "FreeRTOS",
+          "signatures": 13,
+          "input_sha256": "a002b21ab95b953e0f9e490a17f1e58e8082c431859b51aa793e6ce133a5d147",
+          "counts": {
+            "sem_truth": 2,
+            "task_truth": 4
+          },
+          "predictions_at_observed_sites": {
+            "288": null,
+            "362": null,
+            "382": null,
+            "418": null,
+            "494": null,
+            "514": null
+          }
+        }
+      },
+      "truth": {
+        "name": "semtest",
+        "opt": "O0",
+        "complete": true,
+        "error": null,
+        "calls": [
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 288,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "binary"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "PolSEM1",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 362,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "PolSEM2",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 382,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 418,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "binary"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "BlkSEM1",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 494,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "BlkSEM2",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 514,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          }
+        ]
+      }
+    },
+    {
+      "tag": "V10.5.1",
+      "revision": "def7d2df2b0506d3d249334974f51e427c17a41c",
+      "app": "recmutex",
+      "opt": "O0",
+      "returncode": 0,
+      "elf": "V10.5.1/O0/recmutex/app.elf",
+      "sha256": "0f0e239f5ba74a70bcd9942d593f0a76dda87476c1ead56a5520ee1ec1adeb15",
+      "modes": {
+        "original": {
+          "family": "FreeRTOS",
+          "signatures": 17,
+          "input_sha256": "0f0e239f5ba74a70bcd9942d593f0a76dda87476c1ead56a5520ee1ec1adeb15",
+          "counts": {
+            "sem_truth": 1,
+            "sem_site_and_kind": 1,
+            "task_truth": 3,
+            "task_site_and_kind": 3,
+            "task_comparable": 3,
+            "task_name_and_priority": 3
+          },
+          "predictions_at_observed_sites": {
+            "264": [
+              "recursive_mutex",
+              null,
+              null
+            ],
+            "310": [
+              "task",
+              "Rec1",
+              2
+            ],
+            "330": [
+              "task",
+              "Rec2",
+              1
+            ],
+            "350": [
+              "task",
+              "Rec3",
+              0
+            ]
+          }
+        },
+        "neutral": {
+          "family": "FreeRTOS",
+          "signatures": 17,
+          "input_sha256": "660af754045237ee163dabf1851e72ba5b2a07f38f171447aeff3cef32337c5e",
+          "counts": {
+            "sem_truth": 1,
+            "sem_site_and_kind": 1,
+            "task_truth": 3
+          },
+          "predictions_at_observed_sites": {
+            "264": [
+              "recursive_mutex",
+              null,
+              null
+            ],
+            "310": null,
+            "330": null,
+            "350": null
+          }
+        }
+      },
+      "truth": {
+        "name": "recmutex",
+        "opt": "O0",
+        "complete": true,
+        "error": null,
+        "calls": [
+          {
+            "api": "xQueueCreateMutex",
+            "caller": "vStartRecursiveMutexTasks",
+            "source": "recmutex.c",
+            "site": 264,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "recursive_mutex"
+          },
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "xQueueCreateMutex",
+            "source": "queue.c",
+            "site": 7174,
+            "direct_verified": true,
+            "from_application": false,
+            "kind": "ordinary_queue"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "Rec1",
+            "caller": "vStartRecursiveMutexTasks",
+            "source": "recmutex.c",
+            "site": 310,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "Rec2",
+            "caller": "vStartRecursiveMutexTasks",
+            "source": "recmutex.c",
+            "site": 330,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 1
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "Rec3",
+            "caller": "vStartRecursiveMutexTasks",
+            "source": "recmutex.c",
+            "site": 350,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          }
+        ]
+      }
+    },
+    {
+      "tag": "V10.5.1",
+      "revision": "def7d2df2b0506d3d249334974f51e427c17a41c",
+      "app": "BlockQ",
+      "opt": "O0",
+      "returncode": 0,
+      "elf": "V10.5.1/O0/BlockQ/app.elf",
+      "sha256": "3dca1badbfea4b43658885b404f52cf7ddb166eef579666400dcaea6a57e3f3d",
+      "modes": {
+        "original": {
+          "family": "FreeRTOS",
+          "signatures": 11,
+          "input_sha256": "3dca1badbfea4b43658885b404f52cf7ddb166eef579666400dcaea6a57e3f3d",
+          "counts": {
+            "task_truth": 6,
+            "task_site_and_kind": 6,
+            "task_comparable": 6,
+            "task_name_and_priority": 4
+          },
+          "predictions_at_observed_sites": {
+            "362": [
+              "task",
+              "QConsB1",
+              null
+            ],
+            "382": [
+              "task",
+              "QProdB2",
+              0
+            ],
+            "466": [
+              "task",
+              "QConsB3",
+              0
+            ],
+            "486": [
+              "task",
+              "QProdB4",
+              null
+            ],
+            "570": [
+              "task",
+              "QProdB5",
+              0
+            ],
+            "590": [
+              "task",
+              "QConsB6",
+              0
+            ]
+          }
+        },
+        "neutral": {
+          "family": "FreeRTOS",
+          "signatures": 11,
+          "input_sha256": "ad02c6ca246119f21dae228ca050422caebb079abffe492839983b1e279f6931",
+          "counts": {
+            "task_truth": 6
+          },
+          "predictions_at_observed_sites": {
+            "362": null,
+            "382": null,
+            "466": null,
+            "486": null,
+            "570": null,
+            "590": null
+          }
+        }
+      },
+      "truth": {
+        "name": "BlockQ",
+        "opt": "O0",
+        "complete": true,
+        "error": null,
+        "calls": [
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 296,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "ordinary_queue"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QConsB1",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 362,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QProdB2",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 382,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 400,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "ordinary_queue"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QConsB3",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 466,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QProdB4",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 486,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          },
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 504,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "ordinary_queue"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QProdB5",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 570,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QConsB6",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 590,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          }
+        ]
+      }
+    },
+    {
+      "tag": "V10.5.1",
+      "revision": "def7d2df2b0506d3d249334974f51e427c17a41c",
+      "app": "integer",
+      "opt": "O2",
+      "returncode": 0,
+      "elf": "V10.5.1/O2/integer/app.elf",
+      "sha256": "667725930afca14104b5390bfede1ee12ae65c27f6e580d10178c6da5c21460d",
+      "modes": {
+        "original": {
+          "family": "FreeRTOS",
+          "signatures": 3,
+          "input_sha256": "667725930afca14104b5390bfede1ee12ae65c27f6e580d10178c6da5c21460d",
+          "counts": {
+            "task_truth": 1,
+            "task_site_and_kind": 1,
+            "task_comparable": 1,
+            "task_name_and_priority": 0
+          },
+          "predictions_at_observed_sites": {
+            "368": [
+              "task",
+              "IntMath",
+              null
+            ]
+          }
+        },
+        "neutral": {
+          "family": null,
+          "signatures": 3,
+          "input_sha256": "e3d95e29dbc171741028487e1fbebcf7fd52dcbf8b1ef421bbe60f8ddaf6d474",
+          "counts": {
+            "task_truth": 1
+          },
+          "predictions_at_observed_sites": {
+            "368": null
+          }
+        }
+      },
+      "truth": {
+        "name": "integer",
+        "opt": "O2",
+        "complete": true,
+        "error": null,
+        "calls": [
+          {
+            "api": "xTaskCreate",
+            "name": "IntMath",
+            "caller": "vStartIntegerMathTasks",
+            "source": "integer.c",
+            "site": 368,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          }
+        ]
+      }
+    },
+    {
+      "tag": "V10.5.1",
+      "revision": "def7d2df2b0506d3d249334974f51e427c17a41c",
+      "app": "semtest",
+      "opt": "O2",
+      "returncode": 0,
+      "elf": "V10.5.1/O2/semtest/app.elf",
+      "sha256": "53ab705a04d89b8b9b53343a9f7c58bae9a2e35bbb0869001b101f90a056e600",
+      "modes": {
+        "original": {
+          "family": "FreeRTOS",
+          "signatures": 5,
+          "input_sha256": "53ab705a04d89b8b9b53343a9f7c58bae9a2e35bbb0869001b101f90a056e600",
+          "counts": {
+            "sem_truth": 2,
+            "sem_site_and_kind": 2,
+            "task_truth": 4,
+            "task_site_and_kind": 4,
+            "task_comparable": 4,
+            "task_name_and_priority": 2
+          },
+          "predictions_at_observed_sites": {
+            "486": [
+              "binary",
+              null,
+              null
+            ],
+            "538": [
+              "task",
+              "PolSEM1",
+              0
+            ],
+            "554": [
+              "task",
+              "PolSEM2",
+              0
+            ],
+            "582": [
+              "binary",
+              null,
+              null
+            ],
+            "640": [
+              "task",
+              "BlkSEM1",
+              null
+            ],
+            "656": [
+              "task",
+              "BlkSEM2",
+              null
+            ]
+          }
+        },
+        "neutral": {
+          "family": null,
+          "signatures": 5,
+          "input_sha256": "23a9295ea0b9c96e4ffd6faf574f1ebbb4811d87e7faddf5bb7d92eca9f6af78",
+          "counts": {
+            "sem_truth": 2,
+            "task_truth": 4
+          },
+          "predictions_at_observed_sites": {
+            "486": null,
+            "538": null,
+            "554": null,
+            "582": null,
+            "640": null,
+            "656": null
+          }
+        }
+      },
+      "truth": {
+        "name": "semtest",
+        "opt": "O2",
+        "complete": true,
+        "error": null,
+        "calls": [
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 486,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "binary"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "PolSEM1",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 538,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "PolSEM2",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 554,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 582,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "binary"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "BlkSEM1",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 640,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "BlkSEM2",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 656,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          }
+        ]
+      }
+    },
+    {
+      "tag": "V10.5.1",
+      "revision": "def7d2df2b0506d3d249334974f51e427c17a41c",
+      "app": "recmutex",
+      "opt": "O2",
+      "returncode": 0,
+      "elf": "V10.5.1/O2/recmutex/app.elf",
+      "sha256": "d415f97699dc2defa864f5ade159f04fdc1fb61e3ea4e7e0be9b5824a1992f2c",
+      "modes": {
+        "original": {
+          "family": "FreeRTOS",
+          "signatures": 7,
+          "input_sha256": "d415f97699dc2defa864f5ade159f04fdc1fb61e3ea4e7e0be9b5824a1992f2c",
+          "counts": {
+            "sem_truth": 1,
+            "sem_site_and_kind": 1,
+            "task_truth": 3,
+            "task_site_and_kind": 3,
+            "task_comparable": 3,
+            "task_name_and_priority": 3
+          },
+          "predictions_at_observed_sites": {
+            "730": [
+              "recursive_mutex",
+              null,
+              null
+            ],
+            "766": [
+              "task",
+              "Rec1",
+              2
+            ],
+            "782": [
+              "task",
+              "Rec2",
+              1
+            ],
+            "798": [
+              "task",
+              "Rec3",
+              0
+            ]
+          }
+        },
+        "neutral": {
+          "family": null,
+          "signatures": 7,
+          "input_sha256": "ea2d21ca2abee9cfb338fa77e0ab7a223f6e4e2babe9dd62f5bb1ca5023c1959",
+          "counts": {
+            "sem_truth": 1,
+            "task_truth": 3
+          },
+          "predictions_at_observed_sites": {
+            "730": null,
+            "766": null,
+            "782": null,
+            "798": null
+          }
+        }
+      },
+      "truth": {
+        "name": "recmutex",
+        "opt": "O2",
+        "complete": true,
+        "error": null,
+        "calls": [
+          {
+            "api": "xQueueCreateMutex",
+            "caller": "vStartRecursiveMutexTasks",
+            "source": "recmutex.c",
+            "site": 730,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "recursive_mutex"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "Rec1",
+            "caller": "vStartRecursiveMutexTasks",
+            "source": "recmutex.c",
+            "site": 766,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "Rec2",
+            "caller": "vStartRecursiveMutexTasks",
+            "source": "recmutex.c",
+            "site": 782,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 1
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "Rec3",
+            "caller": "vStartRecursiveMutexTasks",
+            "source": "recmutex.c",
+            "site": 798,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          }
+        ]
+      }
+    },
+    {
+      "tag": "V10.5.1",
+      "revision": "def7d2df2b0506d3d249334974f51e427c17a41c",
+      "app": "BlockQ",
+      "opt": "O2",
+      "returncode": 0,
+      "elf": "V10.5.1/O2/BlockQ/app.elf",
+      "sha256": "3728fa9266a3aa5d7f7578da54452e3aa3ed30237f1e2f971ba0bdc3c5b99bc1",
+      "modes": {
+        "original": {
+          "family": "FreeRTOS",
+          "signatures": 4,
+          "input_sha256": "3728fa9266a3aa5d7f7578da54452e3aa3ed30237f1e2f971ba0bdc3c5b99bc1",
+          "counts": {
+            "task_truth": 6,
+            "task_site_and_kind": 6,
+            "task_comparable": 6,
+            "task_name_and_priority": 4
+          },
+          "predictions_at_observed_sites": {
+            "466": [
+              "task",
+              "QConsB1",
+              null
+            ],
+            "482": [
+              "task",
+              "QProdB2",
+              0
+            ],
+            "546": [
+              "task",
+              "QConsB3",
+              0
+            ],
+            "568": [
+              "task",
+              "QProdB4",
+              null
+            ],
+            "632": [
+              "task",
+              "QProdB5",
+              0
+            ],
+            "648": [
+              "task",
+              "QConsB6",
+              0
+            ]
+          }
+        },
+        "neutral": {
+          "family": null,
+          "signatures": 4,
+          "input_sha256": "f209561d24a93c5bbabed4e1c53aca6c9ae22ce1d5f041ae2fed96c033c52e88",
+          "counts": {
+            "task_truth": 6
+          },
+          "predictions_at_observed_sites": {
+            "466": null,
+            "482": null,
+            "546": null,
+            "568": null,
+            "632": null,
+            "648": null
+          }
+        }
+      },
+      "truth": {
+        "name": "BlockQ",
+        "opt": "O2",
+        "complete": true,
+        "error": null,
+        "calls": [
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 398,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "ordinary_queue"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QConsB1",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 466,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QProdB2",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 482,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 500,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "ordinary_queue"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QConsB3",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 546,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QProdB4",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 568,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          },
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 586,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "ordinary_queue"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QProdB5",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 632,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QConsB6",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 648,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          }
+        ]
+      }
+    },
+    {
+      "tag": "V10.6.2",
+      "revision": "18ed8886fe3eed9dbe433a82cdc62ce5dc0315eb",
+      "app": "integer",
+      "opt": "O0",
+      "returncode": 0,
+      "elf": "V10.6.2/O0/integer/app.elf",
+      "sha256": "97246646a4e88e3fbc1da677957ad72f3db7a257603dec843f8694533409f4f5",
+      "modes": {
+        "original": {
+          "family": "FreeRTOS",
+          "signatures": 11,
+          "input_sha256": "97246646a4e88e3fbc1da677957ad72f3db7a257603dec843f8694533409f4f5",
+          "counts": {
+            "task_truth": 1,
+            "task_site_and_kind": 1,
+            "task_comparable": 1,
+            "task_name_and_priority": 0
+          },
+          "predictions_at_observed_sites": {
+            "296": [
+              "task",
+              "IntMath",
+              null
+            ]
+          }
+        },
+        "neutral": {
+          "family": "FreeRTOS",
+          "signatures": 11,
+          "input_sha256": "c45235bf6b226fc8d509532561415ac916fc6e6d971175c4e9952374083df042",
+          "counts": {
+            "task_truth": 1
+          },
+          "predictions_at_observed_sites": {
+            "296": null
+          }
+        }
+      },
+      "truth": {
+        "name": "integer",
+        "opt": "O0",
+        "complete": true,
+        "error": null,
+        "calls": [
+          {
+            "api": "xTaskCreate",
+            "name": "IntMath",
+            "caller": "vStartIntegerMathTasks",
+            "source": "integer.c",
+            "site": 296,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          }
+        ]
+      }
+    },
+    {
+      "tag": "V10.6.2",
+      "revision": "18ed8886fe3eed9dbe433a82cdc62ce5dc0315eb",
+      "app": "semtest",
+      "opt": "O0",
+      "returncode": 0,
+      "elf": "V10.6.2/O0/semtest/app.elf",
+      "sha256": "55d4024d1db487faffc772979e4bcb4256f0da6417bc74e94c97dc8d5c561849",
+      "modes": {
+        "original": {
+          "family": "FreeRTOS",
+          "signatures": 13,
+          "input_sha256": "55d4024d1db487faffc772979e4bcb4256f0da6417bc74e94c97dc8d5c561849",
+          "counts": {
+            "sem_truth": 2,
+            "sem_site_and_kind": 2,
+            "task_truth": 4,
+            "task_site_and_kind": 4,
+            "task_comparable": 4,
+            "task_name_and_priority": 2
+          },
+          "predictions_at_observed_sites": {
+            "288": [
+              "binary",
+              null,
+              null
+            ],
+            "362": [
+              "task",
+              "PolSEM1",
+              0
+            ],
+            "382": [
+              "task",
+              "PolSEM2",
+              0
+            ],
+            "418": [
+              "binary",
+              null,
+              null
+            ],
+            "494": [
+              "task",
+              "BlkSEM1",
+              null
+            ],
+            "514": [
+              "task",
+              "BlkSEM2",
+              null
+            ]
+          }
+        },
+        "neutral": {
+          "family": "FreeRTOS",
+          "signatures": 13,
+          "input_sha256": "0eecf29c9d88c7162c997e72b68eea5b4ba729aa2051f02030f69dc48862cc2b",
+          "counts": {
+            "sem_truth": 2,
+            "task_truth": 4
+          },
+          "predictions_at_observed_sites": {
+            "288": null,
+            "362": null,
+            "382": null,
+            "418": null,
+            "494": null,
+            "514": null
+          }
+        }
+      },
+      "truth": {
+        "name": "semtest",
+        "opt": "O0",
+        "complete": true,
+        "error": null,
+        "calls": [
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 288,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "binary"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "PolSEM1",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 362,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "PolSEM2",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 382,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 418,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "binary"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "BlkSEM1",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 494,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "BlkSEM2",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 514,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          }
+        ]
+      }
+    },
+    {
+      "tag": "V10.6.2",
+      "revision": "18ed8886fe3eed9dbe433a82cdc62ce5dc0315eb",
+      "app": "recmutex",
+      "opt": "O0",
+      "returncode": 0,
+      "elf": "V10.6.2/O0/recmutex/app.elf",
+      "sha256": "897b9a2f3f59b3d196dcef385e8dc518a047d6f95962fac02d0cbc3e652da5b6",
+      "modes": {
+        "original": {
+          "family": "FreeRTOS",
+          "signatures": 17,
+          "input_sha256": "897b9a2f3f59b3d196dcef385e8dc518a047d6f95962fac02d0cbc3e652da5b6",
+          "counts": {
+            "sem_truth": 1,
+            "sem_site_and_kind": 1,
+            "task_truth": 3,
+            "task_site_and_kind": 3,
+            "task_comparable": 3,
+            "task_name_and_priority": 3
+          },
+          "predictions_at_observed_sites": {
+            "264": [
+              "recursive_mutex",
+              null,
+              null
+            ],
+            "310": [
+              "task",
+              "Rec1",
+              2
+            ],
+            "330": [
+              "task",
+              "Rec2",
+              1
+            ],
+            "350": [
+              "task",
+              "Rec3",
+              0
+            ]
+          }
+        },
+        "neutral": {
+          "family": "FreeRTOS",
+          "signatures": 17,
+          "input_sha256": "88b687e23fed699487181b129ab8074ccbb1e7c5e328bcf44289bdab29de9723",
+          "counts": {
+            "sem_truth": 1,
+            "sem_site_and_kind": 1,
+            "task_truth": 3
+          },
+          "predictions_at_observed_sites": {
+            "264": [
+              "recursive_mutex",
+              null,
+              null
+            ],
+            "310": null,
+            "330": null,
+            "350": null
+          }
+        }
+      },
+      "truth": {
+        "name": "recmutex",
+        "opt": "O0",
+        "complete": true,
+        "error": null,
+        "calls": [
+          {
+            "api": "xQueueCreateMutex",
+            "caller": "vStartRecursiveMutexTasks",
+            "source": "recmutex.c",
+            "site": 264,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "recursive_mutex"
+          },
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "xQueueCreateMutex",
+            "source": "queue.c",
+            "site": 7170,
+            "direct_verified": true,
+            "from_application": false,
+            "kind": "ordinary_queue"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "Rec1",
+            "caller": "vStartRecursiveMutexTasks",
+            "source": "recmutex.c",
+            "site": 310,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "Rec2",
+            "caller": "vStartRecursiveMutexTasks",
+            "source": "recmutex.c",
+            "site": 330,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 1
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "Rec3",
+            "caller": "vStartRecursiveMutexTasks",
+            "source": "recmutex.c",
+            "site": 350,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          }
+        ]
+      }
+    },
+    {
+      "tag": "V10.6.2",
+      "revision": "18ed8886fe3eed9dbe433a82cdc62ce5dc0315eb",
+      "app": "BlockQ",
+      "opt": "O0",
+      "returncode": 0,
+      "elf": "V10.6.2/O0/BlockQ/app.elf",
+      "sha256": "e29dab13f75016453f77a91f4f81eb86275fe725cb9c63b1a29d58111377cf7c",
+      "modes": {
+        "original": {
+          "family": "FreeRTOS",
+          "signatures": 11,
+          "input_sha256": "e29dab13f75016453f77a91f4f81eb86275fe725cb9c63b1a29d58111377cf7c",
+          "counts": {
+            "task_truth": 6,
+            "task_site_and_kind": 6,
+            "task_comparable": 6,
+            "task_name_and_priority": 4
+          },
+          "predictions_at_observed_sites": {
+            "362": [
+              "task",
+              "QConsB1",
+              null
+            ],
+            "382": [
+              "task",
+              "QProdB2",
+              0
+            ],
+            "466": [
+              "task",
+              "QConsB3",
+              0
+            ],
+            "486": [
+              "task",
+              "QProdB4",
+              null
+            ],
+            "570": [
+              "task",
+              "QProdB5",
+              0
+            ],
+            "590": [
+              "task",
+              "QConsB6",
+              0
+            ]
+          }
+        },
+        "neutral": {
+          "family": "FreeRTOS",
+          "signatures": 11,
+          "input_sha256": "784c2585cbd81d715cbb0f6665960c0b5541cca73c1499c9eff49c69c2c568ce",
+          "counts": {
+            "task_truth": 6
+          },
+          "predictions_at_observed_sites": {
+            "362": null,
+            "382": null,
+            "466": null,
+            "486": null,
+            "570": null,
+            "590": null
+          }
+        }
+      },
+      "truth": {
+        "name": "BlockQ",
+        "opt": "O0",
+        "complete": true,
+        "error": null,
+        "calls": [
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 296,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "ordinary_queue"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QConsB1",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 362,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QProdB2",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 382,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 400,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "ordinary_queue"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QConsB3",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 466,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QProdB4",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 486,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          },
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 504,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "ordinary_queue"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QProdB5",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 570,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QConsB6",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 590,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          }
+        ]
+      }
+    },
+    {
+      "tag": "V10.6.2",
+      "revision": "18ed8886fe3eed9dbe433a82cdc62ce5dc0315eb",
+      "app": "integer",
+      "opt": "O2",
+      "returncode": 0,
+      "elf": "V10.6.2/O2/integer/app.elf",
+      "sha256": "d953474584d7c73eb6817693f33ec3ea24fcddce919e4d3a14eff79357cae788",
+      "modes": {
+        "original": {
+          "family": "FreeRTOS",
+          "signatures": 3,
+          "input_sha256": "d953474584d7c73eb6817693f33ec3ea24fcddce919e4d3a14eff79357cae788",
+          "counts": {
+            "task_truth": 1,
+            "task_site_and_kind": 1,
+            "task_comparable": 1,
+            "task_name_and_priority": 0
+          },
+          "predictions_at_observed_sites": {
+            "368": [
+              "task",
+              "IntMath",
+              null
+            ]
+          }
+        },
+        "neutral": {
+          "family": null,
+          "signatures": 3,
+          "input_sha256": "2eb2f37cd929fcd77263c07f89ec2642187c53fa39b3027bbdc8d635d73965f3",
+          "counts": {
+            "task_truth": 1
+          },
+          "predictions_at_observed_sites": {
+            "368": null
+          }
+        }
+      },
+      "truth": {
+        "name": "integer",
+        "opt": "O2",
+        "complete": true,
+        "error": null,
+        "calls": [
+          {
+            "api": "xTaskCreate",
+            "name": "IntMath",
+            "caller": "vStartIntegerMathTasks",
+            "source": "integer.c",
+            "site": 368,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          }
+        ]
+      }
+    },
+    {
+      "tag": "V10.6.2",
+      "revision": "18ed8886fe3eed9dbe433a82cdc62ce5dc0315eb",
+      "app": "semtest",
+      "opt": "O2",
+      "returncode": 0,
+      "elf": "V10.6.2/O2/semtest/app.elf",
+      "sha256": "5825fbccdaa50d4fc5474ef7844f88a098140f45a13891698baa18f3eb92b948",
+      "modes": {
+        "original": {
+          "family": "FreeRTOS",
+          "signatures": 5,
+          "input_sha256": "5825fbccdaa50d4fc5474ef7844f88a098140f45a13891698baa18f3eb92b948",
+          "counts": {
+            "sem_truth": 2,
+            "sem_site_and_kind": 2,
+            "task_truth": 4,
+            "task_site_and_kind": 4,
+            "task_comparable": 4,
+            "task_name_and_priority": 2
+          },
+          "predictions_at_observed_sites": {
+            "486": [
+              "binary",
+              null,
+              null
+            ],
+            "538": [
+              "task",
+              "PolSEM1",
+              0
+            ],
+            "554": [
+              "task",
+              "PolSEM2",
+              0
+            ],
+            "582": [
+              "binary",
+              null,
+              null
+            ],
+            "640": [
+              "task",
+              "BlkSEM1",
+              null
+            ],
+            "656": [
+              "task",
+              "BlkSEM2",
+              null
+            ]
+          }
+        },
+        "neutral": {
+          "family": null,
+          "signatures": 5,
+          "input_sha256": "e0b6461413701a64624c47a5724d5641575944d7758112dc18f607c2b5f47f04",
+          "counts": {
+            "sem_truth": 2,
+            "task_truth": 4
+          },
+          "predictions_at_observed_sites": {
+            "486": null,
+            "538": null,
+            "554": null,
+            "582": null,
+            "640": null,
+            "656": null
+          }
+        }
+      },
+      "truth": {
+        "name": "semtest",
+        "opt": "O2",
+        "complete": true,
+        "error": null,
+        "calls": [
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 486,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "binary"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "PolSEM1",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 538,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "PolSEM2",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 554,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 582,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "binary"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "BlkSEM1",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 640,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "BlkSEM2",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 656,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          }
+        ]
+      }
+    },
+    {
+      "tag": "V10.6.2",
+      "revision": "18ed8886fe3eed9dbe433a82cdc62ce5dc0315eb",
+      "app": "recmutex",
+      "opt": "O2",
+      "returncode": 0,
+      "elf": "V10.6.2/O2/recmutex/app.elf",
+      "sha256": "ec7d28305cc8080a9c1ba794cabea44f541e48c1c404209b059452e93f893de8",
+      "modes": {
+        "original": {
+          "family": "FreeRTOS",
+          "signatures": 7,
+          "input_sha256": "ec7d28305cc8080a9c1ba794cabea44f541e48c1c404209b059452e93f893de8",
+          "counts": {
+            "sem_truth": 1,
+            "sem_site_and_kind": 1,
+            "task_truth": 3,
+            "task_site_and_kind": 3,
+            "task_comparable": 3,
+            "task_name_and_priority": 3
+          },
+          "predictions_at_observed_sites": {
+            "730": [
+              "recursive_mutex",
+              null,
+              null
+            ],
+            "766": [
+              "task",
+              "Rec1",
+              2
+            ],
+            "782": [
+              "task",
+              "Rec2",
+              1
+            ],
+            "798": [
+              "task",
+              "Rec3",
+              0
+            ]
+          }
+        },
+        "neutral": {
+          "family": null,
+          "signatures": 7,
+          "input_sha256": "00d48dd5e62107d29db94d1506597d593bc6796565b8a4907785f0d9427e4f83",
+          "counts": {
+            "sem_truth": 1,
+            "task_truth": 3
+          },
+          "predictions_at_observed_sites": {
+            "730": null,
+            "766": null,
+            "782": null,
+            "798": null
+          }
+        }
+      },
+      "truth": {
+        "name": "recmutex",
+        "opt": "O2",
+        "complete": true,
+        "error": null,
+        "calls": [
+          {
+            "api": "xQueueCreateMutex",
+            "caller": "vStartRecursiveMutexTasks",
+            "source": "recmutex.c",
+            "site": 730,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "recursive_mutex"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "Rec1",
+            "caller": "vStartRecursiveMutexTasks",
+            "source": "recmutex.c",
+            "site": 766,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "Rec2",
+            "caller": "vStartRecursiveMutexTasks",
+            "source": "recmutex.c",
+            "site": 782,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 1
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "Rec3",
+            "caller": "vStartRecursiveMutexTasks",
+            "source": "recmutex.c",
+            "site": 798,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          }
+        ]
+      }
+    },
+    {
+      "tag": "V10.6.2",
+      "revision": "18ed8886fe3eed9dbe433a82cdc62ce5dc0315eb",
+      "app": "BlockQ",
+      "opt": "O2",
+      "returncode": 0,
+      "elf": "V10.6.2/O2/BlockQ/app.elf",
+      "sha256": "16ec78da112deb2e6f898ea890d2ee9e665bb45c1238ac4384d9699b201dc3cd",
+      "modes": {
+        "original": {
+          "family": "FreeRTOS",
+          "signatures": 4,
+          "input_sha256": "16ec78da112deb2e6f898ea890d2ee9e665bb45c1238ac4384d9699b201dc3cd",
+          "counts": {
+            "task_truth": 6,
+            "task_site_and_kind": 6,
+            "task_comparable": 6,
+            "task_name_and_priority": 4
+          },
+          "predictions_at_observed_sites": {
+            "466": [
+              "task",
+              "QConsB1",
+              null
+            ],
+            "482": [
+              "task",
+              "QProdB2",
+              0
+            ],
+            "546": [
+              "task",
+              "QConsB3",
+              0
+            ],
+            "568": [
+              "task",
+              "QProdB4",
+              null
+            ],
+            "632": [
+              "task",
+              "QProdB5",
+              0
+            ],
+            "648": [
+              "task",
+              "QConsB6",
+              0
+            ]
+          }
+        },
+        "neutral": {
+          "family": null,
+          "signatures": 4,
+          "input_sha256": "3b007bdd323ce8d877b86def6360c13f33af30d228a23710722edb3e980bfa44",
+          "counts": {
+            "task_truth": 6
+          },
+          "predictions_at_observed_sites": {
+            "466": null,
+            "482": null,
+            "546": null,
+            "568": null,
+            "632": null,
+            "648": null
+          }
+        }
+      },
+      "truth": {
+        "name": "BlockQ",
+        "opt": "O2",
+        "complete": true,
+        "error": null,
+        "calls": [
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 398,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "ordinary_queue"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QConsB1",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 466,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QProdB2",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 482,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 500,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "ordinary_queue"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QConsB3",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 546,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QProdB4",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 568,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          },
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 586,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "ordinary_queue"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QProdB5",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 632,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QConsB6",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 648,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          }
+        ]
+      }
+    },
+    {
+      "tag": "V11.1.0",
+      "revision": "dbf70559b27d39c1fdb68dfb9a32140b6a6777a0",
+      "app": "integer",
+      "opt": "O0",
+      "returncode": 0,
+      "elf": "V11.1.0/O0/integer/app.elf",
+      "sha256": "fcd097e9694bd7343f57a9dab6f3bc93125af32323a021400798c8207d44a1db",
+      "modes": {
+        "original": {
+          "family": "FreeRTOS",
+          "signatures": 15,
+          "input_sha256": "fcd097e9694bd7343f57a9dab6f3bc93125af32323a021400798c8207d44a1db",
+          "counts": {
+            "task_truth": 1,
+            "task_site_and_kind": 1,
+            "task_comparable": 1,
+            "task_name_and_priority": 0
+          },
+          "predictions_at_observed_sites": {
+            "296": [
+              "task",
+              "IntMath",
+              null
+            ]
+          }
+        },
+        "neutral": {
+          "family": "FreeRTOS",
+          "signatures": 15,
+          "input_sha256": "ac48428cb04d38b627bfef7ce647021e2e2aca9cf007951d49f6e5629dc61187",
+          "counts": {
+            "task_truth": 1,
+            "task_site_and_kind": 1,
+            "task_comparable": 1,
+            "task_name_and_priority": 0
+          },
+          "predictions_at_observed_sites": {
+            "296": [
+              "task",
+              "IntMath",
+              null
+            ]
+          }
+        }
+      },
+      "truth": {
+        "name": "integer",
+        "opt": "O0",
+        "complete": true,
+        "error": null,
+        "calls": [
+          {
+            "api": "xTaskCreate",
+            "name": "IntMath",
+            "caller": "vStartIntegerMathTasks",
+            "source": "integer.c",
+            "site": 296,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          }
+        ]
+      }
+    },
+    {
+      "tag": "V11.1.0",
+      "revision": "dbf70559b27d39c1fdb68dfb9a32140b6a6777a0",
+      "app": "semtest",
+      "opt": "O0",
+      "returncode": 0,
+      "elf": "V11.1.0/O0/semtest/app.elf",
+      "sha256": "9f1750e7a0379909acff18a5e00b2f3390a064ed508bf86932de01d1bb5f182f",
+      "modes": {
+        "original": {
+          "family": "FreeRTOS",
+          "signatures": 17,
+          "input_sha256": "9f1750e7a0379909acff18a5e00b2f3390a064ed508bf86932de01d1bb5f182f",
+          "counts": {
+            "sem_truth": 2,
+            "sem_site_and_kind": 2,
+            "task_truth": 4,
+            "task_site_and_kind": 4,
+            "task_comparable": 4,
+            "task_name_and_priority": 2
+          },
+          "predictions_at_observed_sites": {
+            "288": [
+              "binary",
+              null,
+              null
+            ],
+            "362": [
+              "task",
+              "PolSEM1",
+              0
+            ],
+            "382": [
+              "task",
+              "PolSEM2",
+              0
+            ],
+            "418": [
+              "binary",
+              null,
+              null
+            ],
+            "494": [
+              "task",
+              "BlkSEM1",
+              null
+            ],
+            "514": [
+              "task",
+              "BlkSEM2",
+              null
+            ]
+          }
+        },
+        "neutral": {
+          "family": "FreeRTOS",
+          "signatures": 17,
+          "input_sha256": "0a875d38f2b789d83da94b30b161a9980f987759f619044fb5f4615e46309a3b",
+          "counts": {
+            "sem_truth": 2,
+            "task_truth": 4,
+            "task_site_and_kind": 4,
+            "task_comparable": 4,
+            "task_name_and_priority": 2
+          },
+          "predictions_at_observed_sites": {
+            "288": null,
+            "362": [
+              "task",
+              "PolSEM1",
+              0
+            ],
+            "382": [
+              "task",
+              "PolSEM2",
+              0
+            ],
+            "418": null,
+            "494": [
+              "task",
+              "BlkSEM1",
+              null
+            ],
+            "514": [
+              "task",
+              "BlkSEM2",
+              null
+            ]
+          }
+        }
+      },
+      "truth": {
+        "name": "semtest",
+        "opt": "O0",
+        "complete": true,
+        "error": null,
+        "calls": [
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 288,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "binary"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "PolSEM1",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 362,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "PolSEM2",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 382,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 418,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "binary"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "BlkSEM1",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 494,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "BlkSEM2",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 514,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          }
+        ]
+      }
+    },
+    {
+      "tag": "V11.1.0",
+      "revision": "dbf70559b27d39c1fdb68dfb9a32140b6a6777a0",
+      "app": "recmutex",
+      "opt": "O0",
+      "returncode": 0,
+      "elf": "V11.1.0/O0/recmutex/app.elf",
+      "sha256": "490c1845db23dea670cd239654e46110ed99aafd90264cca88349b6106c81891",
+      "modes": {
+        "original": {
+          "family": "FreeRTOS",
+          "signatures": 22,
+          "input_sha256": "490c1845db23dea670cd239654e46110ed99aafd90264cca88349b6106c81891",
+          "counts": {
+            "sem_truth": 1,
+            "sem_site_and_kind": 1,
+            "task_truth": 3,
+            "task_site_and_kind": 3,
+            "task_comparable": 3,
+            "task_name_and_priority": 3
+          },
+          "predictions_at_observed_sites": {
+            "264": [
+              "recursive_mutex",
+              null,
+              null
+            ],
+            "310": [
+              "task",
+              "Rec1",
+              2
+            ],
+            "330": [
+              "task",
+              "Rec2",
+              1
+            ],
+            "350": [
+              "task",
+              "Rec3",
+              0
+            ]
+          }
+        },
+        "neutral": {
+          "family": "FreeRTOS",
+          "signatures": 22,
+          "input_sha256": "4a7d3069162ba45ccbd2ffa9cf656c6a6d6529094fa0b867fd7d92814e254e11",
+          "counts": {
+            "sem_truth": 1,
+            "sem_site_and_kind": 1,
+            "task_truth": 3,
+            "task_site_and_kind": 3,
+            "task_comparable": 3,
+            "task_name_and_priority": 3
+          },
+          "predictions_at_observed_sites": {
+            "264": [
+              "recursive_mutex",
+              null,
+              null
+            ],
+            "310": [
+              "task",
+              "Rec1",
+              2
+            ],
+            "330": [
+              "task",
+              "Rec2",
+              1
+            ],
+            "350": [
+              "task",
+              "Rec3",
+              0
+            ]
+          }
+        }
+      },
+      "truth": {
+        "name": "recmutex",
+        "opt": "O0",
+        "complete": true,
+        "error": null,
+        "calls": [
+          {
+            "api": "xQueueCreateMutex",
+            "caller": "vStartRecursiveMutexTasks",
+            "source": "recmutex.c",
+            "site": 264,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "recursive_mutex"
+          },
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "xQueueCreateMutex",
+            "source": "queue.c",
+            "site": 7522,
+            "direct_verified": true,
+            "from_application": false,
+            "kind": "ordinary_queue"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "Rec1",
+            "caller": "vStartRecursiveMutexTasks",
+            "source": "recmutex.c",
+            "site": 310,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "Rec2",
+            "caller": "vStartRecursiveMutexTasks",
+            "source": "recmutex.c",
+            "site": 330,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 1
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "Rec3",
+            "caller": "vStartRecursiveMutexTasks",
+            "source": "recmutex.c",
+            "site": 350,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          }
+        ]
+      }
+    },
+    {
+      "tag": "V11.1.0",
+      "revision": "dbf70559b27d39c1fdb68dfb9a32140b6a6777a0",
+      "app": "BlockQ",
+      "opt": "O0",
+      "returncode": 0,
+      "elf": "V11.1.0/O0/BlockQ/app.elf",
+      "sha256": "2c40e5b1c0b65150b05ea00749897697ad85ca5545926cb87d8dac622e9146a5",
+      "modes": {
+        "original": {
+          "family": "FreeRTOS",
+          "signatures": 15,
+          "input_sha256": "2c40e5b1c0b65150b05ea00749897697ad85ca5545926cb87d8dac622e9146a5",
+          "counts": {
+            "task_truth": 6,
+            "task_site_and_kind": 6,
+            "task_comparable": 6,
+            "task_name_and_priority": 4
+          },
+          "predictions_at_observed_sites": {
+            "362": [
+              "task",
+              "QConsB1",
+              null
+            ],
+            "382": [
+              "task",
+              "QProdB2",
+              0
+            ],
+            "466": [
+              "task",
+              "QConsB3",
+              0
+            ],
+            "486": [
+              "task",
+              "QProdB4",
+              null
+            ],
+            "570": [
+              "task",
+              "QProdB5",
+              0
+            ],
+            "590": [
+              "task",
+              "QConsB6",
+              0
+            ]
+          }
+        },
+        "neutral": {
+          "family": "FreeRTOS",
+          "signatures": 15,
+          "input_sha256": "fa8eb1e850c3f8825ddfabd1a7e58def954bf6b98cfaa6f8e17da068356a5a63",
+          "counts": {
+            "task_truth": 6,
+            "task_site_and_kind": 6,
+            "task_comparable": 6,
+            "task_name_and_priority": 4
+          },
+          "predictions_at_observed_sites": {
+            "362": [
+              "task",
+              "QConsB1",
+              null
+            ],
+            "382": [
+              "task",
+              "QProdB2",
+              0
+            ],
+            "466": [
+              "task",
+              "QConsB3",
+              0
+            ],
+            "486": [
+              "task",
+              "QProdB4",
+              null
+            ],
+            "570": [
+              "task",
+              "QProdB5",
+              0
+            ],
+            "590": [
+              "task",
+              "QConsB6",
+              0
+            ]
+          }
+        }
+      },
+      "truth": {
+        "name": "BlockQ",
+        "opt": "O0",
+        "complete": true,
+        "error": null,
+        "calls": [
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 296,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "ordinary_queue"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QConsB1",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 362,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QProdB2",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 382,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 400,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "ordinary_queue"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QConsB3",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 466,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QProdB4",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 486,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          },
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 504,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "ordinary_queue"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QProdB5",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 570,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QConsB6",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 590,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          }
+        ]
+      }
+    },
+    {
+      "tag": "V11.1.0",
+      "revision": "dbf70559b27d39c1fdb68dfb9a32140b6a6777a0",
+      "app": "integer",
+      "opt": "O2",
+      "returncode": 0,
+      "elf": "V11.1.0/O2/integer/app.elf",
+      "sha256": "9f5480f5f86303e4cc6b9dd2bb81bc474e18b4987a99d0e38be5f660e15b3eb1",
+      "modes": {
+        "original": {
+          "family": "FreeRTOS",
+          "signatures": 6,
+          "input_sha256": "9f5480f5f86303e4cc6b9dd2bb81bc474e18b4987a99d0e38be5f660e15b3eb1",
+          "counts": {
+            "task_truth": 1,
+            "task_site_and_kind": 1,
+            "task_comparable": 1,
+            "task_name_and_priority": 0
+          },
+          "predictions_at_observed_sites": {
+            "368": [
+              "task",
+              "IntMath",
+              null
+            ]
+          }
+        },
+        "neutral": {
+          "family": null,
+          "signatures": 6,
+          "input_sha256": "c5bb378f25f3a9acc0e027a82182cf08e38c32236280de7fe18db50694c3fbb6",
+          "counts": {
+            "task_truth": 1
+          },
+          "predictions_at_observed_sites": {
+            "368": null
+          }
+        }
+      },
+      "truth": {
+        "name": "integer",
+        "opt": "O2",
+        "complete": true,
+        "error": null,
+        "calls": [
+          {
+            "api": "xTaskCreate",
+            "name": "IntMath",
+            "caller": "vStartIntegerMathTasks",
+            "source": "integer.c",
+            "site": 368,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          }
+        ]
+      }
+    },
+    {
+      "tag": "V11.1.0",
+      "revision": "dbf70559b27d39c1fdb68dfb9a32140b6a6777a0",
+      "app": "semtest",
+      "opt": "O2",
+      "returncode": 0,
+      "elf": "V11.1.0/O2/semtest/app.elf",
+      "sha256": "25e4f406a32b465dd810e902eef45ac7b6a7f83a1c4c0765bd2d2b58a6828ae0",
+      "modes": {
+        "original": {
+          "family": "FreeRTOS",
+          "signatures": 8,
+          "input_sha256": "25e4f406a32b465dd810e902eef45ac7b6a7f83a1c4c0765bd2d2b58a6828ae0",
+          "counts": {
+            "sem_truth": 2,
+            "sem_site_and_kind": 2,
+            "task_truth": 4,
+            "task_site_and_kind": 4,
+            "task_comparable": 4,
+            "task_name_and_priority": 2
+          },
+          "predictions_at_observed_sites": {
+            "486": [
+              "binary",
+              null,
+              null
+            ],
+            "538": [
+              "task",
+              "PolSEM1",
+              0
+            ],
+            "554": [
+              "task",
+              "PolSEM2",
+              0
+            ],
+            "582": [
+              "binary",
+              null,
+              null
+            ],
+            "640": [
+              "task",
+              "BlkSEM1",
+              null
+            ],
+            "656": [
+              "task",
+              "BlkSEM2",
+              null
+            ]
+          }
+        },
+        "neutral": {
+          "family": null,
+          "signatures": 8,
+          "input_sha256": "313644c4e42571bffce140d2b533c47ea3c07fea085cbbd54e9d473d68064a87",
+          "counts": {
+            "sem_truth": 2,
+            "task_truth": 4
+          },
+          "predictions_at_observed_sites": {
+            "486": null,
+            "538": null,
+            "554": null,
+            "582": null,
+            "640": null,
+            "656": null
+          }
+        }
+      },
+      "truth": {
+        "name": "semtest",
+        "opt": "O2",
+        "complete": true,
+        "error": null,
+        "calls": [
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 486,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "binary"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "PolSEM1",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 538,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "PolSEM2",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 554,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 582,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "binary"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "BlkSEM1",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 640,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "BlkSEM2",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 656,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          }
+        ]
+      }
+    },
+    {
+      "tag": "V11.1.0",
+      "revision": "dbf70559b27d39c1fdb68dfb9a32140b6a6777a0",
+      "app": "recmutex",
+      "opt": "O2",
+      "returncode": 0,
+      "elf": "V11.1.0/O2/recmutex/app.elf",
+      "sha256": "5eab8d77b6b4cb71c8457dfd9cf060f33aee0e36bd940acde56bb95322d0ef16",
+      "modes": {
+        "original": {
+          "family": "FreeRTOS",
+          "signatures": 11,
+          "input_sha256": "5eab8d77b6b4cb71c8457dfd9cf060f33aee0e36bd940acde56bb95322d0ef16",
+          "counts": {
+            "sem_truth": 1,
+            "sem_site_and_kind": 1,
+            "task_truth": 3,
+            "task_site_and_kind": 3,
+            "task_comparable": 3,
+            "task_name_and_priority": 3
+          },
+          "predictions_at_observed_sites": {
+            "730": [
+              "recursive_mutex",
+              null,
+              null
+            ],
+            "766": [
+              "task",
+              "Rec1",
+              2
+            ],
+            "782": [
+              "task",
+              "Rec2",
+              1
+            ],
+            "798": [
+              "task",
+              "Rec3",
+              0
+            ]
+          }
+        },
+        "neutral": {
+          "family": null,
+          "signatures": 11,
+          "input_sha256": "58b419e1ab85c59d09bfd7706d9a4aa4c61147c723b42af5e5ead886b45f0028",
+          "counts": {
+            "sem_truth": 1,
+            "task_truth": 3
+          },
+          "predictions_at_observed_sites": {
+            "730": null,
+            "766": null,
+            "782": null,
+            "798": null
+          }
+        }
+      },
+      "truth": {
+        "name": "recmutex",
+        "opt": "O2",
+        "complete": true,
+        "error": null,
+        "calls": [
+          {
+            "api": "xQueueCreateMutex",
+            "caller": "vStartRecursiveMutexTasks",
+            "source": "recmutex.c",
+            "site": 730,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "recursive_mutex"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "Rec1",
+            "caller": "vStartRecursiveMutexTasks",
+            "source": "recmutex.c",
+            "site": 766,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "Rec2",
+            "caller": "vStartRecursiveMutexTasks",
+            "source": "recmutex.c",
+            "site": 782,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 1
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "Rec3",
+            "caller": "vStartRecursiveMutexTasks",
+            "source": "recmutex.c",
+            "site": 798,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          }
+        ]
+      }
+    },
+    {
+      "tag": "V11.1.0",
+      "revision": "dbf70559b27d39c1fdb68dfb9a32140b6a6777a0",
+      "app": "BlockQ",
+      "opt": "O2",
+      "returncode": 0,
+      "elf": "V11.1.0/O2/BlockQ/app.elf",
+      "sha256": "2fd4599b83288240abaae4186677e5007df4d883cca1525ba62b2e8c92a237ec",
+      "modes": {
+        "original": {
+          "family": "FreeRTOS",
+          "signatures": 7,
+          "input_sha256": "2fd4599b83288240abaae4186677e5007df4d883cca1525ba62b2e8c92a237ec",
+          "counts": {
+            "task_truth": 6,
+            "task_site_and_kind": 6,
+            "task_comparable": 6,
+            "task_name_and_priority": 4
+          },
+          "predictions_at_observed_sites": {
+            "466": [
+              "task",
+              "QConsB1",
+              null
+            ],
+            "482": [
+              "task",
+              "QProdB2",
+              0
+            ],
+            "546": [
+              "task",
+              "QConsB3",
+              0
+            ],
+            "568": [
+              "task",
+              "QProdB4",
+              null
+            ],
+            "632": [
+              "task",
+              "QProdB5",
+              0
+            ],
+            "648": [
+              "task",
+              "QConsB6",
+              0
+            ]
+          }
+        },
+        "neutral": {
+          "family": null,
+          "signatures": 7,
+          "input_sha256": "791a3afb344a9b48b704806e05b3ccc2c31e488fb76f5cc6d3ee2ee0f5af302b",
+          "counts": {
+            "task_truth": 6
+          },
+          "predictions_at_observed_sites": {
+            "466": null,
+            "482": null,
+            "546": null,
+            "568": null,
+            "632": null,
+            "648": null
+          }
+        }
+      },
+      "truth": {
+        "name": "BlockQ",
+        "opt": "O2",
+        "complete": true,
+        "error": null,
+        "calls": [
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 398,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "ordinary_queue"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QConsB1",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 466,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QProdB2",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 482,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 500,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "ordinary_queue"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QConsB3",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 546,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QProdB4",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 568,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          },
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 586,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "ordinary_queue"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QProdB5",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 632,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QConsB6",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 648,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          }
+        ]
+      }
+    },
+    {
+      "tag": "V11.2.0",
+      "revision": "0adc196d4bd52a2d91102b525b0aafc1e14a2386",
+      "app": "integer",
+      "opt": "O0",
+      "returncode": 0,
+      "elf": "V11.2.0/O0/integer/app.elf",
+      "sha256": "24fb08e7b8229b8897ce28afea34fe3f000635130ee62f04fabcb1ba07164f89",
+      "modes": {
+        "original": {
+          "family": "FreeRTOS",
+          "signatures": 15,
+          "input_sha256": "24fb08e7b8229b8897ce28afea34fe3f000635130ee62f04fabcb1ba07164f89",
+          "counts": {
+            "task_truth": 1,
+            "task_site_and_kind": 1,
+            "task_comparable": 1,
+            "task_name_and_priority": 0
+          },
+          "predictions_at_observed_sites": {
+            "296": [
+              "task",
+              "IntMath",
+              null
+            ]
+          }
+        },
+        "neutral": {
+          "family": "FreeRTOS",
+          "signatures": 15,
+          "input_sha256": "0125b6b2eca967399d4195bad318490d987c574d45e96b47110fbe0f570034b0",
+          "counts": {
+            "task_truth": 1,
+            "task_site_and_kind": 1,
+            "task_comparable": 1,
+            "task_name_and_priority": 0
+          },
+          "predictions_at_observed_sites": {
+            "296": [
+              "task",
+              "IntMath",
+              null
+            ]
+          }
+        }
+      },
+      "truth": {
+        "name": "integer",
+        "opt": "O0",
+        "complete": true,
+        "error": null,
+        "calls": [
+          {
+            "api": "xTaskCreate",
+            "name": "IntMath",
+            "caller": "vStartIntegerMathTasks",
+            "source": "integer.c",
+            "site": 296,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          }
+        ]
+      }
+    },
+    {
+      "tag": "V11.2.0",
+      "revision": "0adc196d4bd52a2d91102b525b0aafc1e14a2386",
+      "app": "semtest",
+      "opt": "O0",
+      "returncode": 0,
+      "elf": "V11.2.0/O0/semtest/app.elf",
+      "sha256": "46f4f8048fbcd58dfdb7e7f1a4c10f9aed203ba655a28ca2e6a04188a4768565",
+      "modes": {
+        "original": {
+          "family": "FreeRTOS",
+          "signatures": 17,
+          "input_sha256": "46f4f8048fbcd58dfdb7e7f1a4c10f9aed203ba655a28ca2e6a04188a4768565",
+          "counts": {
+            "sem_truth": 2,
+            "sem_site_and_kind": 2,
+            "task_truth": 4,
+            "task_site_and_kind": 4,
+            "task_comparable": 4,
+            "task_name_and_priority": 2
+          },
+          "predictions_at_observed_sites": {
+            "288": [
+              "binary",
+              null,
+              null
+            ],
+            "362": [
+              "task",
+              "PolSEM1",
+              0
+            ],
+            "382": [
+              "task",
+              "PolSEM2",
+              0
+            ],
+            "418": [
+              "binary",
+              null,
+              null
+            ],
+            "494": [
+              "task",
+              "BlkSEM1",
+              null
+            ],
+            "514": [
+              "task",
+              "BlkSEM2",
+              null
+            ]
+          }
+        },
+        "neutral": {
+          "family": "FreeRTOS",
+          "signatures": 17,
+          "input_sha256": "c313499e265c0ae3fc8f33e1dd1cbb7a5b2ec801b688866c2bf27184e52be21e",
+          "counts": {
+            "sem_truth": 2,
+            "task_truth": 4,
+            "task_site_and_kind": 4,
+            "task_comparable": 4,
+            "task_name_and_priority": 2
+          },
+          "predictions_at_observed_sites": {
+            "288": null,
+            "362": [
+              "task",
+              "PolSEM1",
+              0
+            ],
+            "382": [
+              "task",
+              "PolSEM2",
+              0
+            ],
+            "418": null,
+            "494": [
+              "task",
+              "BlkSEM1",
+              null
+            ],
+            "514": [
+              "task",
+              "BlkSEM2",
+              null
+            ]
+          }
+        }
+      },
+      "truth": {
+        "name": "semtest",
+        "opt": "O0",
+        "complete": true,
+        "error": null,
+        "calls": [
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 288,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "binary"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "PolSEM1",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 362,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "PolSEM2",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 382,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 418,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "binary"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "BlkSEM1",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 494,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "BlkSEM2",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 514,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          }
+        ]
+      }
+    },
+    {
+      "tag": "V11.2.0",
+      "revision": "0adc196d4bd52a2d91102b525b0aafc1e14a2386",
+      "app": "recmutex",
+      "opt": "O0",
+      "returncode": 0,
+      "elf": "V11.2.0/O0/recmutex/app.elf",
+      "sha256": "35b171bc31ce2fd631949589f6aaf84e18620d4827c83ac9934731c99a3e5bb0",
+      "modes": {
+        "original": {
+          "family": "FreeRTOS",
+          "signatures": 22,
+          "input_sha256": "35b171bc31ce2fd631949589f6aaf84e18620d4827c83ac9934731c99a3e5bb0",
+          "counts": {
+            "sem_truth": 1,
+            "sem_site_and_kind": 1,
+            "task_truth": 3,
+            "task_site_and_kind": 3,
+            "task_comparable": 3,
+            "task_name_and_priority": 3
+          },
+          "predictions_at_observed_sites": {
+            "264": [
+              "recursive_mutex",
+              null,
+              null
+            ],
+            "310": [
+              "task",
+              "Rec1",
+              2
+            ],
+            "330": [
+              "task",
+              "Rec2",
+              1
+            ],
+            "350": [
+              "task",
+              "Rec3",
+              0
+            ]
+          }
+        },
+        "neutral": {
+          "family": "FreeRTOS",
+          "signatures": 22,
+          "input_sha256": "637f083550677b8531a19b9f671bbadb55b006931574bce3bf2c703d704412f6",
+          "counts": {
+            "sem_truth": 1,
+            "sem_site_and_kind": 1,
+            "task_truth": 3,
+            "task_site_and_kind": 3,
+            "task_comparable": 3,
+            "task_name_and_priority": 3
+          },
+          "predictions_at_observed_sites": {
+            "264": [
+              "recursive_mutex",
+              null,
+              null
+            ],
+            "310": [
+              "task",
+              "Rec1",
+              2
+            ],
+            "330": [
+              "task",
+              "Rec2",
+              1
+            ],
+            "350": [
+              "task",
+              "Rec3",
+              0
+            ]
+          }
+        }
+      },
+      "truth": {
+        "name": "recmutex",
+        "opt": "O0",
+        "complete": true,
+        "error": null,
+        "calls": [
+          {
+            "api": "xQueueCreateMutex",
+            "caller": "vStartRecursiveMutexTasks",
+            "source": "recmutex.c",
+            "site": 264,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "recursive_mutex"
+          },
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "xQueueCreateMutex",
+            "source": "queue.c",
+            "site": 7562,
+            "direct_verified": true,
+            "from_application": false,
+            "kind": "ordinary_queue"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "Rec1",
+            "caller": "vStartRecursiveMutexTasks",
+            "source": "recmutex.c",
+            "site": 310,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "Rec2",
+            "caller": "vStartRecursiveMutexTasks",
+            "source": "recmutex.c",
+            "site": 330,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 1
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "Rec3",
+            "caller": "vStartRecursiveMutexTasks",
+            "source": "recmutex.c",
+            "site": 350,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          }
+        ]
+      }
+    },
+    {
+      "tag": "V11.2.0",
+      "revision": "0adc196d4bd52a2d91102b525b0aafc1e14a2386",
+      "app": "BlockQ",
+      "opt": "O0",
+      "returncode": 0,
+      "elf": "V11.2.0/O0/BlockQ/app.elf",
+      "sha256": "8d60c57ea4411d32f537e35c3a39495aaf28508110b08baae158f22f73f73478",
+      "modes": {
+        "original": {
+          "family": "FreeRTOS",
+          "signatures": 15,
+          "input_sha256": "8d60c57ea4411d32f537e35c3a39495aaf28508110b08baae158f22f73f73478",
+          "counts": {
+            "task_truth": 6,
+            "task_site_and_kind": 6,
+            "task_comparable": 6,
+            "task_name_and_priority": 4
+          },
+          "predictions_at_observed_sites": {
+            "362": [
+              "task",
+              "QConsB1",
+              null
+            ],
+            "382": [
+              "task",
+              "QProdB2",
+              0
+            ],
+            "466": [
+              "task",
+              "QConsB3",
+              0
+            ],
+            "486": [
+              "task",
+              "QProdB4",
+              null
+            ],
+            "570": [
+              "task",
+              "QProdB5",
+              0
+            ],
+            "590": [
+              "task",
+              "QConsB6",
+              0
+            ]
+          }
+        },
+        "neutral": {
+          "family": "FreeRTOS",
+          "signatures": 15,
+          "input_sha256": "805ffbada26d56ced6ec2e4df98762fae976e71abc76f539d2eeaec2b1608334",
+          "counts": {
+            "task_truth": 6,
+            "task_site_and_kind": 6,
+            "task_comparable": 6,
+            "task_name_and_priority": 4
+          },
+          "predictions_at_observed_sites": {
+            "362": [
+              "task",
+              "QConsB1",
+              null
+            ],
+            "382": [
+              "task",
+              "QProdB2",
+              0
+            ],
+            "466": [
+              "task",
+              "QConsB3",
+              0
+            ],
+            "486": [
+              "task",
+              "QProdB4",
+              null
+            ],
+            "570": [
+              "task",
+              "QProdB5",
+              0
+            ],
+            "590": [
+              "task",
+              "QConsB6",
+              0
+            ]
+          }
+        }
+      },
+      "truth": {
+        "name": "BlockQ",
+        "opt": "O0",
+        "complete": true,
+        "error": null,
+        "calls": [
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 296,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "ordinary_queue"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QConsB1",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 362,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QProdB2",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 382,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 400,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "ordinary_queue"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QConsB3",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 466,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QProdB4",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 486,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          },
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 504,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "ordinary_queue"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QProdB5",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 570,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QConsB6",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 590,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          }
+        ]
+      }
+    },
+    {
+      "tag": "V11.2.0",
+      "revision": "0adc196d4bd52a2d91102b525b0aafc1e14a2386",
+      "app": "integer",
+      "opt": "O2",
+      "returncode": 0,
+      "elf": "V11.2.0/O2/integer/app.elf",
+      "sha256": "40bb5ee224f718c1ead9ce434fed5a1823e3e1aceeb6cffcdcb14c74adaa12db",
+      "modes": {
+        "original": {
+          "family": "FreeRTOS",
+          "signatures": 6,
+          "input_sha256": "40bb5ee224f718c1ead9ce434fed5a1823e3e1aceeb6cffcdcb14c74adaa12db",
+          "counts": {
+            "task_truth": 1,
+            "task_site_and_kind": 1,
+            "task_comparable": 1,
+            "task_name_and_priority": 0
+          },
+          "predictions_at_observed_sites": {
+            "368": [
+              "task",
+              "IntMath",
+              null
+            ]
+          }
+        },
+        "neutral": {
+          "family": null,
+          "signatures": 6,
+          "input_sha256": "70af9ddf087da29607a9503104204858e19d2fd57171645ddd6e41a0d8d599e8",
+          "counts": {
+            "task_truth": 1
+          },
+          "predictions_at_observed_sites": {
+            "368": null
+          }
+        }
+      },
+      "truth": {
+        "name": "integer",
+        "opt": "O2",
+        "complete": true,
+        "error": null,
+        "calls": [
+          {
+            "api": "xTaskCreate",
+            "name": "IntMath",
+            "caller": "vStartIntegerMathTasks",
+            "source": "integer.c",
+            "site": 368,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          }
+        ]
+      }
+    },
+    {
+      "tag": "V11.2.0",
+      "revision": "0adc196d4bd52a2d91102b525b0aafc1e14a2386",
+      "app": "semtest",
+      "opt": "O2",
+      "returncode": 0,
+      "elf": "V11.2.0/O2/semtest/app.elf",
+      "sha256": "ccefd52f96bfe5aadf2b20b2665d76f6ce863b6c690afb69d5c40f075e621f97",
+      "modes": {
+        "original": {
+          "family": "FreeRTOS",
+          "signatures": 8,
+          "input_sha256": "ccefd52f96bfe5aadf2b20b2665d76f6ce863b6c690afb69d5c40f075e621f97",
+          "counts": {
+            "sem_truth": 2,
+            "sem_site_and_kind": 2,
+            "task_truth": 4,
+            "task_site_and_kind": 4,
+            "task_comparable": 4,
+            "task_name_and_priority": 2
+          },
+          "predictions_at_observed_sites": {
+            "486": [
+              "binary",
+              null,
+              null
+            ],
+            "538": [
+              "task",
+              "PolSEM1",
+              0
+            ],
+            "554": [
+              "task",
+              "PolSEM2",
+              0
+            ],
+            "582": [
+              "binary",
+              null,
+              null
+            ],
+            "640": [
+              "task",
+              "BlkSEM1",
+              null
+            ],
+            "656": [
+              "task",
+              "BlkSEM2",
+              null
+            ]
+          }
+        },
+        "neutral": {
+          "family": null,
+          "signatures": 8,
+          "input_sha256": "241cc574ed0d344865c191d2cdcb91afd2b179a59867bbbd824c1e33c906b8d9",
+          "counts": {
+            "sem_truth": 2,
+            "task_truth": 4
+          },
+          "predictions_at_observed_sites": {
+            "486": null,
+            "538": null,
+            "554": null,
+            "582": null,
+            "640": null,
+            "656": null
+          }
+        }
+      },
+      "truth": {
+        "name": "semtest",
+        "opt": "O2",
+        "complete": true,
+        "error": null,
+        "calls": [
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 486,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "binary"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "PolSEM1",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 538,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "PolSEM2",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 554,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 582,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "binary"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "BlkSEM1",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 640,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "BlkSEM2",
+            "caller": "vStartSemaphoreTasks",
+            "source": "semtest.c",
+            "site": 656,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          }
+        ]
+      }
+    },
+    {
+      "tag": "V11.2.0",
+      "revision": "0adc196d4bd52a2d91102b525b0aafc1e14a2386",
+      "app": "recmutex",
+      "opt": "O2",
+      "returncode": 0,
+      "elf": "V11.2.0/O2/recmutex/app.elf",
+      "sha256": "c4bfc68d6bb74b87bb9245ffd6fa4b7f49db752ac8fc53d007c9bcd495cdcaa6",
+      "modes": {
+        "original": {
+          "family": "FreeRTOS",
+          "signatures": 11,
+          "input_sha256": "c4bfc68d6bb74b87bb9245ffd6fa4b7f49db752ac8fc53d007c9bcd495cdcaa6",
+          "counts": {
+            "sem_truth": 1,
+            "sem_site_and_kind": 1,
+            "task_truth": 3,
+            "task_site_and_kind": 3,
+            "task_comparable": 3,
+            "task_name_and_priority": 3
+          },
+          "predictions_at_observed_sites": {
+            "730": [
+              "recursive_mutex",
+              null,
+              null
+            ],
+            "766": [
+              "task",
+              "Rec1",
+              2
+            ],
+            "782": [
+              "task",
+              "Rec2",
+              1
+            ],
+            "798": [
+              "task",
+              "Rec3",
+              0
+            ]
+          }
+        },
+        "neutral": {
+          "family": null,
+          "signatures": 11,
+          "input_sha256": "e6665164087d6deb2f26109f1a69dd7cf7719cef5a344cd34dedd2b58bcdcaed",
+          "counts": {
+            "sem_truth": 1,
+            "task_truth": 3
+          },
+          "predictions_at_observed_sites": {
+            "730": null,
+            "766": null,
+            "782": null,
+            "798": null
+          }
+        }
+      },
+      "truth": {
+        "name": "recmutex",
+        "opt": "O2",
+        "complete": true,
+        "error": null,
+        "calls": [
+          {
+            "api": "xQueueCreateMutex",
+            "caller": "vStartRecursiveMutexTasks",
+            "source": "recmutex.c",
+            "site": 730,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "recursive_mutex"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "Rec1",
+            "caller": "vStartRecursiveMutexTasks",
+            "source": "recmutex.c",
+            "site": 766,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "Rec2",
+            "caller": "vStartRecursiveMutexTasks",
+            "source": "recmutex.c",
+            "site": 782,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 1
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "Rec3",
+            "caller": "vStartRecursiveMutexTasks",
+            "source": "recmutex.c",
+            "site": 798,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          }
+        ]
+      }
+    },
+    {
+      "tag": "V11.2.0",
+      "revision": "0adc196d4bd52a2d91102b525b0aafc1e14a2386",
+      "app": "BlockQ",
+      "opt": "O2",
+      "returncode": 0,
+      "elf": "V11.2.0/O2/BlockQ/app.elf",
+      "sha256": "cf3a033cd3f6044733ca29f73839ebb54085c18e2423ca872c7a145be7eed4db",
+      "modes": {
+        "original": {
+          "family": "FreeRTOS",
+          "signatures": 7,
+          "input_sha256": "cf3a033cd3f6044733ca29f73839ebb54085c18e2423ca872c7a145be7eed4db",
+          "counts": {
+            "task_truth": 6,
+            "task_site_and_kind": 6,
+            "task_comparable": 6,
+            "task_name_and_priority": 4
+          },
+          "predictions_at_observed_sites": {
+            "466": [
+              "task",
+              "QConsB1",
+              null
+            ],
+            "482": [
+              "task",
+              "QProdB2",
+              0
+            ],
+            "546": [
+              "task",
+              "QConsB3",
+              0
+            ],
+            "568": [
+              "task",
+              "QProdB4",
+              null
+            ],
+            "632": [
+              "task",
+              "QProdB5",
+              0
+            ],
+            "648": [
+              "task",
+              "QConsB6",
+              0
+            ]
+          }
+        },
+        "neutral": {
+          "family": null,
+          "signatures": 7,
+          "input_sha256": "f041e2237c4f77efaa8df7c4db360e0d31b96905d00e0aac1f0de15493e52925",
+          "counts": {
+            "task_truth": 6
+          },
+          "predictions_at_observed_sites": {
+            "466": null,
+            "482": null,
+            "546": null,
+            "568": null,
+            "632": null,
+            "648": null
+          }
+        }
+      },
+      "truth": {
+        "name": "BlockQ",
+        "opt": "O2",
+        "complete": true,
+        "error": null,
+        "calls": [
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 398,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "ordinary_queue"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QConsB1",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 466,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QProdB2",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 482,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 500,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "ordinary_queue"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QConsB3",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 546,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QProdB4",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 568,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 2
+          },
+          {
+            "api": "xQueueGenericCreate",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 586,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "ordinary_queue"
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QProdB5",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 632,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          },
+          {
+            "api": "xTaskCreate",
+            "name": "QConsB6",
+            "caller": "vStartBlockingQueueTasks",
+            "source": "BlockQ.c",
+            "site": 648,
+            "direct_verified": true,
+            "from_application": true,
+            "kind": "task",
+            "priority": 0
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,474 @@
+[
+  {
+    "family": "Zephyr",
+    "app": "hello_world",
+    "board": "mps2/an385",
+    "returncode": 0,
+    "elf": "zephyr-build/hello_world_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "17f9cd4f1cb344dcb11972489614f13b651d59e35c02a076bc2a011eacd7237d"
+  },
+  {
+    "family": "Zephyr",
+    "app": "hello_world",
+    "board": "qemu_cortex_m3",
+    "returncode": 0,
+    "elf": "zephyr-build/hello_world_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "fac432f56e8c5618b8bc4c8ae86c1ce7ad8ade04ae7a45ea8982c4dcb2f3fb26"
+  },
+  {
+    "family": "Zephyr",
+    "app": "synchronization",
+    "board": "mps2/an385",
+    "returncode": 0,
+    "elf": "zephyr-build/synchronization_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "3347fd2a7ee87572c9078cec340c1fa9410238772b57824f035b94dde6615ba7"
+  },
+  {
+    "family": "Zephyr",
+    "app": "synchronization",
+    "board": "qemu_cortex_m3",
+    "returncode": 0,
+    "elf": "zephyr-build/synchronization_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "511d7e019e87184616a304b0f9e530642580f397049dcb3209841779a632c553"
+  },
+  {
+    "family": "Zephyr",
+    "app": "philosophers",
+    "board": "mps2/an385",
+    "returncode": 0,
+    "elf": "zephyr-build/philosophers_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "5fcc6a105ac73cba82c7d855243f71a5bd092f6a51f7bb2ca0dafff58465b440"
+  },
+  {
+    "family": "Zephyr",
+    "app": "philosophers",
+    "board": "qemu_cortex_m3",
+    "returncode": 0,
+    "elf": "zephyr-build/philosophers_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "6ecc848104921a4785c51727dc45fb4286004fc14d9e6f211b3b49c3112ec6b5"
+  },
+  {
+    "family": "Zephyr",
+    "app": "kernel/condition_variables/condvar",
+    "board": "mps2/an385",
+    "returncode": 0,
+    "elf": "zephyr-build/kernel-condition_variables-condvar_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "689064c249b9123e76d36525bc3f90870c3db46fe34ea074bde50ecc53e74b4c"
+  },
+  {
+    "family": "Zephyr",
+    "app": "kernel/condition_variables/condvar",
+    "board": "qemu_cortex_m3",
+    "returncode": 0,
+    "elf": "zephyr-build/kernel-condition_variables-condvar_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "be2334dca7788d027ad840d3f6e0f90c59ed352c11a0e24e42720ad57e3d47d7"
+  },
+  {
+    "family": "Zephyr",
+    "app": "kernel/condition_variables/simple",
+    "board": "mps2/an385",
+    "returncode": 0,
+    "elf": "zephyr-build/kernel-condition_variables-simple_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "339fec50727f304f54738848ca732bc1f29de2d4296ce4f158f8e3df8288b6bf"
+  },
+  {
+    "family": "Zephyr",
+    "app": "kernel/condition_variables/simple",
+    "board": "qemu_cortex_m3",
+    "returncode": 0,
+    "elf": "zephyr-build/kernel-condition_variables-simple_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "1210d7b04de9cf3466d9eccfecbd7559f89497d752582cdd918df74d1ad3fe83"
+  },
+  {
+    "family": "Zephyr",
+    "app": "kernel/metairq_dispatch",
+    "board": "mps2/an385",
+    "returncode": 0,
+    "elf": "zephyr-build/kernel-metairq_dispatch_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "27edace75d9bfb09b8af80f3120fddc5ece8fbd0303f809fa141c207b3b21f41"
+  },
+  {
+    "family": "Zephyr",
+    "app": "kernel/metairq_dispatch",
+    "board": "qemu_cortex_m3",
+    "returncode": 0,
+    "elf": "zephyr-build/kernel-metairq_dispatch_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "ba1c171c5c79e4a7613d0ea1a6ad6745753732f847ee4d7e2da34f6afeee3afa"
+  },
+  {
+    "family": "Zephyr",
+    "app": "basic/minimal",
+    "board": "mps2/an385",
+    "returncode": 0,
+    "elf": "zephyr-build/basic-minimal_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "47170a3c0dcda52015c59a618a02736c1fbe87b456291066db896d502c5d1b0f"
+  },
+  {
+    "family": "Zephyr",
+    "app": "basic/minimal",
+    "board": "qemu_cortex_m3",
+    "returncode": 0,
+    "elf": "zephyr-build/basic-minimal_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "f25893e86ac94c8f114eaf68dfccf1d3a31928e05225c9d3525ae5342840bf8d"
+  },
+  {
+    "family": "Zephyr",
+    "app": "basic/hash_map",
+    "board": "mps2/an385",
+    "returncode": 0,
+    "elf": "zephyr-build/basic-hash_map_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "6bc154a67c7981514a8a58c4ecb07028ec873dcab1de56adecbf3931c2a2ce07"
+  },
+  {
+    "family": "Zephyr",
+    "app": "basic/hash_map",
+    "board": "qemu_cortex_m3",
+    "returncode": 0,
+    "elf": "zephyr-build/basic-hash_map_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "18bea3161b099702ddcede5bb109422fb69f0230d17fa65faa39cd043d8af42c"
+  },
+  {
+    "family": "Zephyr",
+    "app": "basic/sys_heap",
+    "board": "mps2/an385",
+    "returncode": 0,
+    "elf": "zephyr-build/basic-sys_heap_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "d6df4eea53113eb2f16b57a9838926ec5706d46aba3750ed5ea5845f823d79a6"
+  },
+  {
+    "family": "Zephyr",
+    "app": "basic/sys_heap",
+    "board": "qemu_cortex_m3",
+    "returncode": 0,
+    "elf": "zephyr-build/basic-sys_heap_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "e262bda1e5a416d69ec12c8c6ab0d1a16aa98a741ec0949d9be04ab9312aa348"
+  },
+  {
+    "family": "Zephyr",
+    "app": "cpp/hello_world",
+    "board": "mps2/an385",
+    "returncode": 1
+  },
+  {
+    "family": "Zephyr",
+    "app": "cpp/hello_world",
+    "board": "qemu_cortex_m3",
+    "returncode": 1
+  },
+  {
+    "family": "Zephyr",
+    "app": "cpp/cpp_synchronization",
+    "board": "mps2/an385",
+    "returncode": 0,
+    "elf": "zephyr-build/cpp-cpp_synchronization_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "7c62f6ac090dfc9cfac4e1f149473e834974431b4f1f5552d06d1e9b79a10089"
+  },
+  {
+    "family": "Zephyr",
+    "app": "cpp/cpp_synchronization",
+    "board": "qemu_cortex_m3",
+    "returncode": 0,
+    "elf": "zephyr-build/cpp-cpp_synchronization_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "9054bad8ae6f42f73a09d39c2da5bb2caad85613e9a6c7f3a51a4263964f73c1"
+  },
+  {
+    "family": "Zephyr",
+    "app": "posix/env",
+    "board": "mps2/an385",
+    "returncode": 0,
+    "elf": "zephyr-build/posix-env_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "ab5bab3d95e089e4a58f138a5c8e1c5240b3391e1a4375104a304ab53ece92f6"
+  },
+  {
+    "family": "Zephyr",
+    "app": "posix/env",
+    "board": "qemu_cortex_m3",
+    "returncode": 0,
+    "elf": "zephyr-build/posix-env_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "0f1efab70518d9433c5346a1618fcb9b3d5ad3621534ba0f7aad2901a0a92345"
+  },
+  {
+    "family": "Zephyr",
+    "app": "posix/eventfd",
+    "board": "mps2/an385",
+    "returncode": 1
+  },
+  {
+    "family": "Zephyr",
+    "app": "posix/eventfd",
+    "board": "qemu_cortex_m3",
+    "returncode": 1
+  },
+  {
+    "family": "Zephyr",
+    "app": "posix/gettimeofday",
+    "board": "mps2/an385",
+    "returncode": 1
+  },
+  {
+    "family": "Zephyr",
+    "app": "posix/gettimeofday",
+    "board": "qemu_cortex_m3",
+    "returncode": 1
+  },
+  {
+    "family": "Zephyr",
+    "app": "posix/philosophers",
+    "board": "mps2/an385",
+    "returncode": 0,
+    "elf": "zephyr-build/posix-philosophers_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "c31e8edce641e94974a444f7b9c9439274a473d6ceeffbcecc5e42842fce5413"
+  },
+  {
+    "family": "Zephyr",
+    "app": "posix/philosophers",
+    "board": "qemu_cortex_m3",
+    "returncode": 0,
+    "elf": "zephyr-build/posix-philosophers_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "40174e995a26e596e6da8eef7a0586dea38d2fdcdbbc44ed48ff80fc6a8d8c59"
+  },
+  {
+    "family": "Zephyr",
+    "app": "posix/uname",
+    "board": "mps2/an385",
+    "returncode": 0,
+    "elf": "zephyr-build/posix-uname_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "7ae7e277bec9d59799389c5e32cd7b3e088c9d692cbcc909c831b960d8d7ffd3"
+  },
+  {
+    "family": "Zephyr",
+    "app": "posix/uname",
+    "board": "qemu_cortex_m3",
+    "returncode": 0,
+    "elf": "zephyr-build/posix-uname_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "69e9ab507d7335ceaaa6d567cdb11fc42419e88619e3990761bed35e334a2e68"
+  },
+  {
+    "family": "Zephyr",
+    "app": "subsys/console/echo",
+    "board": "mps2/an385",
+    "returncode": 0,
+    "elf": "zephyr-build/subsys-console-echo_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "793ecee3a7329af31032bdba6885845f0f7a45333c4b384ced9dd0800da5bd8b"
+  },
+  {
+    "family": "Zephyr",
+    "app": "subsys/console/echo",
+    "board": "qemu_cortex_m3",
+    "returncode": 0,
+    "elf": "zephyr-build/subsys-console-echo_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "f7cf1d338946870612639879143433d0ae426f29939d8e0ca5b2af9d7e41a7ec"
+  },
+  {
+    "family": "Zephyr",
+    "app": "subsys/console/getchar",
+    "board": "mps2/an385",
+    "returncode": 0,
+    "elf": "zephyr-build/subsys-console-getchar_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "f57202431a56037905ce4cc5023a816a95b3217d199488c198afa33a1f9829a0"
+  },
+  {
+    "family": "Zephyr",
+    "app": "subsys/console/getchar",
+    "board": "qemu_cortex_m3",
+    "returncode": 0,
+    "elf": "zephyr-build/subsys-console-getchar_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "fb5b16ac741d2f0de4fafcb2414549648e35c73bc9081729316136647dbb22cb"
+  },
+  {
+    "family": "Zephyr",
+    "app": "subsys/console/getline",
+    "board": "mps2/an385",
+    "returncode": 0,
+    "elf": "zephyr-build/subsys-console-getline_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "87de718daecd0911e69e81af1b20aa39ff3ab62e6a1adac71447bee826721cf6"
+  },
+  {
+    "family": "Zephyr",
+    "app": "subsys/console/getline",
+    "board": "qemu_cortex_m3",
+    "returncode": 0,
+    "elf": "zephyr-build/subsys-console-getline_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "c1a11636467838f9b3e4d5acf0f1da4d154c04895dd1e7928c0c8f602d1462b8"
+  },
+  {
+    "family": "Zephyr",
+    "app": "subsys/logging/logger",
+    "board": "mps2/an385",
+    "returncode": 0,
+    "elf": "zephyr-build/subsys-logging-logger_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "3a26ac9e87492430edff81fe0223b99922ebb84a6167502affa4096f324cbac7"
+  },
+  {
+    "family": "Zephyr",
+    "app": "subsys/logging/logger",
+    "board": "qemu_cortex_m3",
+    "returncode": 0,
+    "elf": "zephyr-build/subsys-logging-logger_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "b7215bf0f515478239d8909dcbff7e49c0b31542c5dad0c53637a26fc9852626"
+  },
+  {
+    "family": "Zephyr",
+    "app": "subsys/logging/dictionary",
+    "board": "mps2/an385",
+    "returncode": 1
+  },
+  {
+    "family": "Zephyr",
+    "app": "subsys/logging/dictionary",
+    "board": "qemu_cortex_m3",
+    "returncode": 1
+  },
+  {
+    "family": "Zephyr",
+    "app": "subsys/shell/shell_module",
+    "board": "mps2/an385",
+    "returncode": 0,
+    "elf": "zephyr-build/subsys-shell-shell_module_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "4132a336c4e2f858d2957414109bf06112a8fbc17ee2bb9c58ab7c6b65791a6d"
+  },
+  {
+    "family": "Zephyr",
+    "app": "subsys/shell/shell_module",
+    "board": "qemu_cortex_m3",
+    "returncode": 0,
+    "elf": "zephyr-build/subsys-shell-shell_module_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "e4e2a54d32ed7d763e478a5f817f8fbf342da8856b4d67490800d8e63e3a2d91"
+  },
+  {
+    "family": "Zephyr",
+    "app": "subsys/smf/hsm_psicc2",
+    "board": "mps2/an385",
+    "returncode": 0,
+    "elf": "zephyr-build/subsys-smf-hsm_psicc2_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "4966a22c12368bd87c926351b54ffc5de418128aac7846b78f42c85270045e69"
+  },
+  {
+    "family": "Zephyr",
+    "app": "subsys/smf/hsm_psicc2",
+    "board": "qemu_cortex_m3",
+    "returncode": 0,
+    "elf": "zephyr-build/subsys-smf-hsm_psicc2_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "b9658cef55538f7baaab0538d3b3d812423b3c2a6d569828bc2d4673b471cfc5"
+  },
+  {
+    "family": "Zephyr",
+    "app": "subsys/task_wdt",
+    "board": "mps2/an385",
+    "returncode": 0,
+    "elf": "zephyr-build/subsys-task_wdt_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "6cc8f97f865bd3eb56b40518abc343ec6c724f3f96a34ed02c32279d139064b7"
+  },
+  {
+    "family": "Zephyr",
+    "app": "subsys/task_wdt",
+    "board": "qemu_cortex_m3",
+    "returncode": 0,
+    "elf": "zephyr-build/subsys-task_wdt_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "81b887a7a3bb2512715547872c25861aec2636b72195d5805977a4621ba12849"
+  },
+  {
+    "family": "Zephyr",
+    "app": "subsys/zbus/hello_world",
+    "board": "mps2/an385",
+    "returncode": 0,
+    "elf": "zephyr-build/subsys-zbus-hello_world_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "9137f937db34b87619d00a93b1a24585bcc27d67dab94f875ab67adf390b51d2"
+  },
+  {
+    "family": "Zephyr",
+    "app": "subsys/zbus/hello_world",
+    "board": "qemu_cortex_m3",
+    "returncode": 0,
+    "elf": "zephyr-build/subsys-zbus-hello_world_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "47f1e3c4f868b0868780374efc3332b5c0a38c31698253c15e7d47f6f68d9780"
+  },
+  {
+    "family": "Zephyr",
+    "app": "subsys/zbus/msg_subscriber",
+    "board": "mps2/an385",
+    "returncode": 0,
+    "elf": "zephyr-build/subsys-zbus-msg_subscriber_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "15c34172783c5c69b64b3b5ea47395aa3e4e4665792c575ea145380dd74bcfed"
+  },
+  {
+    "family": "Zephyr",
+    "app": "subsys/zbus/msg_subscriber",
+    "board": "qemu_cortex_m3",
+    "returncode": 0,
+    "elf": "zephyr-build/subsys-zbus-msg_subscriber_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "fd0720414a335ec418413ec704ac92ff4afd950627e180947d6ecc32fd640209"
+  },
+  {
+    "family": "Zephyr",
+    "app": "subsys/zbus/confirmed_channel",
+    "board": "mps2/an385",
+    "returncode": 0,
+    "elf": "zephyr-build/subsys-zbus-confirmed_channel_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "68b7a5f85569705eda7702182c18a0274a356548eb5359a2a4b11d0463af59e0"
+  },
+  {
+    "family": "Zephyr",
+    "app": "subsys/zbus/confirmed_channel",
+    "board": "qemu_cortex_m3",
+    "returncode": 0,
+    "elf": "zephyr-build/subsys-zbus-confirmed_channel_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "b0c1d3c654d6dee7adf0401b83bc5c88110eab7b221c716d04aa500d7dbe449f"
+  },
+  {
+    "family": "Zephyr",
+    "app": "subsys/zbus/work_queue",
+    "board": "mps2/an385",
+    "returncode": 0,
+    "elf": "zephyr-build/subsys-zbus-work_queue_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "f5d258ee89bf90bb7214e417f4b5449667b53e5a9433885477f4016c8356962a"
+  },
+  {
+    "family": "Zephyr",
+    "app": "subsys/zbus/work_queue",
+    "board": "qemu_cortex_m3",
+    "returncode": 0,
+    "elf": "zephyr-build/subsys-zbus-work_queue_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "0327c9442408e66025a53d2eccf8266e77167458dc5462824b155fe49486834e"
+  },
+  {
+    "family": "Zephyr",
+    "app": "subsys/zbus/priority_boost",
+    "board": "mps2/an385",
+    "returncode": 0,
+    "elf": "zephyr-build/subsys-zbus-priority_boost_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "254fb30418e2da02e7093e7e2d5188df9de27ade479141f401b1564cbdbf4af0"
+  },
+  {
+    "family": "Zephyr",
+    "app": "subsys/zbus/priority_boost",
+    "board": "qemu_cortex_m3",
+    "returncode": 0,
+    "elf": "zephyr-build/subsys-zbus-priority_boost_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "5fc6ad1dcd26db8dd4913ab363c9a611c6678652978c5973a2c551e535c37e63"
+  },
+  {
+    "family": "Zephyr",
+    "app": "userspace/hello_world_user",
+    "board": "mps2/an385",
+    "returncode": 1
+  },
+  {
+    "family": "Zephyr",
+    "app": "userspace/hello_world_user",
+    "board": "qemu_cortex_m3",
+    "returncode": 1
+  },
+  {
+    "family": "Zephyr",
+    "app": "userspace/prod_consumer",
+    "board": "mps2/an385",
+    "returncode": 1
+  },
+  {
+    "family": "Zephyr",
+    "app": "userspace/prod_consumer",
+    "board": "qemu_cortex_m3",
+    "returncode": 1
+  }
+]

@@ -1,0 +1,1475 @@
+{
+  "app_groups": 96,
+  "config_by_family": {
+    "FreeRTOS/neutral": {
+      "correct": 81,
+      "missing": 612,
+      "total": 693
+    },
+    "FreeRTOS/original": {
+      "correct": 464,
+      "missing": 229,
+      "total": 693
+    },
+    "FreeRTOS/stripped": {
+      "correct": 276,
+      "missing": 417,
+      "total": 693
+    },
+    "FreeRTOS/symbols": {
+      "correct": 401,
+      "missing": 292,
+      "total": 693
+    },
+    "Zephyr/neutral": {
+      "missing": 1315,
+      "total": 1315
+    },
+    "Zephyr/original": {
+      "correct": 1177,
+      "missing": 138,
+      "total": 1315
+    },
+    "Zephyr/stripped": {
+      "missing": 1315,
+      "total": 1315
+    },
+    "Zephyr/symbols": {
+      "correct": 1177,
+      "missing": 138,
+      "total": 1315
+    }
+  },
+  "config_by_key": {
+    "CONFIG_HEAP_MEM_POOL_SIZE/neutral": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_HEAP_MEM_POOL_SIZE/original": {
+      "correct": 57,
+      "total": 57
+    },
+    "CONFIG_HEAP_MEM_POOL_SIZE/stripped": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_HEAP_MEM_POOL_SIZE/symbols": {
+      "correct": 57,
+      "total": 57
+    },
+    "CONFIG_IDLE_STACK_SIZE/neutral": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_IDLE_STACK_SIZE/original": {
+      "correct": 57,
+      "total": 57
+    },
+    "CONFIG_IDLE_STACK_SIZE/stripped": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_IDLE_STACK_SIZE/symbols": {
+      "correct": 57,
+      "total": 57
+    },
+    "CONFIG_ISR_STACK_SIZE/neutral": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_ISR_STACK_SIZE/original": {
+      "correct": 57,
+      "total": 57
+    },
+    "CONFIG_ISR_STACK_SIZE/stripped": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_ISR_STACK_SIZE/symbols": {
+      "correct": 57,
+      "total": 57
+    },
+    "CONFIG_MAIN_STACK_SIZE/neutral": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_MAIN_STACK_SIZE/original": {
+      "correct": 57,
+      "total": 57
+    },
+    "CONFIG_MAIN_STACK_SIZE/stripped": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_MAIN_STACK_SIZE/symbols": {
+      "correct": 57,
+      "total": 57
+    },
+    "CONFIG_MAIN_THREAD_PRIORITY/neutral": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_MAIN_THREAD_PRIORITY/original": {
+      "correct": 57,
+      "total": 57
+    },
+    "CONFIG_MAIN_THREAD_PRIORITY/stripped": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_MAIN_THREAD_PRIORITY/symbols": {
+      "correct": 57,
+      "total": 57
+    },
+    "CONFIG_MP_MAX_NUM_CPUS/neutral": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_MP_MAX_NUM_CPUS/original": {
+      "correct": 57,
+      "total": 57
+    },
+    "CONFIG_MP_MAX_NUM_CPUS/stripped": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_MP_MAX_NUM_CPUS/symbols": {
+      "correct": 57,
+      "total": 57
+    },
+    "CONFIG_MULTITHREADING/neutral": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_MULTITHREADING/original": {
+      "correct": 57,
+      "total": 57
+    },
+    "CONFIG_MULTITHREADING/stripped": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_MULTITHREADING/symbols": {
+      "correct": 57,
+      "total": 57
+    },
+    "CONFIG_NUM_COOP_PRIORITIES/neutral": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_NUM_COOP_PRIORITIES/original": {
+      "correct": 57,
+      "total": 57
+    },
+    "CONFIG_NUM_COOP_PRIORITIES/stripped": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_NUM_COOP_PRIORITIES/symbols": {
+      "correct": 57,
+      "total": 57
+    },
+    "CONFIG_NUM_IRQS/neutral": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_NUM_IRQS/original": {
+      "correct": 57,
+      "total": 57
+    },
+    "CONFIG_NUM_IRQS/stripped": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_NUM_IRQS/symbols": {
+      "correct": 57,
+      "total": 57
+    },
+    "CONFIG_NUM_METAIRQ_PRIORITIES/neutral": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_NUM_METAIRQ_PRIORITIES/original": {
+      "correct": 57,
+      "total": 57
+    },
+    "CONFIG_NUM_METAIRQ_PRIORITIES/stripped": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_NUM_METAIRQ_PRIORITIES/symbols": {
+      "correct": 57,
+      "total": 57
+    },
+    "CONFIG_NUM_PREEMPT_PRIORITIES/neutral": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_NUM_PREEMPT_PRIORITIES/original": {
+      "correct": 57,
+      "total": 57
+    },
+    "CONFIG_NUM_PREEMPT_PRIORITIES/stripped": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_NUM_PREEMPT_PRIORITIES/symbols": {
+      "correct": 57,
+      "total": 57
+    },
+    "CONFIG_POLL/neutral": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_POLL/original": {
+      "correct": 17,
+      "missing": 40,
+      "total": 57
+    },
+    "CONFIG_POLL/stripped": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_POLL/symbols": {
+      "correct": 17,
+      "missing": 40,
+      "total": 57
+    },
+    "CONFIG_SYSTEM_WORKQUEUE_PRIORITY/neutral": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_SYSTEM_WORKQUEUE_PRIORITY/original": {
+      "correct": 57,
+      "total": 57
+    },
+    "CONFIG_SYSTEM_WORKQUEUE_PRIORITY/stripped": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_SYSTEM_WORKQUEUE_PRIORITY/symbols": {
+      "correct": 57,
+      "total": 57
+    },
+    "CONFIG_SYSTEM_WORKQUEUE_STACK_SIZE/neutral": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_SYSTEM_WORKQUEUE_STACK_SIZE/original": {
+      "correct": 57,
+      "total": 57
+    },
+    "CONFIG_SYSTEM_WORKQUEUE_STACK_SIZE/stripped": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_SYSTEM_WORKQUEUE_STACK_SIZE/symbols": {
+      "correct": 57,
+      "total": 57
+    },
+    "CONFIG_SYS_CLOCK_HW_CYCLES_PER_SEC/neutral": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_SYS_CLOCK_HW_CYCLES_PER_SEC/original": {
+      "correct": 57,
+      "total": 57
+    },
+    "CONFIG_SYS_CLOCK_HW_CYCLES_PER_SEC/stripped": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_SYS_CLOCK_HW_CYCLES_PER_SEC/symbols": {
+      "correct": 57,
+      "total": 57
+    },
+    "CONFIG_SYS_CLOCK_TICKS_PER_SEC/neutral": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_SYS_CLOCK_TICKS_PER_SEC/original": {
+      "correct": 57,
+      "total": 57
+    },
+    "CONFIG_SYS_CLOCK_TICKS_PER_SEC/stripped": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_SYS_CLOCK_TICKS_PER_SEC/symbols": {
+      "correct": 57,
+      "total": 57
+    },
+    "CONFIG_THREAD_MAX_NAME_LEN/neutral": {
+      "missing": 29,
+      "total": 29
+    },
+    "CONFIG_THREAD_MAX_NAME_LEN/original": {
+      "correct": 29,
+      "total": 29
+    },
+    "CONFIG_THREAD_MAX_NAME_LEN/stripped": {
+      "missing": 29,
+      "total": 29
+    },
+    "CONFIG_THREAD_MAX_NAME_LEN/symbols": {
+      "correct": 29,
+      "total": 29
+    },
+    "CONFIG_THREAD_MONITOR/neutral": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_THREAD_MONITOR/original": {
+      "correct": 19,
+      "missing": 38,
+      "total": 57
+    },
+    "CONFIG_THREAD_MONITOR/stripped": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_THREAD_MONITOR/symbols": {
+      "correct": 19,
+      "missing": 38,
+      "total": 57
+    },
+    "CONFIG_THREAD_NAME/neutral": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_THREAD_NAME/original": {
+      "correct": 29,
+      "missing": 28,
+      "total": 57
+    },
+    "CONFIG_THREAD_NAME/stripped": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_THREAD_NAME/symbols": {
+      "correct": 29,
+      "missing": 28,
+      "total": 57
+    },
+    "CONFIG_TICKLESS_KERNEL/neutral": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_TICKLESS_KERNEL/original": {
+      "correct": 57,
+      "total": 57
+    },
+    "CONFIG_TICKLESS_KERNEL/stripped": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_TICKLESS_KERNEL/symbols": {
+      "correct": 57,
+      "total": 57
+    },
+    "CONFIG_TIMEOUT_64BIT/neutral": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_TIMEOUT_64BIT/original": {
+      "correct": 57,
+      "total": 57
+    },
+    "CONFIG_TIMEOUT_64BIT/stripped": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_TIMEOUT_64BIT/symbols": {
+      "correct": 57,
+      "total": 57
+    },
+    "CONFIG_TIMESLICE_SIZE/neutral": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_TIMESLICE_SIZE/original": {
+      "correct": 57,
+      "total": 57
+    },
+    "CONFIG_TIMESLICE_SIZE/stripped": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_TIMESLICE_SIZE/symbols": {
+      "correct": 57,
+      "total": 57
+    },
+    "CONFIG_TIMESLICING/neutral": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_TIMESLICING/original": {
+      "correct": 57,
+      "total": 57
+    },
+    "CONFIG_TIMESLICING/stripped": {
+      "missing": 57,
+      "total": 57
+    },
+    "CONFIG_TIMESLICING/symbols": {
+      "correct": 57,
+      "total": 57
+    },
+    "CONFIG_USERSPACE/neutral": {
+      "missing": 32,
+      "total": 32
+    },
+    "CONFIG_USERSPACE/original": {
+      "missing": 32,
+      "total": 32
+    },
+    "CONFIG_USERSPACE/stripped": {
+      "missing": 32,
+      "total": 32
+    },
+    "CONFIG_USERSPACE/symbols": {
+      "missing": 32,
+      "total": 32
+    },
+    "configMAX_PRIORITIES/neutral": {
+      "missing": 63,
+      "total": 63
+    },
+    "configMAX_PRIORITIES/original": {
+      "correct": 63,
+      "total": 63
+    },
+    "configMAX_PRIORITIES/stripped": {
+      "correct": 63,
+      "total": 63
+    },
+    "configMAX_PRIORITIES/symbols": {
+      "correct": 63,
+      "total": 63
+    },
+    "configMAX_TASK_NAME_LEN/neutral": {
+      "missing": 63,
+      "total": 63
+    },
+    "configMAX_TASK_NAME_LEN/original": {
+      "correct": 63,
+      "total": 63
+    },
+    "configMAX_TASK_NAME_LEN/stripped": {
+      "missing": 63,
+      "total": 63
+    },
+    "configMAX_TASK_NAME_LEN/symbols": {
+      "missing": 63,
+      "total": 63
+    },
+    "configSUPPORT_DYNAMIC_ALLOCATION/neutral": {
+      "correct": 31,
+      "missing": 32,
+      "total": 63
+    },
+    "configSUPPORT_DYNAMIC_ALLOCATION/original": {
+      "correct": 63,
+      "total": 63
+    },
+    "configSUPPORT_DYNAMIC_ALLOCATION/stripped": {
+      "correct": 31,
+      "missing": 32,
+      "total": 63
+    },
+    "configSUPPORT_DYNAMIC_ALLOCATION/symbols": {
+      "correct": 63,
+      "total": 63
+    },
+    "configSUPPORT_STATIC_ALLOCATION/neutral": {
+      "correct": 31,
+      "missing": 32,
+      "total": 63
+    },
+    "configSUPPORT_STATIC_ALLOCATION/original": {
+      "correct": 63,
+      "total": 63
+    },
+    "configSUPPORT_STATIC_ALLOCATION/stripped": {
+      "correct": 31,
+      "missing": 32,
+      "total": 63
+    },
+    "configSUPPORT_STATIC_ALLOCATION/symbols": {
+      "correct": 63,
+      "total": 63
+    },
+    "configUSE_COUNTING_SEMAPHORES/neutral": {
+      "correct": 4,
+      "missing": 59,
+      "total": 63
+    },
+    "configUSE_COUNTING_SEMAPHORES/original": {
+      "correct": 7,
+      "missing": 56,
+      "total": 63
+    },
+    "configUSE_COUNTING_SEMAPHORES/stripped": {
+      "correct": 4,
+      "missing": 59,
+      "total": 63
+    },
+    "configUSE_COUNTING_SEMAPHORES/symbols": {
+      "correct": 7,
+      "missing": 56,
+      "total": 63
+    },
+    "configUSE_MUTEXES/neutral": {
+      "correct": 7,
+      "missing": 56,
+      "total": 63
+    },
+    "configUSE_MUTEXES/original": {
+      "correct": 11,
+      "missing": 52,
+      "total": 63
+    },
+    "configUSE_MUTEXES/stripped": {
+      "correct": 7,
+      "missing": 56,
+      "total": 63
+    },
+    "configUSE_MUTEXES/symbols": {
+      "correct": 11,
+      "missing": 52,
+      "total": 63
+    },
+    "configUSE_QUEUE_SETS/neutral": {
+      "missing": 63,
+      "total": 63
+    },
+    "configUSE_QUEUE_SETS/original": {
+      "correct": 4,
+      "missing": 59,
+      "total": 63
+    },
+    "configUSE_QUEUE_SETS/stripped": {
+      "missing": 63,
+      "total": 63
+    },
+    "configUSE_QUEUE_SETS/symbols": {
+      "correct": 4,
+      "missing": 59,
+      "total": 63
+    },
+    "configUSE_RECURSIVE_MUTEXES/neutral": {
+      "correct": 3,
+      "missing": 60,
+      "total": 63
+    },
+    "configUSE_RECURSIVE_MUTEXES/original": {
+      "correct": 5,
+      "missing": 58,
+      "total": 63
+    },
+    "configUSE_RECURSIVE_MUTEXES/stripped": {
+      "correct": 5,
+      "missing": 58,
+      "total": 63
+    },
+    "configUSE_RECURSIVE_MUTEXES/symbols": {
+      "correct": 5,
+      "missing": 58,
+      "total": 63
+    },
+    "configUSE_TIMERS/neutral": {
+      "correct": 5,
+      "missing": 58,
+      "total": 63
+    },
+    "configUSE_TIMERS/original": {
+      "correct": 59,
+      "missing": 4,
+      "total": 63
+    },
+    "configUSE_TIMERS/stripped": {
+      "correct": 9,
+      "missing": 54,
+      "total": 63
+    },
+    "configUSE_TIMERS/symbols": {
+      "correct": 59,
+      "missing": 4,
+      "total": 63
+    },
+    "heap_storage_bytes/neutral": {
+      "missing": 63,
+      "total": 63
+    },
+    "heap_storage_bytes/original": {
+      "correct": 63,
+      "total": 63
+    },
+    "heap_storage_bytes/stripped": {
+      "correct": 63,
+      "total": 63
+    },
+    "heap_storage_bytes/symbols": {
+      "correct": 63,
+      "total": 63
+    },
+    "tick_width_bits/neutral": {
+      "missing": 63,
+      "total": 63
+    },
+    "tick_width_bits/original": {
+      "correct": 63,
+      "total": 63
+    },
+    "tick_width_bits/stripped": {
+      "correct": 63,
+      "total": 63
+    },
+    "tick_width_bits/symbols": {
+      "correct": 63,
+      "total": 63
+    }
+  },
+  "distinct_images_by_cohort": {
+    "bare-metal": 5,
+    "configuration-controls": 6,
+    "flight": 15,
+    "freertos-upstream": 52,
+    "packaged-demo": 7,
+    "trebuchet": 5,
+    "upstream-demo": 23,
+    "vendor-release": 11,
+    "zephyr-upstream": 50
+  },
+  "families": {
+    "ChibiOS/neutral": {
+      "missing": 20,
+      "total": 20
+    },
+    "ChibiOS/original": {
+      "correct": 20,
+      "total": 20
+    },
+    "ChibiOS/stripped": {
+      "missing": 20,
+      "total": 20
+    },
+    "ChibiOS/symbols": {
+      "correct": 20,
+      "total": 20
+    },
+    "FreeRTOS/neutral": {
+      "correct": 31,
+      "missing": 38,
+      "total": 69
+    },
+    "FreeRTOS/original": {
+      "correct": 69,
+      "total": 69
+    },
+    "FreeRTOS/stripped": {
+      "correct": 63,
+      "missing": 6,
+      "total": 69
+    },
+    "FreeRTOS/symbols": {
+      "correct": 69,
+      "total": 69
+    },
+    "NuttX/neutral": {
+      "correct": 5,
+      "missing": 1,
+      "total": 6
+    },
+    "NuttX/original": {
+      "correct": 6,
+      "total": 6
+    },
+    "NuttX/stripped": {
+      "correct": 5,
+      "missing": 1,
+      "total": 6
+    },
+    "NuttX/symbols": {
+      "correct": 6,
+      "total": 6
+    },
+    "RIOT/neutral": {
+      "correct": 14,
+      "total": 14
+    },
+    "RIOT/original": {
+      "correct": 14,
+      "total": 14
+    },
+    "RIOT/stripped": {
+      "correct": 14,
+      "total": 14
+    },
+    "RIOT/symbols": {
+      "correct": 14,
+      "total": 14
+    },
+    "RT-Thread/neutral": {
+      "missing": 1,
+      "total": 1
+    },
+    "RT-Thread/original": {
+      "correct": 1,
+      "total": 1
+    },
+    "RT-Thread/stripped": {
+      "missing": 1,
+      "total": 1
+    },
+    "RT-Thread/symbols": {
+      "correct": 1,
+      "total": 1
+    },
+    "ThreadX/neutral": {
+      "correct": 1,
+      "total": 1
+    },
+    "ThreadX/original": {
+      "correct": 1,
+      "total": 1
+    },
+    "ThreadX/stripped": {
+      "correct": 1,
+      "total": 1
+    },
+    "ThreadX/symbols": {
+      "correct": 1,
+      "total": 1
+    },
+    "Zephyr/neutral": {
+      "correct": 49,
+      "missing": 9,
+      "total": 58
+    },
+    "Zephyr/original": {
+      "correct": 58,
+      "total": 58
+    },
+    "Zephyr/stripped": {
+      "correct": 58,
+      "total": 58
+    },
+    "Zephyr/symbols": {
+      "correct": 58,
+      "total": 58
+    }
+  },
+  "family_by_cohort": {
+    "configuration-controls/neutral": {
+      "missing": 6,
+      "total": 6
+    },
+    "configuration-controls/original": {
+      "correct": 6,
+      "total": 6
+    },
+    "configuration-controls/stripped": {
+      "correct": 6,
+      "total": 6
+    },
+    "configuration-controls/symbols": {
+      "correct": 6,
+      "total": 6
+    },
+    "flight/neutral": {
+      "correct": 5,
+      "missing": 10,
+      "total": 15
+    },
+    "flight/original": {
+      "correct": 15,
+      "total": 15
+    },
+    "flight/stripped": {
+      "correct": 5,
+      "missing": 10,
+      "total": 15
+    },
+    "flight/symbols": {
+      "correct": 15,
+      "total": 15
+    },
+    "freertos-upstream/neutral": {
+      "correct": 26,
+      "missing": 26,
+      "total": 52
+    },
+    "freertos-upstream/original": {
+      "correct": 52,
+      "total": 52
+    },
+    "freertos-upstream/stripped": {
+      "correct": 52,
+      "total": 52
+    },
+    "freertos-upstream/symbols": {
+      "correct": 52,
+      "total": 52
+    },
+    "packaged-demo/neutral": {
+      "correct": 2,
+      "missing": 5,
+      "total": 7
+    },
+    "packaged-demo/original": {
+      "correct": 7,
+      "total": 7
+    },
+    "packaged-demo/stripped": {
+      "correct": 2,
+      "missing": 5,
+      "total": 7
+    },
+    "packaged-demo/symbols": {
+      "correct": 7,
+      "total": 7
+    },
+    "trebuchet/neutral": {
+      "correct": 5,
+      "total": 5
+    },
+    "trebuchet/original": {
+      "correct": 5,
+      "total": 5
+    },
+    "trebuchet/stripped": {
+      "correct": 5,
+      "total": 5
+    },
+    "trebuchet/symbols": {
+      "correct": 5,
+      "total": 5
+    },
+    "upstream-demo/neutral": {
+      "correct": 14,
+      "missing": 9,
+      "total": 23
+    },
+    "upstream-demo/original": {
+      "correct": 23,
+      "total": 23
+    },
+    "upstream-demo/stripped": {
+      "correct": 14,
+      "missing": 9,
+      "total": 23
+    },
+    "upstream-demo/symbols": {
+      "correct": 23,
+      "total": 23
+    },
+    "vendor-release/neutral": {
+      "missing": 11,
+      "total": 11
+    },
+    "vendor-release/original": {
+      "correct": 11,
+      "total": 11
+    },
+    "vendor-release/stripped": {
+      "correct": 7,
+      "missing": 4,
+      "total": 11
+    },
+    "vendor-release/symbols": {
+      "correct": 11,
+      "total": 11
+    },
+    "zephyr-upstream/neutral": {
+      "correct": 48,
+      "missing": 2,
+      "total": 50
+    },
+    "zephyr-upstream/original": {
+      "correct": 50,
+      "total": 50
+    },
+    "zephyr-upstream/stripped": {
+      "correct": 50,
+      "total": 50
+    },
+    "zephyr-upstream/symbols": {
+      "correct": 50,
+      "total": 50
+    }
+  },
+  "images": 174,
+  "inspected": 696,
+  "metrics": {
+    "bare_metal_abstention/neutral": {
+      "correct": 5,
+      "total": 5
+    },
+    "bare_metal_abstention/original": {
+      "correct": 5,
+      "total": 5
+    },
+    "bare_metal_abstention/stripped": {
+      "correct": 5,
+      "total": 5
+    },
+    "bare_metal_abstention/symbols": {
+      "correct": 5,
+      "total": 5
+    },
+    "configuration/neutral": {
+      "correct": 81,
+      "missing": 1927,
+      "total": 2008
+    },
+    "configuration/original": {
+      "correct": 1641,
+      "missing": 367,
+      "total": 2008
+    },
+    "configuration/stripped": {
+      "correct": 276,
+      "missing": 1732,
+      "total": 2008
+    },
+    "configuration/symbols": {
+      "correct": 1578,
+      "missing": 430,
+      "total": 2008
+    },
+    "family/neutral": {
+      "correct": 100,
+      "missing": 69,
+      "total": 169
+    },
+    "family/original": {
+      "correct": 169,
+      "total": 169
+    },
+    "family/stripped": {
+      "correct": 141,
+      "missing": 28,
+      "total": 169
+    },
+    "family/symbols": {
+      "correct": 169,
+      "total": 169
+    },
+    "init_semaphore_kind/neutral": {
+      "correct": 11,
+      "missing": 11,
+      "total": 22
+    },
+    "init_semaphore_kind/original": {
+      "correct": 22,
+      "total": 22
+    },
+    "init_semaphore_kind/stripped": {
+      "correct": 11,
+      "missing": 11,
+      "total": 22
+    },
+    "init_semaphore_kind/symbols": {
+      "correct": 22,
+      "total": 22
+    },
+    "init_semaphore_site/neutral": {
+      "correct": 11,
+      "missing": 11,
+      "total": 22
+    },
+    "init_semaphore_site/original": {
+      "correct": 22,
+      "total": 22
+    },
+    "init_semaphore_site/stripped": {
+      "correct": 11,
+      "missing": 11,
+      "total": 22
+    },
+    "init_semaphore_site/symbols": {
+      "correct": 22,
+      "total": 22
+    },
+    "init_task_name/neutral": {
+      "correct": 88,
+      "missing": 103,
+      "total": 191
+    },
+    "init_task_name/original": {
+      "correct": 189,
+      "missing": 2,
+      "total": 191
+    },
+    "init_task_name/stripped": {
+      "correct": 88,
+      "missing": 103,
+      "total": 191
+    },
+    "init_task_name/symbols": {
+      "correct": 189,
+      "missing": 2,
+      "total": 191
+    },
+    "init_task_priority/neutral": {
+      "correct": 68,
+      "missing": 123,
+      "total": 191
+    },
+    "init_task_priority/original": {
+      "correct": 134,
+      "missing": 57,
+      "total": 191
+    },
+    "init_task_priority/stripped": {
+      "correct": 68,
+      "missing": 123,
+      "total": 191
+    },
+    "init_task_priority/symbols": {
+      "correct": 134,
+      "missing": 57,
+      "total": 191
+    },
+    "init_task_site/neutral": {
+      "correct": 90,
+      "missing": 101,
+      "total": 191
+    },
+    "init_task_site/original": {
+      "correct": 191,
+      "total": 191
+    },
+    "init_task_site/stripped": {
+      "correct": 90,
+      "missing": 101,
+      "total": 191
+    },
+    "init_task_site/symbols": {
+      "correct": 191,
+      "total": 191
+    },
+    "static_semaphore_initial_count/neutral": {
+      "missing": 6,
+      "total": 6
+    },
+    "static_semaphore_initial_count/original": {
+      "correct": 6,
+      "total": 6
+    },
+    "static_semaphore_initial_count/stripped": {
+      "correct": 6,
+      "total": 6
+    },
+    "static_semaphore_initial_count/symbols": {
+      "correct": 6,
+      "total": 6
+    },
+    "static_semaphore_limit/neutral": {
+      "missing": 6,
+      "total": 6
+    },
+    "static_semaphore_limit/original": {
+      "correct": 6,
+      "total": 6
+    },
+    "static_semaphore_limit/stripped": {
+      "correct": 6,
+      "total": 6
+    },
+    "static_semaphore_limit/symbols": {
+      "correct": 6,
+      "total": 6
+    },
+    "static_semaphore_site/neutral": {
+      "missing": 6,
+      "total": 6
+    },
+    "static_semaphore_site/original": {
+      "correct": 6,
+      "total": 6
+    },
+    "static_semaphore_site/stripped": {
+      "correct": 6,
+      "total": 6
+    },
+    "static_semaphore_site/symbols": {
+      "correct": 6,
+      "total": 6
+    },
+    "static_task_entry/neutral": {
+      "missing": 68,
+      "total": 68
+    },
+    "static_task_entry/original": {
+      "correct": 68,
+      "total": 68
+    },
+    "static_task_entry/stripped": {
+      "correct": 68,
+      "total": 68
+    },
+    "static_task_entry/symbols": {
+      "correct": 68,
+      "total": 68
+    },
+    "static_task_priority/neutral": {
+      "missing": 68,
+      "total": 68
+    },
+    "static_task_priority/original": {
+      "correct": 68,
+      "total": 68
+    },
+    "static_task_priority/stripped": {
+      "correct": 68,
+      "total": 68
+    },
+    "static_task_priority/symbols": {
+      "correct": 68,
+      "total": 68
+    },
+    "static_task_site/neutral": {
+      "missing": 68,
+      "total": 68
+    },
+    "static_task_site/original": {
+      "correct": 68,
+      "total": 68
+    },
+    "static_task_site/stripped": {
+      "correct": 68,
+      "total": 68
+    },
+    "static_task_site/symbols": {
+      "correct": 68,
+      "total": 68
+    }
+  },
+  "runs_by_status": {
+    "completed": 696
+  },
+  "task_by_cohort": {
+    "configuration-controls/init_task_name/neutral": {
+      "missing": 21,
+      "total": 21
+    },
+    "configuration-controls/init_task_name/original": {
+      "correct": 21,
+      "total": 21
+    },
+    "configuration-controls/init_task_name/stripped": {
+      "missing": 21,
+      "total": 21
+    },
+    "configuration-controls/init_task_name/symbols": {
+      "correct": 21,
+      "total": 21
+    },
+    "configuration-controls/init_task_priority/neutral": {
+      "missing": 21,
+      "total": 21
+    },
+    "configuration-controls/init_task_priority/original": {
+      "correct": 12,
+      "missing": 9,
+      "total": 21
+    },
+    "configuration-controls/init_task_priority/stripped": {
+      "missing": 21,
+      "total": 21
+    },
+    "configuration-controls/init_task_priority/symbols": {
+      "correct": 12,
+      "missing": 9,
+      "total": 21
+    },
+    "configuration-controls/init_task_site/neutral": {
+      "missing": 21,
+      "total": 21
+    },
+    "configuration-controls/init_task_site/original": {
+      "correct": 21,
+      "total": 21
+    },
+    "configuration-controls/init_task_site/stripped": {
+      "missing": 21,
+      "total": 21
+    },
+    "configuration-controls/init_task_site/symbols": {
+      "correct": 21,
+      "total": 21
+    },
+    "freertos-upstream/init_semaphore_kind/neutral": {
+      "correct": 7,
+      "missing": 11,
+      "total": 18
+    },
+    "freertos-upstream/init_semaphore_kind/original": {
+      "correct": 18,
+      "total": 18
+    },
+    "freertos-upstream/init_semaphore_kind/stripped": {
+      "correct": 7,
+      "missing": 11,
+      "total": 18
+    },
+    "freertos-upstream/init_semaphore_kind/symbols": {
+      "correct": 18,
+      "total": 18
+    },
+    "freertos-upstream/init_semaphore_site/neutral": {
+      "correct": 7,
+      "missing": 11,
+      "total": 18
+    },
+    "freertos-upstream/init_semaphore_site/original": {
+      "correct": 18,
+      "total": 18
+    },
+    "freertos-upstream/init_semaphore_site/stripped": {
+      "correct": 7,
+      "missing": 11,
+      "total": 18
+    },
+    "freertos-upstream/init_semaphore_site/symbols": {
+      "correct": 18,
+      "total": 18
+    },
+    "freertos-upstream/init_task_name/neutral": {
+      "correct": 78,
+      "missing": 82,
+      "total": 160
+    },
+    "freertos-upstream/init_task_name/original": {
+      "correct": 158,
+      "missing": 2,
+      "total": 160
+    },
+    "freertos-upstream/init_task_name/stripped": {
+      "correct": 78,
+      "missing": 82,
+      "total": 160
+    },
+    "freertos-upstream/init_task_name/symbols": {
+      "correct": 158,
+      "missing": 2,
+      "total": 160
+    },
+    "freertos-upstream/init_task_priority/neutral": {
+      "correct": 58,
+      "missing": 102,
+      "total": 160
+    },
+    "freertos-upstream/init_task_priority/original": {
+      "correct": 112,
+      "missing": 48,
+      "total": 160
+    },
+    "freertos-upstream/init_task_priority/stripped": {
+      "correct": 58,
+      "missing": 102,
+      "total": 160
+    },
+    "freertos-upstream/init_task_priority/symbols": {
+      "correct": 112,
+      "missing": 48,
+      "total": 160
+    },
+    "freertos-upstream/init_task_site/neutral": {
+      "correct": 80,
+      "missing": 80,
+      "total": 160
+    },
+    "freertos-upstream/init_task_site/original": {
+      "correct": 160,
+      "total": 160
+    },
+    "freertos-upstream/init_task_site/stripped": {
+      "correct": 80,
+      "missing": 80,
+      "total": 160
+    },
+    "freertos-upstream/init_task_site/symbols": {
+      "correct": 160,
+      "total": 160
+    },
+    "trebuchet/init_semaphore_kind/neutral": {
+      "correct": 4,
+      "total": 4
+    },
+    "trebuchet/init_semaphore_kind/original": {
+      "correct": 4,
+      "total": 4
+    },
+    "trebuchet/init_semaphore_kind/stripped": {
+      "correct": 4,
+      "total": 4
+    },
+    "trebuchet/init_semaphore_kind/symbols": {
+      "correct": 4,
+      "total": 4
+    },
+    "trebuchet/init_semaphore_site/neutral": {
+      "correct": 4,
+      "total": 4
+    },
+    "trebuchet/init_semaphore_site/original": {
+      "correct": 4,
+      "total": 4
+    },
+    "trebuchet/init_semaphore_site/stripped": {
+      "correct": 4,
+      "total": 4
+    },
+    "trebuchet/init_semaphore_site/symbols": {
+      "correct": 4,
+      "total": 4
+    },
+    "trebuchet/init_task_name/neutral": {
+      "correct": 10,
+      "total": 10
+    },
+    "trebuchet/init_task_name/original": {
+      "correct": 10,
+      "total": 10
+    },
+    "trebuchet/init_task_name/stripped": {
+      "correct": 10,
+      "total": 10
+    },
+    "trebuchet/init_task_name/symbols": {
+      "correct": 10,
+      "total": 10
+    },
+    "trebuchet/init_task_priority/neutral": {
+      "correct": 10,
+      "total": 10
+    },
+    "trebuchet/init_task_priority/original": {
+      "correct": 10,
+      "total": 10
+    },
+    "trebuchet/init_task_priority/stripped": {
+      "correct": 10,
+      "total": 10
+    },
+    "trebuchet/init_task_priority/symbols": {
+      "correct": 10,
+      "total": 10
+    },
+    "trebuchet/init_task_site/neutral": {
+      "correct": 10,
+      "total": 10
+    },
+    "trebuchet/init_task_site/original": {
+      "correct": 10,
+      "total": 10
+    },
+    "trebuchet/init_task_site/stripped": {
+      "correct": 10,
+      "total": 10
+    },
+    "trebuchet/init_task_site/symbols": {
+      "correct": 10,
+      "total": 10
+    },
+    "zephyr-upstream/static_semaphore_initial_count/neutral": {
+      "missing": 6,
+      "total": 6
+    },
+    "zephyr-upstream/static_semaphore_initial_count/original": {
+      "correct": 6,
+      "total": 6
+    },
+    "zephyr-upstream/static_semaphore_initial_count/stripped": {
+      "correct": 6,
+      "total": 6
+    },
+    "zephyr-upstream/static_semaphore_initial_count/symbols": {
+      "correct": 6,
+      "total": 6
+    },
+    "zephyr-upstream/static_semaphore_limit/neutral": {
+      "missing": 6,
+      "total": 6
+    },
+    "zephyr-upstream/static_semaphore_limit/original": {
+      "correct": 6,
+      "total": 6
+    },
+    "zephyr-upstream/static_semaphore_limit/stripped": {
+      "correct": 6,
+      "total": 6
+    },
+    "zephyr-upstream/static_semaphore_limit/symbols": {
+      "correct": 6,
+      "total": 6
+    },
+    "zephyr-upstream/static_semaphore_site/neutral": {
+      "missing": 6,
+      "total": 6
+    },
+    "zephyr-upstream/static_semaphore_site/original": {
+      "correct": 6,
+      "total": 6
+    },
+    "zephyr-upstream/static_semaphore_site/stripped": {
+      "correct": 6,
+      "total": 6
+    },
+    "zephyr-upstream/static_semaphore_site/symbols": {
+      "correct": 6,
+      "total": 6
+    },
+    "zephyr-upstream/static_task_entry/neutral": {
+      "missing": 68,
+      "total": 68
+    },
+    "zephyr-upstream/static_task_entry/original": {
+      "correct": 68,
+      "total": 68
+    },
+    "zephyr-upstream/static_task_entry/stripped": {
+      "correct": 68,
+      "total": 68
+    },
+    "zephyr-upstream/static_task_entry/symbols": {
+      "correct": 68,
+      "total": 68
+    },
+    "zephyr-upstream/static_task_priority/neutral": {
+      "missing": 68,
+      "total": 68
+    },
+    "zephyr-upstream/static_task_priority/original": {
+      "correct": 68,
+      "total": 68
+    },
+    "zephyr-upstream/static_task_priority/stripped": {
+      "correct": 68,
+      "total": 68
+    },
+    "zephyr-upstream/static_task_priority/symbols": {
+      "correct": 68,
+      "total": 68
+    },
+    "zephyr-upstream/static_task_site/neutral": {
+      "missing": 68,
+      "total": 68
+    },
+    "zephyr-upstream/static_task_site/original": {
+      "correct": 68,
+      "total": 68
+    },
+    "zephyr-upstream/static_task_site/stripped": {
+      "correct": 68,
+      "total": 68
+    },
+    "zephyr-upstream/static_task_site/symbols": {
+      "correct": 68,
+      "total": 68
+    }
+  }
+}

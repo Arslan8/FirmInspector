@@ -1,0 +1,1030 @@
+[
+  {
+    "elf": "zephyr-build/hello_world_mps2-an385/zephyr/zephyr.elf",
+    "app": "hello_world",
+    "board": "mps2/an385",
+    "declarations": [],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/hello_world_qemu_cortex_m3/zephyr/zephyr.elf",
+    "app": "hello_world",
+    "board": "qemu_cortex_m3",
+    "declarations": [],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/synchronization_mps2-an385/zephyr/zephyr.elf",
+    "app": "synchronization",
+    "board": "mps2/an385",
+    "declarations": [
+      {
+        "kind": "semaphore",
+        "site": 536871136,
+        "initial_count": 1,
+        "limit": 1,
+        "symbol": "thread_a_sem",
+        "source": "samples/synchronization/src/main.c"
+      },
+      {
+        "kind": "semaphore",
+        "site": 536871152,
+        "initial_count": 0,
+        "limit": 1,
+        "symbol": "thread_b_sem",
+        "source": "samples/synchronization/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 11752,
+        "priority": 7,
+        "entry": 1056,
+        "entry_name": "thread_b_entry_point",
+        "symbol": "_k_thread_data_thread_b",
+        "source": "samples/synchronization/src/main.c"
+      }
+    ],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/synchronization_qemu_cortex_m3/zephyr/zephyr.elf",
+    "app": "synchronization",
+    "board": "qemu_cortex_m3",
+    "declarations": [
+      {
+        "kind": "semaphore",
+        "site": 536870956,
+        "initial_count": 1,
+        "limit": 1,
+        "symbol": "thread_a_sem",
+        "source": "samples/synchronization/src/main.c"
+      },
+      {
+        "kind": "semaphore",
+        "site": 536870972,
+        "initial_count": 0,
+        "limit": 1,
+        "symbol": "thread_b_sem",
+        "source": "samples/synchronization/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 9944,
+        "priority": 7,
+        "entry": 1100,
+        "entry_name": "thread_b_entry_point",
+        "symbol": "_k_thread_data_thread_b",
+        "source": "samples/synchronization/src/main.c"
+      }
+    ],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/philosophers_mps2-an385/zephyr/zephyr.elf",
+    "app": "philosophers",
+    "board": "mps2/an385",
+    "declarations": [],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/philosophers_qemu_cortex_m3/zephyr/zephyr.elf",
+    "app": "philosophers",
+    "board": "qemu_cortex_m3",
+    "declarations": [],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/kernel-condition_variables-condvar_mps2-an385/zephyr/zephyr.elf",
+    "app": "kernel/condition_variables/condvar",
+    "board": "mps2/an385",
+    "declarations": [],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/kernel-condition_variables-condvar_qemu_cortex_m3/zephyr/zephyr.elf",
+    "app": "kernel/condition_variables/condvar",
+    "board": "qemu_cortex_m3",
+    "declarations": [],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/kernel-condition_variables-simple_mps2-an385/zephyr/zephyr.elf",
+    "app": "kernel/condition_variables/simple",
+    "board": "mps2/an385",
+    "declarations": [],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/kernel-condition_variables-simple_qemu_cortex_m3/zephyr/zephyr.elf",
+    "app": "kernel/condition_variables/simple",
+    "board": "qemu_cortex_m3",
+    "declarations": [],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/kernel-metairq_dispatch_mps2-an385/zephyr/zephyr.elf",
+    "app": "kernel/metairq_dispatch",
+    "board": "mps2/an385",
+    "declarations": [
+      {
+        "kind": "task",
+        "site": 19104,
+        "priority": -16,
+        "entry": 936,
+        "entry_name": "metairq_fn",
+        "symbol": "_k_thread_data_metairq_thread",
+        "source": "samples/kernel/metairq_dispatch/src/main.c"
+      },
+      {
+        "kind": "semaphore",
+        "site": 536871180,
+        "initial_count": 1,
+        "limit": 1,
+        "symbol": "report_cookie",
+        "source": "samples/kernel/metairq_dispatch/src/main.c"
+      }
+    ],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/kernel-metairq_dispatch_qemu_cortex_m3/zephyr/zephyr.elf",
+    "app": "kernel/metairq_dispatch",
+    "board": "qemu_cortex_m3",
+    "declarations": [
+      {
+        "kind": "task",
+        "site": 16648,
+        "priority": -16,
+        "entry": 980,
+        "entry_name": "metairq_fn",
+        "symbol": "_k_thread_data_metairq_thread",
+        "source": "samples/kernel/metairq_dispatch/src/main.c"
+      },
+      {
+        "kind": "semaphore",
+        "site": 536871000,
+        "initial_count": 1,
+        "limit": 1,
+        "symbol": "report_cookie",
+        "source": "samples/kernel/metairq_dispatch/src/main.c"
+      }
+    ],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/basic-minimal_mps2-an385/zephyr/zephyr.elf",
+    "app": "basic/minimal",
+    "board": "mps2/an385",
+    "declarations": [],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/basic-minimal_qemu_cortex_m3/zephyr/zephyr.elf",
+    "app": "basic/minimal",
+    "board": "qemu_cortex_m3",
+    "declarations": [],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/basic-hash_map_mps2-an385/zephyr/zephyr.elf",
+    "app": "basic/hash_map",
+    "board": "mps2/an385",
+    "declarations": [],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/basic-hash_map_qemu_cortex_m3/zephyr/zephyr.elf",
+    "app": "basic/hash_map",
+    "board": "qemu_cortex_m3",
+    "declarations": [],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/basic-sys_heap_mps2-an385/zephyr/zephyr.elf",
+    "app": "basic/sys_heap",
+    "board": "mps2/an385",
+    "declarations": [],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/basic-sys_heap_qemu_cortex_m3/zephyr/zephyr.elf",
+    "app": "basic/sys_heap",
+    "board": "qemu_cortex_m3",
+    "declarations": [],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/cpp-cpp_synchronization_mps2-an385/zephyr/zephyr.elf",
+    "app": "cpp/cpp_synchronization",
+    "board": "mps2/an385",
+    "declarations": [],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/cpp-cpp_synchronization_qemu_cortex_m3/zephyr/zephyr.elf",
+    "app": "cpp/cpp_synchronization",
+    "board": "qemu_cortex_m3",
+    "declarations": [],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/posix-env_mps2-an385/zephyr/zephyr.elf",
+    "app": "posix/env",
+    "board": "mps2/an385",
+    "declarations": [],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/posix-env_qemu_cortex_m3/zephyr/zephyr.elf",
+    "app": "posix/env",
+    "board": "qemu_cortex_m3",
+    "declarations": [],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/posix-philosophers_mps2-an385/zephyr/zephyr.elf",
+    "app": "posix/philosophers",
+    "board": "mps2/an385",
+    "declarations": [],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/posix-philosophers_qemu_cortex_m3/zephyr/zephyr.elf",
+    "app": "posix/philosophers",
+    "board": "qemu_cortex_m3",
+    "declarations": [],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/posix-uname_mps2-an385/zephyr/zephyr.elf",
+    "app": "posix/uname",
+    "board": "mps2/an385",
+    "declarations": [],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/posix-uname_qemu_cortex_m3/zephyr/zephyr.elf",
+    "app": "posix/uname",
+    "board": "qemu_cortex_m3",
+    "declarations": [],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/subsys-console-echo_mps2-an385/zephyr/zephyr.elf",
+    "app": "subsys/console/echo",
+    "board": "mps2/an385",
+    "declarations": [],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/subsys-console-echo_qemu_cortex_m3/zephyr/zephyr.elf",
+    "app": "subsys/console/echo",
+    "board": "qemu_cortex_m3",
+    "declarations": [],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/subsys-console-getchar_mps2-an385/zephyr/zephyr.elf",
+    "app": "subsys/console/getchar",
+    "board": "mps2/an385",
+    "declarations": [],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/subsys-console-getchar_qemu_cortex_m3/zephyr/zephyr.elf",
+    "app": "subsys/console/getchar",
+    "board": "qemu_cortex_m3",
+    "declarations": [],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/subsys-console-getline_mps2-an385/zephyr/zephyr.elf",
+    "app": "subsys/console/getline",
+    "board": "mps2/an385",
+    "declarations": [],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/subsys-console-getline_qemu_cortex_m3/zephyr/zephyr.elf",
+    "app": "subsys/console/getline",
+    "board": "qemu_cortex_m3",
+    "declarations": [],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/subsys-logging-logger_mps2-an385/zephyr/zephyr.elf",
+    "app": "subsys/logging/logger",
+    "board": "mps2/an385",
+    "declarations": [
+      {
+        "kind": "task",
+        "site": 21320,
+        "priority": 14,
+        "entry": 1160,
+        "entry_name": "log_demo_supervisor",
+        "symbol": "_k_thread_data_log_demo_thread_id",
+        "source": "samples/subsys/logging/logger/src/main.c"
+      }
+    ],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/subsys-logging-logger_qemu_cortex_m3/zephyr/zephyr.elf",
+    "app": "subsys/logging/logger",
+    "board": "qemu_cortex_m3",
+    "declarations": [
+      {
+        "kind": "task",
+        "site": 19472,
+        "priority": 14,
+        "entry": 1204,
+        "entry_name": "log_demo_supervisor",
+        "symbol": "_k_thread_data_log_demo_thread_id",
+        "source": "samples/subsys/logging/logger/src/main.c"
+      }
+    ],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/subsys-shell-shell_module_mps2-an385/zephyr/zephyr.elf",
+    "app": "subsys/shell/shell_module",
+    "board": "mps2/an385",
+    "declarations": [],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/subsys-shell-shell_module_qemu_cortex_m3/zephyr/zephyr.elf",
+    "app": "subsys/shell/shell_module",
+    "board": "qemu_cortex_m3",
+    "declarations": [],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/subsys-smf-hsm_psicc2_mps2-an385/zephyr/zephyr.elf",
+    "app": "subsys/smf/hsm_psicc2",
+    "board": "mps2/an385",
+    "declarations": [],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/subsys-smf-hsm_psicc2_qemu_cortex_m3/zephyr/zephyr.elf",
+    "app": "subsys/smf/hsm_psicc2",
+    "board": "qemu_cortex_m3",
+    "declarations": [],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/subsys-task_wdt_mps2-an385/zephyr/zephyr.elf",
+    "app": "subsys/task_wdt",
+    "board": "mps2/an385",
+    "declarations": [
+      {
+        "kind": "task",
+        "site": 16792,
+        "priority": -1,
+        "entry": 976,
+        "entry_name": "control_thread",
+        "symbol": "_k_thread_data_control",
+        "source": "samples/subsys/task_wdt/src/main.c"
+      }
+    ],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/subsys-task_wdt_qemu_cortex_m3/zephyr/zephyr.elf",
+    "app": "subsys/task_wdt",
+    "board": "qemu_cortex_m3",
+    "declarations": [
+      {
+        "kind": "task",
+        "site": 14704,
+        "priority": -1,
+        "entry": 1020,
+        "entry_name": "control_thread",
+        "symbol": "_k_thread_data_control",
+        "source": "samples/subsys/task_wdt/src/main.c"
+      }
+    ],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/subsys-zbus-hello_world_mps2-an385/zephyr/zephyr.elf",
+    "app": "subsys/zbus/hello_world",
+    "board": "mps2/an385",
+    "declarations": [
+      {
+        "kind": "task",
+        "site": 14264,
+        "priority": 3,
+        "entry": 1168,
+        "entry_name": "subscriber_task",
+        "symbol": "_k_thread_data_subscriber_task_id",
+        "source": "samples/subsys/zbus/hello_world/src/main.c"
+      }
+    ],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/subsys-zbus-hello_world_qemu_cortex_m3/zephyr/zephyr.elf",
+    "app": "subsys/zbus/hello_world",
+    "board": "qemu_cortex_m3",
+    "declarations": [
+      {
+        "kind": "task",
+        "site": 12256,
+        "priority": 3,
+        "entry": 1212,
+        "entry_name": "subscriber_task",
+        "symbol": "_k_thread_data_subscriber_task_id",
+        "source": "samples/subsys/zbus/hello_world/src/main.c"
+      }
+    ],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/subsys-zbus-msg_subscriber_mps2-an385/zephyr/zephyr.elf",
+    "app": "subsys/zbus/msg_subscriber",
+    "board": "mps2/an385",
+    "declarations": [
+      {
+        "kind": "task",
+        "site": 26640,
+        "priority": 3,
+        "entry": 1216,
+        "entry_name": "msg_subscriber_task",
+        "symbol": "_k_thread_data_subscriber_task_id1",
+        "source": "samples/subsys/zbus/msg_subscriber/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 26688,
+        "priority": 3,
+        "entry": 1216,
+        "entry_name": "msg_subscriber_task",
+        "symbol": "_k_thread_data_subscriber_task_id2",
+        "source": "samples/subsys/zbus/msg_subscriber/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 26736,
+        "priority": 3,
+        "entry": 1216,
+        "entry_name": "msg_subscriber_task",
+        "symbol": "_k_thread_data_subscriber_task_id3",
+        "source": "samples/subsys/zbus/msg_subscriber/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 26784,
+        "priority": 3,
+        "entry": 1216,
+        "entry_name": "msg_subscriber_task",
+        "symbol": "_k_thread_data_subscriber_task_id4",
+        "source": "samples/subsys/zbus/msg_subscriber/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 26832,
+        "priority": 3,
+        "entry": 1216,
+        "entry_name": "msg_subscriber_task",
+        "symbol": "_k_thread_data_subscriber_task_id5",
+        "source": "samples/subsys/zbus/msg_subscriber/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 26880,
+        "priority": 3,
+        "entry": 1216,
+        "entry_name": "msg_subscriber_task",
+        "symbol": "_k_thread_data_subscriber_task_id6",
+        "source": "samples/subsys/zbus/msg_subscriber/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 26928,
+        "priority": 3,
+        "entry": 1216,
+        "entry_name": "msg_subscriber_task",
+        "symbol": "_k_thread_data_subscriber_task_id7",
+        "source": "samples/subsys/zbus/msg_subscriber/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 26976,
+        "priority": 3,
+        "entry": 1216,
+        "entry_name": "msg_subscriber_task",
+        "symbol": "_k_thread_data_subscriber_task_id8",
+        "source": "samples/subsys/zbus/msg_subscriber/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 27024,
+        "priority": 3,
+        "entry": 1216,
+        "entry_name": "msg_subscriber_task",
+        "symbol": "_k_thread_data_subscriber_task_id9",
+        "source": "samples/subsys/zbus/msg_subscriber/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 26208,
+        "priority": 3,
+        "entry": 1216,
+        "entry_name": "msg_subscriber_task",
+        "symbol": "_k_thread_data_subscriber_task_id10",
+        "source": "samples/subsys/zbus/msg_subscriber/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 26256,
+        "priority": 3,
+        "entry": 1216,
+        "entry_name": "msg_subscriber_task",
+        "symbol": "_k_thread_data_subscriber_task_id11",
+        "source": "samples/subsys/zbus/msg_subscriber/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 26304,
+        "priority": 3,
+        "entry": 1216,
+        "entry_name": "msg_subscriber_task",
+        "symbol": "_k_thread_data_subscriber_task_id12",
+        "source": "samples/subsys/zbus/msg_subscriber/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 26352,
+        "priority": 3,
+        "entry": 1216,
+        "entry_name": "msg_subscriber_task",
+        "symbol": "_k_thread_data_subscriber_task_id13",
+        "source": "samples/subsys/zbus/msg_subscriber/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 26400,
+        "priority": 3,
+        "entry": 1216,
+        "entry_name": "msg_subscriber_task",
+        "symbol": "_k_thread_data_subscriber_task_id14",
+        "source": "samples/subsys/zbus/msg_subscriber/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 26448,
+        "priority": 3,
+        "entry": 1216,
+        "entry_name": "msg_subscriber_task",
+        "symbol": "_k_thread_data_subscriber_task_id15",
+        "source": "samples/subsys/zbus/msg_subscriber/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 26496,
+        "priority": 3,
+        "entry": 1216,
+        "entry_name": "msg_subscriber_task",
+        "symbol": "_k_thread_data_subscriber_task_id16",
+        "source": "samples/subsys/zbus/msg_subscriber/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 26544,
+        "priority": 2,
+        "entry": 1112,
+        "entry_name": "subscriber_task",
+        "symbol": "_k_thread_data_subscriber_task_id17",
+        "source": "samples/subsys/zbus/msg_subscriber/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 26592,
+        "priority": 4,
+        "entry": 1112,
+        "entry_name": "subscriber_task",
+        "symbol": "_k_thread_data_subscriber_task_id18",
+        "source": "samples/subsys/zbus/msg_subscriber/src/main.c"
+      }
+    ],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/subsys-zbus-msg_subscriber_qemu_cortex_m3/zephyr/zephyr.elf",
+    "app": "subsys/zbus/msg_subscriber",
+    "board": "qemu_cortex_m3",
+    "declarations": [
+      {
+        "kind": "task",
+        "site": 23976,
+        "priority": 3,
+        "entry": 1260,
+        "entry_name": "msg_subscriber_task",
+        "symbol": "_k_thread_data_subscriber_task_id1",
+        "source": "samples/subsys/zbus/msg_subscriber/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 24024,
+        "priority": 3,
+        "entry": 1260,
+        "entry_name": "msg_subscriber_task",
+        "symbol": "_k_thread_data_subscriber_task_id2",
+        "source": "samples/subsys/zbus/msg_subscriber/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 24072,
+        "priority": 3,
+        "entry": 1260,
+        "entry_name": "msg_subscriber_task",
+        "symbol": "_k_thread_data_subscriber_task_id3",
+        "source": "samples/subsys/zbus/msg_subscriber/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 24120,
+        "priority": 3,
+        "entry": 1260,
+        "entry_name": "msg_subscriber_task",
+        "symbol": "_k_thread_data_subscriber_task_id4",
+        "source": "samples/subsys/zbus/msg_subscriber/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 24168,
+        "priority": 3,
+        "entry": 1260,
+        "entry_name": "msg_subscriber_task",
+        "symbol": "_k_thread_data_subscriber_task_id5",
+        "source": "samples/subsys/zbus/msg_subscriber/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 24216,
+        "priority": 3,
+        "entry": 1260,
+        "entry_name": "msg_subscriber_task",
+        "symbol": "_k_thread_data_subscriber_task_id6",
+        "source": "samples/subsys/zbus/msg_subscriber/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 24264,
+        "priority": 3,
+        "entry": 1260,
+        "entry_name": "msg_subscriber_task",
+        "symbol": "_k_thread_data_subscriber_task_id7",
+        "source": "samples/subsys/zbus/msg_subscriber/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 24312,
+        "priority": 3,
+        "entry": 1260,
+        "entry_name": "msg_subscriber_task",
+        "symbol": "_k_thread_data_subscriber_task_id8",
+        "source": "samples/subsys/zbus/msg_subscriber/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 24360,
+        "priority": 3,
+        "entry": 1260,
+        "entry_name": "msg_subscriber_task",
+        "symbol": "_k_thread_data_subscriber_task_id9",
+        "source": "samples/subsys/zbus/msg_subscriber/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 23544,
+        "priority": 3,
+        "entry": 1260,
+        "entry_name": "msg_subscriber_task",
+        "symbol": "_k_thread_data_subscriber_task_id10",
+        "source": "samples/subsys/zbus/msg_subscriber/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 23592,
+        "priority": 3,
+        "entry": 1260,
+        "entry_name": "msg_subscriber_task",
+        "symbol": "_k_thread_data_subscriber_task_id11",
+        "source": "samples/subsys/zbus/msg_subscriber/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 23640,
+        "priority": 3,
+        "entry": 1260,
+        "entry_name": "msg_subscriber_task",
+        "symbol": "_k_thread_data_subscriber_task_id12",
+        "source": "samples/subsys/zbus/msg_subscriber/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 23688,
+        "priority": 3,
+        "entry": 1260,
+        "entry_name": "msg_subscriber_task",
+        "symbol": "_k_thread_data_subscriber_task_id13",
+        "source": "samples/subsys/zbus/msg_subscriber/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 23736,
+        "priority": 3,
+        "entry": 1260,
+        "entry_name": "msg_subscriber_task",
+        "symbol": "_k_thread_data_subscriber_task_id14",
+        "source": "samples/subsys/zbus/msg_subscriber/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 23784,
+        "priority": 3,
+        "entry": 1260,
+        "entry_name": "msg_subscriber_task",
+        "symbol": "_k_thread_data_subscriber_task_id15",
+        "source": "samples/subsys/zbus/msg_subscriber/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 23832,
+        "priority": 3,
+        "entry": 1260,
+        "entry_name": "msg_subscriber_task",
+        "symbol": "_k_thread_data_subscriber_task_id16",
+        "source": "samples/subsys/zbus/msg_subscriber/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 23880,
+        "priority": 2,
+        "entry": 1156,
+        "entry_name": "subscriber_task",
+        "symbol": "_k_thread_data_subscriber_task_id17",
+        "source": "samples/subsys/zbus/msg_subscriber/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 23928,
+        "priority": 4,
+        "entry": 1156,
+        "entry_name": "subscriber_task",
+        "symbol": "_k_thread_data_subscriber_task_id18",
+        "source": "samples/subsys/zbus/msg_subscriber/src/main.c"
+      }
+    ],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/subsys-zbus-confirmed_channel_mps2-an385/zephyr/zephyr.elf",
+    "app": "subsys/zbus/confirmed_channel",
+    "board": "mps2/an385",
+    "declarations": [
+      {
+        "kind": "task",
+        "site": 13992,
+        "priority": 3,
+        "entry": 1152,
+        "entry_name": "bar_sub1_task",
+        "symbol": "_k_thread_data_bar_sub1_task_id",
+        "source": "samples/subsys/zbus/confirmed_channel/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 14040,
+        "priority": 3,
+        "entry": 1068,
+        "entry_name": "bar_sub2_task",
+        "symbol": "_k_thread_data_bar_sub2_task_id",
+        "source": "samples/subsys/zbus/confirmed_channel/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 14088,
+        "priority": 3,
+        "entry": 984,
+        "entry_name": "bar_sub3_task",
+        "symbol": "_k_thread_data_bar_sub3_task_id",
+        "source": "samples/subsys/zbus/confirmed_channel/src/main.c"
+      }
+    ],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/subsys-zbus-confirmed_channel_qemu_cortex_m3/zephyr/zephyr.elf",
+    "app": "subsys/zbus/confirmed_channel",
+    "board": "qemu_cortex_m3",
+    "declarations": [
+      {
+        "kind": "task",
+        "site": 11976,
+        "priority": 3,
+        "entry": 1196,
+        "entry_name": "bar_sub1_task",
+        "symbol": "_k_thread_data_bar_sub1_task_id",
+        "source": "samples/subsys/zbus/confirmed_channel/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 12024,
+        "priority": 3,
+        "entry": 1112,
+        "entry_name": "bar_sub2_task",
+        "symbol": "_k_thread_data_bar_sub2_task_id",
+        "source": "samples/subsys/zbus/confirmed_channel/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 12072,
+        "priority": 3,
+        "entry": 1028,
+        "entry_name": "bar_sub3_task",
+        "symbol": "_k_thread_data_bar_sub3_task_id",
+        "source": "samples/subsys/zbus/confirmed_channel/src/main.c"
+      }
+    ],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/subsys-zbus-work_queue_mps2-an385/zephyr/zephyr.elf",
+    "app": "subsys/zbus/work_queue",
+    "board": "mps2/an385",
+    "declarations": [
+      {
+        "kind": "task",
+        "site": 21848,
+        "priority": 3,
+        "entry": 1032,
+        "entry_name": "thread_handler1_task",
+        "symbol": "_k_thread_data_thread_handler1_id",
+        "source": "samples/subsys/zbus/work_queue/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 21896,
+        "priority": 3,
+        "entry": 1100,
+        "entry_name": "thread_handler2_task",
+        "symbol": "_k_thread_data_thread_handler2_id",
+        "source": "samples/subsys/zbus/work_queue/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 21944,
+        "priority": 3,
+        "entry": 1168,
+        "entry_name": "thread_handler3_task",
+        "symbol": "_k_thread_data_thread_handler3_id",
+        "source": "samples/subsys/zbus/work_queue/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 21800,
+        "priority": 5,
+        "entry": 1436,
+        "entry_name": "peripheral_thread",
+        "symbol": "_k_thread_data_peripheral_thread_id",
+        "source": "samples/subsys/zbus/work_queue/src/sensors.c"
+      }
+    ],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/subsys-zbus-work_queue_qemu_cortex_m3/zephyr/zephyr.elf",
+    "app": "subsys/zbus/work_queue",
+    "board": "qemu_cortex_m3",
+    "declarations": [
+      {
+        "kind": "task",
+        "site": 19440,
+        "priority": 3,
+        "entry": 1076,
+        "entry_name": "thread_handler1_task",
+        "symbol": "_k_thread_data_thread_handler1_id",
+        "source": "samples/subsys/zbus/work_queue/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 19488,
+        "priority": 3,
+        "entry": 1144,
+        "entry_name": "thread_handler2_task",
+        "symbol": "_k_thread_data_thread_handler2_id",
+        "source": "samples/subsys/zbus/work_queue/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 19536,
+        "priority": 3,
+        "entry": 1212,
+        "entry_name": "thread_handler3_task",
+        "symbol": "_k_thread_data_thread_handler3_id",
+        "source": "samples/subsys/zbus/work_queue/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 19392,
+        "priority": 5,
+        "entry": 1480,
+        "entry_name": "peripheral_thread",
+        "symbol": "_k_thread_data_peripheral_thread_id",
+        "source": "samples/subsys/zbus/work_queue/src/sensors.c"
+      }
+    ],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/subsys-zbus-priority_boost_mps2-an385/zephyr/zephyr.elf",
+    "app": "subsys/zbus/priority_boost",
+    "board": "mps2/an385",
+    "declarations": [
+      {
+        "kind": "task",
+        "site": 17928,
+        "priority": 5,
+        "entry": 1104,
+        "entry_name": "t1_thread",
+        "symbol": "_k_thread_data_t1_id",
+        "source": "samples/subsys/zbus/priority_boost/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 17880,
+        "priority": 2,
+        "entry": 1268,
+        "entry_name": "s1_thread",
+        "symbol": "_k_thread_data_s1_id",
+        "source": "samples/subsys/zbus/priority_boost/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 17784,
+        "priority": 3,
+        "entry": 1388,
+        "entry_name": "ms1_thread",
+        "symbol": "_k_thread_data_ms1_id",
+        "source": "samples/subsys/zbus/priority_boost/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 17832,
+        "priority": 4,
+        "entry": 1008,
+        "entry_name": "ms2_thread",
+        "symbol": "_k_thread_data_ms2_id",
+        "source": "samples/subsys/zbus/priority_boost/src/main.c"
+      }
+    ],
+    "declared_but_unlinked": []
+  },
+  {
+    "elf": "zephyr-build/subsys-zbus-priority_boost_qemu_cortex_m3/zephyr/zephyr.elf",
+    "app": "subsys/zbus/priority_boost",
+    "board": "qemu_cortex_m3",
+    "declarations": [
+      {
+        "kind": "task",
+        "site": 15680,
+        "priority": 5,
+        "entry": 1148,
+        "entry_name": "t1_thread",
+        "symbol": "_k_thread_data_t1_id",
+        "source": "samples/subsys/zbus/priority_boost/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 15632,
+        "priority": 2,
+        "entry": 1312,
+        "entry_name": "s1_thread",
+        "symbol": "_k_thread_data_s1_id",
+        "source": "samples/subsys/zbus/priority_boost/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 15536,
+        "priority": 3,
+        "entry": 1432,
+        "entry_name": "ms1_thread",
+        "symbol": "_k_thread_data_ms1_id",
+        "source": "samples/subsys/zbus/priority_boost/src/main.c"
+      },
+      {
+        "kind": "task",
+        "site": 15584,
+        "priority": 4,
+        "entry": 1052,
+        "entry_name": "ms2_thread",
+        "symbol": "_k_thread_data_ms2_id",
+        "source": "samples/subsys/zbus/priority_boost/src/main.c"
+      }
+    ],
+    "declared_but_unlinked": []
+  }
+]

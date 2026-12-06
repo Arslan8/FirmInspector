@@ -1,0 +1,1703 @@
+[
+  {
+    "id": "Zephyr/hello_world/mps2/an385",
+    "family": "Zephyr",
+    "app": "hello_world",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/hello_world_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "17f9cd4f1cb344dcb11972489614f13b651d59e35c02a076bc2a011eacd7237d",
+    "variant": "mps2/an385",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/hello_world/qemu_cortex_m3",
+    "family": "Zephyr",
+    "app": "hello_world",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/hello_world_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "fac432f56e8c5618b8bc4c8ae86c1ce7ad8ade04ae7a45ea8982c4dcb2f3fb26",
+    "variant": "qemu_cortex_m3",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/synchronization/mps2/an385",
+    "family": "Zephyr",
+    "app": "synchronization",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/synchronization_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "3347fd2a7ee87572c9078cec340c1fa9410238772b57824f035b94dde6615ba7",
+    "variant": "mps2/an385",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/synchronization/qemu_cortex_m3",
+    "family": "Zephyr",
+    "app": "synchronization",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/synchronization_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "511d7e019e87184616a304b0f9e530642580f397049dcb3209841779a632c553",
+    "variant": "qemu_cortex_m3",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/philosophers/mps2/an385",
+    "family": "Zephyr",
+    "app": "philosophers",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/philosophers_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "5fcc6a105ac73cba82c7d855243f71a5bd092f6a51f7bb2ca0dafff58465b440",
+    "variant": "mps2/an385",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/philosophers/qemu_cortex_m3",
+    "family": "Zephyr",
+    "app": "philosophers",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/philosophers_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "6ecc848104921a4785c51727dc45fb4286004fc14d9e6f211b3b49c3112ec6b5",
+    "variant": "qemu_cortex_m3",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/kernel/condition_variables/condvar/mps2/an385",
+    "family": "Zephyr",
+    "app": "kernel/condition_variables/condvar",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/kernel-condition_variables-condvar_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "689064c249b9123e76d36525bc3f90870c3db46fe34ea074bde50ecc53e74b4c",
+    "variant": "mps2/an385",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/kernel/condition_variables/condvar/qemu_cortex_m3",
+    "family": "Zephyr",
+    "app": "kernel/condition_variables/condvar",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/kernel-condition_variables-condvar_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "be2334dca7788d027ad840d3f6e0f90c59ed352c11a0e24e42720ad57e3d47d7",
+    "variant": "qemu_cortex_m3",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/kernel/condition_variables/simple/mps2/an385",
+    "family": "Zephyr",
+    "app": "kernel/condition_variables/simple",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/kernel-condition_variables-simple_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "339fec50727f304f54738848ca732bc1f29de2d4296ce4f158f8e3df8288b6bf",
+    "variant": "mps2/an385",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/kernel/condition_variables/simple/qemu_cortex_m3",
+    "family": "Zephyr",
+    "app": "kernel/condition_variables/simple",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/kernel-condition_variables-simple_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "1210d7b04de9cf3466d9eccfecbd7559f89497d752582cdd918df74d1ad3fe83",
+    "variant": "qemu_cortex_m3",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/kernel/metairq_dispatch/mps2/an385",
+    "family": "Zephyr",
+    "app": "kernel/metairq_dispatch",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/kernel-metairq_dispatch_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "27edace75d9bfb09b8af80f3120fddc5ece8fbd0303f809fa141c207b3b21f41",
+    "variant": "mps2/an385",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/kernel/metairq_dispatch/qemu_cortex_m3",
+    "family": "Zephyr",
+    "app": "kernel/metairq_dispatch",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/kernel-metairq_dispatch_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "ba1c171c5c79e4a7613d0ea1a6ad6745753732f847ee4d7e2da34f6afeee3afa",
+    "variant": "qemu_cortex_m3",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/basic/minimal/mps2/an385",
+    "family": "Zephyr",
+    "app": "basic/minimal",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/basic-minimal_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "47170a3c0dcda52015c59a618a02736c1fbe87b456291066db896d502c5d1b0f",
+    "variant": "mps2/an385",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/basic/minimal/qemu_cortex_m3",
+    "family": "Zephyr",
+    "app": "basic/minimal",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/basic-minimal_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "f25893e86ac94c8f114eaf68dfccf1d3a31928e05225c9d3525ae5342840bf8d",
+    "variant": "qemu_cortex_m3",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/basic/hash_map/mps2/an385",
+    "family": "Zephyr",
+    "app": "basic/hash_map",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/basic-hash_map_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "6bc154a67c7981514a8a58c4ecb07028ec873dcab1de56adecbf3931c2a2ce07",
+    "variant": "mps2/an385",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/basic/hash_map/qemu_cortex_m3",
+    "family": "Zephyr",
+    "app": "basic/hash_map",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/basic-hash_map_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "18bea3161b099702ddcede5bb109422fb69f0230d17fa65faa39cd043d8af42c",
+    "variant": "qemu_cortex_m3",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/basic/sys_heap/mps2/an385",
+    "family": "Zephyr",
+    "app": "basic/sys_heap",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/basic-sys_heap_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "d6df4eea53113eb2f16b57a9838926ec5706d46aba3750ed5ea5845f823d79a6",
+    "variant": "mps2/an385",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/basic/sys_heap/qemu_cortex_m3",
+    "family": "Zephyr",
+    "app": "basic/sys_heap",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/basic-sys_heap_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "e262bda1e5a416d69ec12c8c6ab0d1a16aa98a741ec0949d9be04ab9312aa348",
+    "variant": "qemu_cortex_m3",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/cpp/cpp_synchronization/mps2/an385",
+    "family": "Zephyr",
+    "app": "cpp/cpp_synchronization",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/cpp-cpp_synchronization_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "7c62f6ac090dfc9cfac4e1f149473e834974431b4f1f5552d06d1e9b79a10089",
+    "variant": "mps2/an385",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/cpp/cpp_synchronization/qemu_cortex_m3",
+    "family": "Zephyr",
+    "app": "cpp/cpp_synchronization",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/cpp-cpp_synchronization_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "9054bad8ae6f42f73a09d39c2da5bb2caad85613e9a6c7f3a51a4263964f73c1",
+    "variant": "qemu_cortex_m3",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/posix/env/mps2/an385",
+    "family": "Zephyr",
+    "app": "posix/env",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/posix-env_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "ab5bab3d95e089e4a58f138a5c8e1c5240b3391e1a4375104a304ab53ece92f6",
+    "variant": "mps2/an385",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/posix/env/qemu_cortex_m3",
+    "family": "Zephyr",
+    "app": "posix/env",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/posix-env_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "0f1efab70518d9433c5346a1618fcb9b3d5ad3621534ba0f7aad2901a0a92345",
+    "variant": "qemu_cortex_m3",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/posix/philosophers/mps2/an385",
+    "family": "Zephyr",
+    "app": "posix/philosophers",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/posix-philosophers_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "c31e8edce641e94974a444f7b9c9439274a473d6ceeffbcecc5e42842fce5413",
+    "variant": "mps2/an385",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/posix/philosophers/qemu_cortex_m3",
+    "family": "Zephyr",
+    "app": "posix/philosophers",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/posix-philosophers_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "40174e995a26e596e6da8eef7a0586dea38d2fdcdbbc44ed48ff80fc6a8d8c59",
+    "variant": "qemu_cortex_m3",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/posix/uname/mps2/an385",
+    "family": "Zephyr",
+    "app": "posix/uname",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/posix-uname_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "7ae7e277bec9d59799389c5e32cd7b3e088c9d692cbcc909c831b960d8d7ffd3",
+    "variant": "mps2/an385",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/posix/uname/qemu_cortex_m3",
+    "family": "Zephyr",
+    "app": "posix/uname",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/posix-uname_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "69e9ab507d7335ceaaa6d567cdb11fc42419e88619e3990761bed35e334a2e68",
+    "variant": "qemu_cortex_m3",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/subsys/console/echo/mps2/an385",
+    "family": "Zephyr",
+    "app": "subsys/console/echo",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/subsys-console-echo_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "793ecee3a7329af31032bdba6885845f0f7a45333c4b384ced9dd0800da5bd8b",
+    "variant": "mps2/an385",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/subsys/console/echo/qemu_cortex_m3",
+    "family": "Zephyr",
+    "app": "subsys/console/echo",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/subsys-console-echo_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "f7cf1d338946870612639879143433d0ae426f29939d8e0ca5b2af9d7e41a7ec",
+    "variant": "qemu_cortex_m3",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/subsys/console/getchar/mps2/an385",
+    "family": "Zephyr",
+    "app": "subsys/console/getchar",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/subsys-console-getchar_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "f57202431a56037905ce4cc5023a816a95b3217d199488c198afa33a1f9829a0",
+    "variant": "mps2/an385",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/subsys/console/getchar/qemu_cortex_m3",
+    "family": "Zephyr",
+    "app": "subsys/console/getchar",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/subsys-console-getchar_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "fb5b16ac741d2f0de4fafcb2414549648e35c73bc9081729316136647dbb22cb",
+    "variant": "qemu_cortex_m3",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/subsys/console/getline/mps2/an385",
+    "family": "Zephyr",
+    "app": "subsys/console/getline",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/subsys-console-getline_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "87de718daecd0911e69e81af1b20aa39ff3ab62e6a1adac71447bee826721cf6",
+    "variant": "mps2/an385",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/subsys/console/getline/qemu_cortex_m3",
+    "family": "Zephyr",
+    "app": "subsys/console/getline",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/subsys-console-getline_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "c1a11636467838f9b3e4d5acf0f1da4d154c04895dd1e7928c0c8f602d1462b8",
+    "variant": "qemu_cortex_m3",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/subsys/logging/logger/mps2/an385",
+    "family": "Zephyr",
+    "app": "subsys/logging/logger",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/subsys-logging-logger_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "3a26ac9e87492430edff81fe0223b99922ebb84a6167502affa4096f324cbac7",
+    "variant": "mps2/an385",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/subsys/logging/logger/qemu_cortex_m3",
+    "family": "Zephyr",
+    "app": "subsys/logging/logger",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/subsys-logging-logger_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "b7215bf0f515478239d8909dcbff7e49c0b31542c5dad0c53637a26fc9852626",
+    "variant": "qemu_cortex_m3",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/subsys/shell/shell_module/mps2/an385",
+    "family": "Zephyr",
+    "app": "subsys/shell/shell_module",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/subsys-shell-shell_module_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "4132a336c4e2f858d2957414109bf06112a8fbc17ee2bb9c58ab7c6b65791a6d",
+    "variant": "mps2/an385",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/subsys/shell/shell_module/qemu_cortex_m3",
+    "family": "Zephyr",
+    "app": "subsys/shell/shell_module",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/subsys-shell-shell_module_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "e4e2a54d32ed7d763e478a5f817f8fbf342da8856b4d67490800d8e63e3a2d91",
+    "variant": "qemu_cortex_m3",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/subsys/smf/hsm_psicc2/mps2/an385",
+    "family": "Zephyr",
+    "app": "subsys/smf/hsm_psicc2",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/subsys-smf-hsm_psicc2_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "4966a22c12368bd87c926351b54ffc5de418128aac7846b78f42c85270045e69",
+    "variant": "mps2/an385",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/subsys/smf/hsm_psicc2/qemu_cortex_m3",
+    "family": "Zephyr",
+    "app": "subsys/smf/hsm_psicc2",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/subsys-smf-hsm_psicc2_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "b9658cef55538f7baaab0538d3b3d812423b3c2a6d569828bc2d4673b471cfc5",
+    "variant": "qemu_cortex_m3",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/subsys/task_wdt/mps2/an385",
+    "family": "Zephyr",
+    "app": "subsys/task_wdt",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/subsys-task_wdt_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "6cc8f97f865bd3eb56b40518abc343ec6c724f3f96a34ed02c32279d139064b7",
+    "variant": "mps2/an385",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/subsys/task_wdt/qemu_cortex_m3",
+    "family": "Zephyr",
+    "app": "subsys/task_wdt",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/subsys-task_wdt_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "81b887a7a3bb2512715547872c25861aec2636b72195d5805977a4621ba12849",
+    "variant": "qemu_cortex_m3",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/subsys/zbus/hello_world/mps2/an385",
+    "family": "Zephyr",
+    "app": "subsys/zbus/hello_world",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/subsys-zbus-hello_world_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "9137f937db34b87619d00a93b1a24585bcc27d67dab94f875ab67adf390b51d2",
+    "variant": "mps2/an385",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/subsys/zbus/hello_world/qemu_cortex_m3",
+    "family": "Zephyr",
+    "app": "subsys/zbus/hello_world",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/subsys-zbus-hello_world_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "47f1e3c4f868b0868780374efc3332b5c0a38c31698253c15e7d47f6f68d9780",
+    "variant": "qemu_cortex_m3",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/subsys/zbus/msg_subscriber/mps2/an385",
+    "family": "Zephyr",
+    "app": "subsys/zbus/msg_subscriber",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/subsys-zbus-msg_subscriber_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "15c34172783c5c69b64b3b5ea47395aa3e4e4665792c575ea145380dd74bcfed",
+    "variant": "mps2/an385",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/subsys/zbus/msg_subscriber/qemu_cortex_m3",
+    "family": "Zephyr",
+    "app": "subsys/zbus/msg_subscriber",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/subsys-zbus-msg_subscriber_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "fd0720414a335ec418413ec704ac92ff4afd950627e180947d6ecc32fd640209",
+    "variant": "qemu_cortex_m3",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/subsys/zbus/confirmed_channel/mps2/an385",
+    "family": "Zephyr",
+    "app": "subsys/zbus/confirmed_channel",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/subsys-zbus-confirmed_channel_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "68b7a5f85569705eda7702182c18a0274a356548eb5359a2a4b11d0463af59e0",
+    "variant": "mps2/an385",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/subsys/zbus/confirmed_channel/qemu_cortex_m3",
+    "family": "Zephyr",
+    "app": "subsys/zbus/confirmed_channel",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/subsys-zbus-confirmed_channel_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "b0c1d3c654d6dee7adf0401b83bc5c88110eab7b221c716d04aa500d7dbe449f",
+    "variant": "qemu_cortex_m3",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/subsys/zbus/work_queue/mps2/an385",
+    "family": "Zephyr",
+    "app": "subsys/zbus/work_queue",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/subsys-zbus-work_queue_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "f5d258ee89bf90bb7214e417f4b5449667b53e5a9433885477f4016c8356962a",
+    "variant": "mps2/an385",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/subsys/zbus/work_queue/qemu_cortex_m3",
+    "family": "Zephyr",
+    "app": "subsys/zbus/work_queue",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/subsys-zbus-work_queue_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "0327c9442408e66025a53d2eccf8266e77167458dc5462824b155fe49486834e",
+    "variant": "qemu_cortex_m3",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/subsys/zbus/priority_boost/mps2/an385",
+    "family": "Zephyr",
+    "app": "subsys/zbus/priority_boost",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/subsys-zbus-priority_boost_mps2-an385/zephyr/zephyr.elf",
+    "sha256": "254fb30418e2da02e7093e7e2d5188df9de27ade479141f401b1564cbdbf4af0",
+    "variant": "mps2/an385",
+    "macros": {}
+  },
+  {
+    "id": "Zephyr/subsys/zbus/priority_boost/qemu_cortex_m3",
+    "family": "Zephyr",
+    "app": "subsys/zbus/priority_boost",
+    "group": "zephyr-upstream",
+    "reference": "zephyr-build/subsys-zbus-priority_boost_qemu_cortex_m3/zephyr/zephyr.elf",
+    "sha256": "5fc6ad1dcd26db8dd4913ab363c9a611c6678652978c5973a2c551e535c37e63",
+    "variant": "qemu_cortex_m3",
+    "macros": {}
+  },
+  {
+    "id": "RIOT/blinky/default",
+    "family": "RIOT",
+    "app": "blinky",
+    "group": "upstream-demo",
+    "reference": "RIOT/examples/blinky/bin/nucleo-f401re/blinky.elf",
+    "sha256": "80719734b0165b0a676197bbba34bee0c4ad5638f574278d5ea2e02443cf0c81",
+    "variant": "default",
+    "macros": {}
+  },
+  {
+    "id": "RIOT/hello-world/default",
+    "family": "RIOT",
+    "app": "hello-world",
+    "group": "upstream-demo",
+    "reference": "RIOT/examples/hello-world/bin/nucleo-f401re/hello-world.elf",
+    "sha256": "a5b73af6655e93c76a88d835939ce0f45cbdb6f045293cfd0d9fcc9a11cd1419",
+    "variant": "default",
+    "macros": {}
+  },
+  {
+    "id": "RIOT/default/default",
+    "family": "RIOT",
+    "app": "default",
+    "group": "upstream-demo",
+    "reference": "RIOT/examples/default/bin/nucleo-f401re/default.elf",
+    "sha256": "c8d9ea38a42445e49e464bae3217a08d9928a903d79ea2baee0cc5ad863bb386",
+    "variant": "default",
+    "macros": {}
+  },
+  {
+    "id": "RIOT/ipc_pingpong/default",
+    "family": "RIOT",
+    "app": "ipc_pingpong",
+    "group": "upstream-demo",
+    "reference": "RIOT/examples/ipc_pingpong/bin/nucleo-f401re/ipc_pingpong.elf",
+    "sha256": "0e747007c3855570502f27d2077266351f4758189c834c346f73c7ca832d821c",
+    "variant": "default",
+    "macros": {}
+  },
+  {
+    "id": "RIOT/thread_duel/default",
+    "family": "RIOT",
+    "app": "thread_duel",
+    "group": "upstream-demo",
+    "reference": "RIOT/examples/thread_duel/bin/nucleo-f401re/thread_duel.elf",
+    "sha256": "a0aa167f30d3449854fd117ea39e21514793fca8ddcb7e30c0e02b0460c33fbf",
+    "variant": "default",
+    "macros": {}
+  },
+  {
+    "id": "RIOT/timer_periodic_wakeup/default",
+    "family": "RIOT",
+    "app": "timer_periodic_wakeup",
+    "group": "upstream-demo",
+    "reference": "RIOT/examples/timer_periodic_wakeup/bin/nucleo-f401re/timer_periodic_wakeup.elf",
+    "sha256": "2582ead46d7ca78e4f251f57b22cb4ca029245e4b5396948c43bdddbeeffe681",
+    "variant": "default",
+    "macros": {}
+  },
+  {
+    "id": "RIOT/saul/default",
+    "family": "RIOT",
+    "app": "saul",
+    "group": "upstream-demo",
+    "reference": "RIOT/examples/saul/bin/nucleo-f401re/saul_example.elf",
+    "sha256": "fa64514460da0f3753d75301cc6cdf0b724ef894b18fa1e46d26804686f76d97",
+    "variant": "default",
+    "macros": {}
+  },
+  {
+    "id": "RIOT/posix_select/default",
+    "family": "RIOT",
+    "app": "posix_select",
+    "group": "upstream-demo",
+    "reference": "RIOT/examples/posix_select/bin/nucleo-f401re/posix_sockets_example.elf",
+    "sha256": "6820ae30f62340e355223ff6eb244e0d21e9e2b5ed1a379a4e70f3bffec5ae70",
+    "variant": "default",
+    "macros": {}
+  },
+  {
+    "id": "RIOT/posix_sockets/default",
+    "family": "RIOT",
+    "app": "posix_sockets",
+    "group": "upstream-demo",
+    "reference": "RIOT/examples/posix_sockets/bin/nucleo-f401re/posix_sockets_example.elf",
+    "sha256": "896e38cbc4d09a0e5516a49b1fc80e3a725d80ab2bc27fbd7062262b27563f0d",
+    "variant": "default",
+    "macros": {}
+  },
+  {
+    "id": "RIOT/gnrc_networking/default",
+    "family": "RIOT",
+    "app": "gnrc_networking",
+    "group": "upstream-demo",
+    "reference": "RIOT/examples/gnrc_networking/bin/nucleo-f401re/gnrc_networking.elf",
+    "sha256": "8136ff82fa3513d06fa0853394afaefac122abefd2dd3f6a52d3880311f2c39d",
+    "variant": "default",
+    "macros": {}
+  },
+  {
+    "id": "RIOT/nanocoap_server/default",
+    "family": "RIOT",
+    "app": "nanocoap_server",
+    "group": "upstream-demo",
+    "reference": "RIOT/examples/nanocoap_server/bin/nucleo-f401re/nanocoap_server.elf",
+    "sha256": "7b909cb3a4842939fa92a83f56cb0631d24b26d9caeaaa77e619d0316b53f8a6",
+    "variant": "default",
+    "macros": {}
+  },
+  {
+    "id": "RIOT/gcoap/default",
+    "family": "RIOT",
+    "app": "gcoap",
+    "group": "upstream-demo",
+    "reference": "RIOT/examples/gcoap/bin/nucleo-f401re/gcoap_example.elf",
+    "sha256": "9d2b5657ff263a689decb8dab96da92596de55de6ad91710240afbc1fee70b04",
+    "variant": "default",
+    "macros": {}
+  },
+  {
+    "id": "RIOT/filesystem/default",
+    "family": "RIOT",
+    "app": "filesystem",
+    "group": "upstream-demo",
+    "reference": "RIOT/examples/filesystem/bin/nucleo-f401re/filesystem.elf",
+    "sha256": "777c78d8a35bd2aa90c9ed7b0322e30681f2a0256f5137ac6eaa3408b353f76c",
+    "variant": "default",
+    "macros": {}
+  },
+  {
+    "id": "RIOT/benchmark_udp/default",
+    "family": "RIOT",
+    "app": "benchmark_udp",
+    "group": "upstream-demo",
+    "reference": "RIOT/examples/benchmark_udp/bin/nucleo-f401re/benchmark_udp.elf",
+    "sha256": "e7ea8ba1e99cfa527d59b0e113b2038054dc74355dce3192d9a7dd842bd89086",
+    "variant": "default",
+    "macros": {}
+  },
+  {
+    "id": "ChibiOS/RT-STM32F407-DISCOVERY/default",
+    "family": "ChibiOS",
+    "app": "RT-STM32F407-DISCOVERY",
+    "group": "upstream-demo",
+    "reference": "ChibiOS/demos/STM32/RT-STM32F407-DISCOVERY/build/ch.elf",
+    "sha256": "e8955ea49cf78905738248e06fc8cd284d7d9825608d54f04ebd4bf0b4bb138d",
+    "variant": "default",
+    "macros": {}
+  },
+  {
+    "id": "ChibiOS/RT-STM32F407-DISCOVERY-G++/default",
+    "family": "ChibiOS",
+    "app": "RT-STM32F407-DISCOVERY-G++",
+    "group": "upstream-demo",
+    "reference": "ChibiOS/demos/STM32/RT-STM32F407-DISCOVERY-G++/build/ch.elf",
+    "sha256": "85c99b37d97b46a2f50200d5204e78b56a1483da2a4bf7abbd2403366d04b50a",
+    "variant": "default",
+    "macros": {}
+  },
+  {
+    "id": "ChibiOS/NIL-STM32F303-DISCOVERY/default",
+    "family": "ChibiOS",
+    "app": "NIL-STM32F303-DISCOVERY",
+    "group": "upstream-demo",
+    "reference": "ChibiOS/demos/STM32/NIL-STM32F303-DISCOVERY/build/ch.elf",
+    "sha256": "624bfacaa0f57f6ce5e14639e0764c12c962d06f8070e00d3a4fcbc0abf80005",
+    "variant": "default",
+    "macros": {}
+  },
+  {
+    "id": "ChibiOS/CMSIS-STM32F407-DISCOVERY/default",
+    "family": "ChibiOS",
+    "app": "CMSIS-STM32F407-DISCOVERY",
+    "group": "upstream-demo",
+    "reference": "ChibiOS/demos/STM32/CMSIS-STM32F407-DISCOVERY/build/ch.elf",
+    "sha256": "ad92c1d9fdeec45e077a6c438f01d9b4b68153c10eb7be4a2ac73de47dc78c0c",
+    "variant": "default",
+    "macros": {}
+  },
+  {
+    "id": "ChibiOS/NASA-OSAL-STM32F407-DISCOVERY/default",
+    "family": "ChibiOS",
+    "app": "NASA-OSAL-STM32F407-DISCOVERY",
+    "group": "upstream-demo",
+    "reference": "ChibiOS/demos/STM32/NASA-OSAL-STM32F407-DISCOVERY/build/ch.elf",
+    "sha256": "6d33dfd09429374fc0248458d42de8a897331e63b52eb8a2762ffd483d45b747",
+    "variant": "default",
+    "macros": {}
+  },
+  {
+    "id": "ChibiOS/RT-STM32G474RE-NUCLEO64-SB_HOST_STATIC/default",
+    "family": "ChibiOS",
+    "app": "RT-STM32G474RE-NUCLEO64-SB_HOST_STATIC",
+    "group": "upstream-demo",
+    "reference": "ChibiOS/demos/STM32/RT-STM32G474RE-NUCLEO64-SB_HOST_STATIC/build/ch.elf",
+    "sha256": "b7c4ead4636a1a741b5e5758587840e7b933ec48de20ec26c75dddc297f185c8",
+    "variant": "default",
+    "macros": {}
+  },
+  {
+    "id": "ChibiOS/RT-STM32G474RE-NUCLEO64-SB_HOST_DYNAMIC/default",
+    "family": "ChibiOS",
+    "app": "RT-STM32G474RE-NUCLEO64-SB_HOST_DYNAMIC",
+    "group": "upstream-demo",
+    "reference": "ChibiOS/demos/STM32/RT-STM32G474RE-NUCLEO64-SB_HOST_DYNAMIC/build/ch.elf",
+    "sha256": "a72693bb85bccd981e68d9581b5b2d366e2e6a25315e351e6728d370ef2ac541",
+    "variant": "default",
+    "macros": {}
+  },
+  {
+    "id": "ChibiOS/RT-STM32G474RE-DISCOVERY-DPOW1/default",
+    "family": "ChibiOS",
+    "app": "RT-STM32G474RE-DISCOVERY-DPOW1",
+    "group": "upstream-demo",
+    "reference": "ChibiOS/demos/STM32/RT-STM32G474RE-DISCOVERY-DPOW1/build/ch.elf",
+    "sha256": "b7cef3d8090c335b3c521a1186401240c6dc44b757cd64f4c8fe1ba9ea2bee19",
+    "variant": "default",
+    "macros": {}
+  },
+  {
+    "id": "ChibiOS/RT-STM32F469I-EVAL-SDP-CK1Z/default",
+    "family": "ChibiOS",
+    "app": "RT-STM32F469I-EVAL-SDP-CK1Z",
+    "group": "upstream-demo",
+    "reference": "ChibiOS/demos/STM32/RT-STM32F469I-EVAL-SDP-CK1Z/build/ch.elf",
+    "sha256": "61c74369f37d59641fcbee15d76adc102f034f1bc78f003f737930a7a5adeb95",
+    "variant": "default",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/AbortDelay/O0",
+    "family": "FreeRTOS",
+    "app": "AbortDelay",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O0/AbortDelay/app.elf",
+    "sha256": "dc273044db9484cbe2a4aae46ce4bf872507f847e28f53d61d11f056e4024659",
+    "variant": "O0",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/BlockQ/O0",
+    "family": "FreeRTOS",
+    "app": "BlockQ",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O0/BlockQ/app.elf",
+    "sha256": "c82ed787f1e9dbf21de38c8af180827a49a1a93cee238d88b4ff7c12cfd2add5",
+    "variant": "O0",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/EventGroupsDemo/O0",
+    "family": "FreeRTOS",
+    "app": "EventGroupsDemo",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O0/EventGroupsDemo/app.elf",
+    "sha256": "5363c2c0528eddd096c170b2a4ebfba3fe9f2f11a8f28171866b38e0d3bd481f",
+    "variant": "O0",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/GenQTest/O0",
+    "family": "FreeRTOS",
+    "app": "GenQTest",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O0/GenQTest/app.elf",
+    "sha256": "73c7618f28589527b6af37d83570e35a83cb7a2f6fafe8c42656aa9faebe2113",
+    "variant": "O0",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/IntSemTest/O0",
+    "family": "FreeRTOS",
+    "app": "IntSemTest",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O0/IntSemTest/app.elf",
+    "sha256": "0111a933ffc094fc633c90f3342a16e0c8679dc85cb59aed032c8fcd654272e9",
+    "variant": "O0",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/MessageBufferDemo/O0",
+    "family": "FreeRTOS",
+    "app": "MessageBufferDemo",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O0/MessageBufferDemo/app.elf",
+    "sha256": "69561afe15b283a879b7371ceaac937f3a022f6abc4f6bed97f1e30215893338",
+    "variant": "O0",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/PollQ/O0",
+    "family": "FreeRTOS",
+    "app": "PollQ",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O0/PollQ/app.elf",
+    "sha256": "4fc25230daba24301898efab78e8e3c3a9fb2c16db49061179cadad1e3004d11",
+    "variant": "O0",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/QPeek/O0",
+    "family": "FreeRTOS",
+    "app": "QPeek",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O0/QPeek/app.elf",
+    "sha256": "f9cbf3ff523f697944ad08217c85f5bc231eb969cc7d616d848ed6b646555797",
+    "variant": "O0",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/QueueOverwrite/O0",
+    "family": "FreeRTOS",
+    "app": "QueueOverwrite",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O0/QueueOverwrite/app.elf",
+    "sha256": "6c2d8d2190d1a4d8f92586b12875d4654d653faa90394cba0975a2da5bdbda05",
+    "variant": "O0",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/QueueSet/O0",
+    "family": "FreeRTOS",
+    "app": "QueueSet",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O0/QueueSet/app.elf",
+    "sha256": "61d447454fbb702d45f59aa9df7f1a3ced95e978c4fcfc98b48a4a950c11632a",
+    "variant": "O0",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/QueueSetPolling/O0",
+    "family": "FreeRTOS",
+    "app": "QueueSetPolling",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O0/QueueSetPolling/app.elf",
+    "sha256": "2d5a995d4f0810339b4befcccbbcb4d422a0119267aea4c70d7b54e79dd57013",
+    "variant": "O0",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/StaticAllocation/O0",
+    "family": "FreeRTOS",
+    "app": "StaticAllocation",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O0/StaticAllocation/app.elf",
+    "sha256": "5f957e9b0e5f7d31783b5de68892cf85054aa08cec52bc36cda95e7b43299f50",
+    "variant": "O0",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/StreamBufferDemo/O0",
+    "family": "FreeRTOS",
+    "app": "StreamBufferDemo",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O0/StreamBufferDemo/app.elf",
+    "sha256": "eda549f463c1056cbea558c570c686e16b35aca9b102ed6dab3b36f00f5e0871",
+    "variant": "O0",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/StreamBufferInterrupt/O0",
+    "family": "FreeRTOS",
+    "app": "StreamBufferInterrupt",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O0/StreamBufferInterrupt/app.elf",
+    "sha256": "3e3bcf8e5bfb8af1094c0719e375b8afce500122cb095cb354ad9f1fccbc5adc",
+    "variant": "O0",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/TaskNotify/O0",
+    "family": "FreeRTOS",
+    "app": "TaskNotify",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O0/TaskNotify/app.elf",
+    "sha256": "a071dfe3cf131c7eb8eec8891ef2f8e6f727d3dc0d3087c760fff77ec044dc86",
+    "variant": "O0",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/TaskNotifyArray/O0",
+    "family": "FreeRTOS",
+    "app": "TaskNotifyArray",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O0/TaskNotifyArray/app.elf",
+    "sha256": "b622f13f83e66a9a5d5cab49ca8abb9166a12d8d2dd7f81660222f98626b77b5",
+    "variant": "O0",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/TimerDemo/O0",
+    "family": "FreeRTOS",
+    "app": "TimerDemo",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O0/TimerDemo/app.elf",
+    "sha256": "139a6a1a31d72262fd7f2bddd782de293c9959e85804fd98df465adfec2116a4",
+    "variant": "O0",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/blocktim/O0",
+    "family": "FreeRTOS",
+    "app": "blocktim",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O0/blocktim/app.elf",
+    "sha256": "39c77ccef07f6e51ec180e93ea28e92fe805b96f25840b9eb20d9f70d340ba75",
+    "variant": "O0",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/countsem/O0",
+    "family": "FreeRTOS",
+    "app": "countsem",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O0/countsem/app.elf",
+    "sha256": "a1e3911386aad2c69f7102f388daa89cabc0817fcdf1bd64c67bba4660e775d6",
+    "variant": "O0",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/death/O0",
+    "family": "FreeRTOS",
+    "app": "death",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O0/death/app.elf",
+    "sha256": "800ea5732cdabd2b55dd512c67c0d6b8bed35f6274f2fc850de6e9cdcd0aad99",
+    "variant": "O0",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/dynamic/O0",
+    "family": "FreeRTOS",
+    "app": "dynamic",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O0/dynamic/app.elf",
+    "sha256": "b283e7b4a8a387645f95c5dd5ecffe6cbca77fe3131269a7eb7b6ecbf2f34c1a",
+    "variant": "O0",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/flop/O0",
+    "family": "FreeRTOS",
+    "app": "flop",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O0/flop/app.elf",
+    "sha256": "4b855e1a43fb2e99906682c7fc18e4832678a670a9eb1b6bc599e20ae0628ad0",
+    "variant": "O0",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/integer/O0",
+    "family": "FreeRTOS",
+    "app": "integer",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O0/integer/app.elf",
+    "sha256": "05580146355e4b3350e5f01d3fd167a1c5f0ac60a9680c13133cd5a329a2c41a",
+    "variant": "O0",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/recmutex/O0",
+    "family": "FreeRTOS",
+    "app": "recmutex",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O0/recmutex/app.elf",
+    "sha256": "ffabcf45cd2b574062521c5eb0a68a8a76cb08bc6f1d51c5062b26570dfdbf2e",
+    "variant": "O0",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/semtest/O0",
+    "family": "FreeRTOS",
+    "app": "semtest",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O0/semtest/app.elf",
+    "sha256": "ade16c650df3a9973431ec328eaf437000ec4d1a7d78d842062b4f2e652723b1",
+    "variant": "O0",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/sp_flop/O0",
+    "family": "FreeRTOS",
+    "app": "sp_flop",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O0/sp_flop/app.elf",
+    "sha256": "38266a814fcd03b6e14f31c1edaf76019f348ba4f16e93d734a23b41ec2520cb",
+    "variant": "O0",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/AbortDelay/O2",
+    "family": "FreeRTOS",
+    "app": "AbortDelay",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O2/AbortDelay/app.elf",
+    "sha256": "06db4cfb740b12b2a9a3a397566b25a838207f81cc061fb32df3bbe828998ae7",
+    "variant": "O2",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/BlockQ/O2",
+    "family": "FreeRTOS",
+    "app": "BlockQ",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O2/BlockQ/app.elf",
+    "sha256": "40be6015f25b91d20b5185a5d1dfa5d841a39dadbd6f941df7a2312be90d2b78",
+    "variant": "O2",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/EventGroupsDemo/O2",
+    "family": "FreeRTOS",
+    "app": "EventGroupsDemo",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O2/EventGroupsDemo/app.elf",
+    "sha256": "adbcf8786ccf08707c5d1e5963b2e3ebf688f6458eae2d5d3978cf74111fa136",
+    "variant": "O2",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/GenQTest/O2",
+    "family": "FreeRTOS",
+    "app": "GenQTest",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O2/GenQTest/app.elf",
+    "sha256": "e878f135e893a810fc2c9106a0f9f41f756b8f7a04029ee8ab0f85f2aeb8adf6",
+    "variant": "O2",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/IntSemTest/O2",
+    "family": "FreeRTOS",
+    "app": "IntSemTest",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O2/IntSemTest/app.elf",
+    "sha256": "e04f6aaba97a042b33d65c8e815b851aec732041730d740d7319e2ddd935f386",
+    "variant": "O2",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/MessageBufferDemo/O2",
+    "family": "FreeRTOS",
+    "app": "MessageBufferDemo",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O2/MessageBufferDemo/app.elf",
+    "sha256": "5f73d71a258aebafa9fd1a5a245f700bf6042395c9f60e533f935318d8877b1f",
+    "variant": "O2",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/PollQ/O2",
+    "family": "FreeRTOS",
+    "app": "PollQ",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O2/PollQ/app.elf",
+    "sha256": "151db371553e79a8d3108dcbf85a126ddbb358dcd4dab6f11de23748cb448978",
+    "variant": "O2",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/QPeek/O2",
+    "family": "FreeRTOS",
+    "app": "QPeek",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O2/QPeek/app.elf",
+    "sha256": "c8d726b81b271dee8f8dadfd3d5cf1183d52d99ff5d5dd4b6f724fa6b808401d",
+    "variant": "O2",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/QueueOverwrite/O2",
+    "family": "FreeRTOS",
+    "app": "QueueOverwrite",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O2/QueueOverwrite/app.elf",
+    "sha256": "8bc0f3a9a8ec4441f090d9d60e3ab24a9ddcf7887460a088df2518ef9f3dfeb1",
+    "variant": "O2",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/QueueSet/O2",
+    "family": "FreeRTOS",
+    "app": "QueueSet",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O2/QueueSet/app.elf",
+    "sha256": "c66f4d470e6d3f6d669fb2a2afe753598ca950a0f4b83c540532d310b3df92aa",
+    "variant": "O2",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/QueueSetPolling/O2",
+    "family": "FreeRTOS",
+    "app": "QueueSetPolling",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O2/QueueSetPolling/app.elf",
+    "sha256": "77cb26600d0abf5e02df0cf8ad19bc6bd30646c264d148865277043ecf86b263",
+    "variant": "O2",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/StaticAllocation/O2",
+    "family": "FreeRTOS",
+    "app": "StaticAllocation",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O2/StaticAllocation/app.elf",
+    "sha256": "a67fffaa0f5590637905dc1b3f3d9dc3b5ff121c830422d2b39ce45c2b44cbf3",
+    "variant": "O2",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/StreamBufferDemo/O2",
+    "family": "FreeRTOS",
+    "app": "StreamBufferDemo",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O2/StreamBufferDemo/app.elf",
+    "sha256": "583d6c3db55bb2a82beef6d5f2811b735075a8033adf99a04b00bc6fcb7b6d53",
+    "variant": "O2",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/StreamBufferInterrupt/O2",
+    "family": "FreeRTOS",
+    "app": "StreamBufferInterrupt",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O2/StreamBufferInterrupt/app.elf",
+    "sha256": "2c82bd4e1e02c77c9b0bc33989ba1b7afc19807efca63253729813626f08a69a",
+    "variant": "O2",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/TaskNotify/O2",
+    "family": "FreeRTOS",
+    "app": "TaskNotify",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O2/TaskNotify/app.elf",
+    "sha256": "e0d0e4196ecaffccbeddb2f5b7592a757d6ba4e9f0acc878d6956ae3b891ee65",
+    "variant": "O2",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/TaskNotifyArray/O2",
+    "family": "FreeRTOS",
+    "app": "TaskNotifyArray",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O2/TaskNotifyArray/app.elf",
+    "sha256": "970a15d4a8436088c2e5a1ed08eb70d6a270f7c2ea7624f91b3cb0048d17b8d5",
+    "variant": "O2",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/TimerDemo/O2",
+    "family": "FreeRTOS",
+    "app": "TimerDemo",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O2/TimerDemo/app.elf",
+    "sha256": "243ee069c693854f73dac9667429cc30bfeeaee6dc9188317f9ab225118a3258",
+    "variant": "O2",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/blocktim/O2",
+    "family": "FreeRTOS",
+    "app": "blocktim",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O2/blocktim/app.elf",
+    "sha256": "325c45ef94ede679920220dfc0b931ecd3e79a90e4f40f53003442f4df048aa9",
+    "variant": "O2",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/countsem/O2",
+    "family": "FreeRTOS",
+    "app": "countsem",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O2/countsem/app.elf",
+    "sha256": "5802507c3dbb6d7c3f490f98700425377d5ebfdce6ae1919e20f6974741954bc",
+    "variant": "O2",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/death/O2",
+    "family": "FreeRTOS",
+    "app": "death",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O2/death/app.elf",
+    "sha256": "73cb289e0c3963dca6f77a4e70461cdf959924a854b3c9a3197d75ed6ee1d825",
+    "variant": "O2",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/dynamic/O2",
+    "family": "FreeRTOS",
+    "app": "dynamic",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O2/dynamic/app.elf",
+    "sha256": "a188a904ce1d9a310b3eced75a1b14359b7c2e5750dcc028911df8af4666b005",
+    "variant": "O2",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/flop/O2",
+    "family": "FreeRTOS",
+    "app": "flop",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O2/flop/app.elf",
+    "sha256": "e7eadcceae9c7b35d95529aca50a7959a5e05f9c70a70c624ae64df692df348e",
+    "variant": "O2",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/integer/O2",
+    "family": "FreeRTOS",
+    "app": "integer",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O2/integer/app.elf",
+    "sha256": "f04586e9123eb15158229c661f50a49febd0ea8076b3c67adf03bb2b96fa587c",
+    "variant": "O2",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/recmutex/O2",
+    "family": "FreeRTOS",
+    "app": "recmutex",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O2/recmutex/app.elf",
+    "sha256": "edeab1b3ef143935efdab3b20a9af8a3520abe5f7b68fa046934aabb9c60efa8",
+    "variant": "O2",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/semtest/O2",
+    "family": "FreeRTOS",
+    "app": "semtest",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O2/semtest/app.elf",
+    "sha256": "5010b92736177ffa9a9680875531c38b4c0f8237bce55bfc55192d1cc09f8fac",
+    "variant": "O2",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/sp_flop/O2",
+    "family": "FreeRTOS",
+    "app": "sp_flop",
+    "group": "freertos-upstream",
+    "reference": "freertos-build/O2/sp_flop/app.elf",
+    "sha256": "8e0b241b84abd08e1b92121dc99d51da8b82febb2169e7fbeafdc4fa011e868b",
+    "variant": "O2",
+    "macros": {}
+  },
+  {
+    "id": "FreeRTOS/integer/O2-cfg1",
+    "family": "FreeRTOS",
+    "app": "integer",
+    "group": "configuration-controls",
+    "reference": "freertos-build/O2-cfg1/integer/app.elf",
+    "sha256": "052eebcb9b208c765f85b13d69ee6acb7f0b8ef33d0d7f690ebb8fbaf2bdc2b5",
+    "variant": "O2-cfg1",
+    "macros": {
+      "configMAX_PRIORITIES": 5,
+      "configUSE_16_BIT_TICKS": 1,
+      "configMAX_TASK_NAME_LEN": 8,
+      "configTOTAL_HEAP_SIZE": 49152,
+      "configUSE_TIMERS": 0,
+      "INCLUDE_xTimerPendFunctionCall": 0
+    }
+  },
+  {
+    "id": "FreeRTOS/BlockQ/O2-cfg1",
+    "family": "FreeRTOS",
+    "app": "BlockQ",
+    "group": "configuration-controls",
+    "reference": "freertos-build/O2-cfg1/BlockQ/app.elf",
+    "sha256": "04f67aa625d5b38409855df7a12809807c2216dc4d73edace89d0bf9036dd304",
+    "variant": "O2-cfg1",
+    "macros": {
+      "configMAX_PRIORITIES": 5,
+      "configUSE_16_BIT_TICKS": 1,
+      "configMAX_TASK_NAME_LEN": 8,
+      "configTOTAL_HEAP_SIZE": 49152,
+      "configUSE_TIMERS": 0,
+      "INCLUDE_xTimerPendFunctionCall": 0
+    }
+  },
+  {
+    "id": "FreeRTOS/integer/O2-cfg2",
+    "family": "FreeRTOS",
+    "app": "integer",
+    "group": "configuration-controls",
+    "reference": "freertos-build/O2-cfg2/integer/app.elf",
+    "sha256": "be7364e9249a5fd4321dbb92db0e6044926da7e4c40b0b1a57df451202ad86db",
+    "variant": "O2-cfg2",
+    "macros": {
+      "configMAX_PRIORITIES": 12,
+      "configUSE_16_BIT_TICKS": 0,
+      "configMAX_TASK_NAME_LEN": 20,
+      "configTOTAL_HEAP_SIZE": 81920,
+      "configUSE_TIMERS": 1,
+      "INCLUDE_xTimerPendFunctionCall": 1
+    }
+  },
+  {
+    "id": "FreeRTOS/BlockQ/O2-cfg2",
+    "family": "FreeRTOS",
+    "app": "BlockQ",
+    "group": "configuration-controls",
+    "reference": "freertos-build/O2-cfg2/BlockQ/app.elf",
+    "sha256": "1f1bc97c4ae6946e1ab95abb28c639de6510d6fa96169d24b3b380325f59f27d",
+    "variant": "O2-cfg2",
+    "macros": {
+      "configMAX_PRIORITIES": 12,
+      "configUSE_16_BIT_TICKS": 0,
+      "configMAX_TASK_NAME_LEN": 20,
+      "configTOTAL_HEAP_SIZE": 81920,
+      "configUSE_TIMERS": 1,
+      "INCLUDE_xTimerPendFunctionCall": 1
+    }
+  },
+  {
+    "id": "FreeRTOS/integer/O2-cfg3",
+    "family": "FreeRTOS",
+    "app": "integer",
+    "group": "configuration-controls",
+    "reference": "freertos-build/O2-cfg3/integer/app.elf",
+    "sha256": "30b838873463a697145fd5fbd69f67f7d60d6015ecae76f67b17f162f86cc688",
+    "variant": "O2-cfg3",
+    "macros": {
+      "configMAX_PRIORITIES": 16,
+      "configUSE_16_BIT_TICKS": 0,
+      "configMAX_TASK_NAME_LEN": 24,
+      "configTOTAL_HEAP_SIZE": 98304,
+      "configUSE_TIMERS": 0,
+      "INCLUDE_xTimerPendFunctionCall": 0
+    }
+  },
+  {
+    "id": "FreeRTOS/BlockQ/O2-cfg3",
+    "family": "FreeRTOS",
+    "app": "BlockQ",
+    "group": "configuration-controls",
+    "reference": "freertos-build/O2-cfg3/BlockQ/app.elf",
+    "sha256": "868301896d92abfac24f8189143400aaf071efa024911a41eade9598030a3cf0",
+    "variant": "O2-cfg3",
+    "macros": {
+      "configMAX_PRIORITIES": 16,
+      "configUSE_16_BIT_TICKS": 0,
+      "configMAX_TASK_NAME_LEN": 24,
+      "configTOTAL_HEAP_SIZE": 98304,
+      "configUSE_TIMERS": 0,
+      "INCLUDE_xTimerPendFunctionCall": 0
+    }
+  },
+  {
+    "id": "treb-compute",
+    "family": "FreeRTOS",
+    "app": "treb-compute",
+    "group": "trebuchet",
+    "reference": "tools/trebuchet/firmware",
+    "sha256": "0ece0a4941a34e01ef3c441da9f87f2d2e3d5167fb124e8e97ed2b5082b8d62c",
+    "variant": "O0"
+  },
+  {
+    "id": "treb-libbench",
+    "family": "FreeRTOS",
+    "app": "treb-libbench",
+    "group": "trebuchet",
+    "reference": "tools/trebuchet/firmware",
+    "sha256": "642a4242676968885a4bf2aeeb76c368ef2d8a0e2c0f3e057bdd01a868e2ae98",
+    "variant": "O0"
+  },
+  {
+    "id": "treb-algobench",
+    "family": "FreeRTOS",
+    "app": "treb-algobench",
+    "group": "trebuchet",
+    "reference": "tools/trebuchet/firmware",
+    "sha256": "59d04056a8ea78e899cf4848163f59061455c8486b4c4d7f406433714f2c8169",
+    "variant": "O0"
+  },
+  {
+    "id": "treb-fwbench",
+    "family": "FreeRTOS",
+    "app": "treb-fwbench",
+    "group": "trebuchet",
+    "reference": "tools/trebuchet/firmware",
+    "sha256": "a51a2f5e3d4e6e624172d353c0e04d27a7962bb2edc651b46bb0791517781792",
+    "variant": "O0"
+  },
+  {
+    "id": "treb-kernbench",
+    "family": "FreeRTOS",
+    "app": "treb-kernbench",
+    "group": "trebuchet",
+    "reference": "tools/trebuchet/firmware",
+    "sha256": "bb3018606f25c785e25aecfb07a7da08cd27eb54bc6c15b83d0504a60eaddf83",
+    "variant": "O0"
+  },
+  {
+    "id": "asset-tracker-template-v1.6.1-buffer-flash-thingy91x-nrf91.elf",
+    "family": "Zephyr",
+    "app": "nrf-asset-tracker",
+    "group": "vendor-release",
+    "reference": "https://github.com/nrfconnect/Asset-Tracker-Template/releases/download/v1.6.1/asset-tracker-template-v1.6.1-buffer-flash-thingy91x-nrf91.elf",
+    "sha256": "de9b6048dc1d44079c83380f9a2d9179e2b23633dec36b22b989ae731b7f8cac"
+  },
+  {
+    "id": "asset-tracker-template-v1.6.1-debug-thingy91x-nrf91.elf",
+    "family": "Zephyr",
+    "app": "nrf-asset-tracker",
+    "group": "vendor-release",
+    "reference": "https://github.com/nrfconnect/Asset-Tracker-Template/releases/download/v1.6.1/asset-tracker-template-v1.6.1-debug-thingy91x-nrf91.elf",
+    "sha256": "a5df6498fdbf87396dc74e0d360d7b3116406c1af50d2ea443531766b1cfc4f8"
+  },
+  {
+    "id": "asset-tracker-template-v1.6.1-ext-gnss-nrf9151dk-nrf91.elf",
+    "family": "Zephyr",
+    "app": "nrf-asset-tracker",
+    "group": "vendor-release",
+    "reference": "https://github.com/nrfconnect/Asset-Tracker-Template/releases/download/v1.6.1/asset-tracker-template-v1.6.1-ext-gnss-nrf9151dk-nrf91.elf",
+    "sha256": "85f8d35d5ff3eb1f1d9245d7d8a2ed430de89e3e6a29e9a48b46fb6c2912f2d6"
+  },
+  {
+    "id": "asset-tracker-template-v1.6.1-mtrace-nrf9151dk-nrf91.elf",
+    "family": "Zephyr",
+    "app": "nrf-asset-tracker",
+    "group": "vendor-release",
+    "reference": "https://github.com/nrfconnect/Asset-Tracker-Template/releases/download/v1.6.1/asset-tracker-template-v1.6.1-mtrace-nrf9151dk-nrf91.elf",
+    "sha256": "c91a5b76ba6ab8f850bb52999c173cfe54b945a50fd654fdb67d270b2bc14d2d"
+  },
+  {
+    "id": "asset-tracker-template-v1.6.1-mtrace-thingy91x-nrf91.elf",
+    "family": "Zephyr",
+    "app": "nrf-asset-tracker",
+    "group": "vendor-release",
+    "reference": "https://github.com/nrfconnect/Asset-Tracker-Template/releases/download/v1.6.1/asset-tracker-template-v1.6.1-mtrace-thingy91x-nrf91.elf",
+    "sha256": "ba8cbc22e6efc98e2b02e06ab12a793a73ca7fd946eb9c8c40e75ba1e094e8fa"
+  },
+  {
+    "id": "asset-tracker-template-v1.6.1-nrf9151dk-nrf91.elf",
+    "family": "Zephyr",
+    "app": "nrf-asset-tracker",
+    "group": "vendor-release",
+    "reference": "https://github.com/nrfconnect/Asset-Tracker-Template/releases/download/v1.6.1/asset-tracker-template-v1.6.1-nrf9151dk-nrf91.elf",
+    "sha256": "1480e4de4d3482c46300abed108c85c0b75e38cbd52c46ea39c8b4dd7709185e"
+  },
+  {
+    "id": "asset-tracker-template-v1.6.1-thingy91x-nrf91.elf",
+    "family": "Zephyr",
+    "app": "nrf-asset-tracker",
+    "group": "vendor-release",
+    "reference": "https://github.com/nrfconnect/Asset-Tracker-Template/releases/download/v1.6.1/asset-tracker-template-v1.6.1-thingy91x-nrf91.elf",
+    "sha256": "4e3aefea827b92a1fefcf509b27b5ac1df53ccd8572c8d5db0fdd1ae9b7b86a2"
+  },
+  {
+    "id": "flipper-z-f7-firmware-1.5.1.elf",
+    "family": "FreeRTOS",
+    "app": "flipper-firmware",
+    "group": "vendor-release",
+    "reference": "https://update.flipperzero.one/builds/firmware/1.5.1/flipper-z-f7-firmware-1.5.1.elf",
+    "sha256": "bded80d9a6e4ea6fcfc07ec8f386d7694dc808bb9968a32f7c0d32c984c3798d"
+  },
+  {
+    "id": "flipper-z-f7-updater-1.5.1.elf",
+    "family": "FreeRTOS",
+    "app": "flipper-updater",
+    "group": "vendor-release",
+    "reference": "https://update.flipperzero.one/builds/firmware/1.5.1/flipper-z-f7-updater-1.5.1.elf",
+    "sha256": "87b4668353ed9974a059f739a82101e627755704beabc7dc06cf2e9322d533b4"
+  },
+  {
+    "id": "flipper-z-f18-firmware-1.5.1.elf",
+    "family": "FreeRTOS",
+    "app": "flipper-firmware",
+    "group": "vendor-release",
+    "reference": "https://update.flipperzero.one/builds/firmware/1.5.1/flipper-z-f18-firmware-1.5.1.elf",
+    "sha256": "b287ba2c6997fe6b7dbe89b73d559cb587d1727288e9a4f67dc60eb7797a328a"
+  },
+  {
+    "id": "flipper-z-f18-updater-1.5.1.elf",
+    "family": "FreeRTOS",
+    "app": "flipper-updater",
+    "group": "vendor-release",
+    "reference": "https://update.flipperzero.one/builds/firmware/1.5.1/flipper-z-f18-updater-1.5.1.elf",
+    "sha256": "e672e3f3157c64cab25cf8df403d4fbbad801594df9905bbd0e47f980cf1d2d1"
+  },
+  {
+    "id": "fastdyn-chibios",
+    "family": "ChibiOS",
+    "app": "chibios-demo",
+    "group": "packaged-demo",
+    "reference": "docs/IntrospectionExamples.md",
+    "sha256": "d38fef15e455ee510fa5e69a3461f41cd5a33acd98ce64eca941b652f4a30a67"
+  },
+  {
+    "id": "fastdyn-nuttx",
+    "family": "NuttX",
+    "app": "nuttx-demo",
+    "group": "packaged-demo",
+    "reference": "docs/IntrospectionExamples.md",
+    "sha256": "7bd2f0143c1aa449549d74dbeaf2fb8c15c282d95cc375e2083c6146d25e7588"
+  },
+  {
+    "id": "fastdyn-rtthread",
+    "family": "RT-Thread",
+    "app": "rtthread-demo",
+    "group": "packaged-demo",
+    "reference": "docs/IntrospectionExamples.md",
+    "sha256": "7396518afe092043f2276bd637a4ca64ff749c8f84601a5e33394f4e3a2b83b9"
+  },
+  {
+    "id": "fastdyn-threadx",
+    "family": "ThreadX",
+    "app": "threadx-demo",
+    "group": "packaged-demo",
+    "reference": "docs/IntrospectionExamples.md",
+    "sha256": "09801c649c9bb360e32d14ad629d02fe576434acba96b3f603f121f9d734d4ad"
+  },
+  {
+    "id": "fastdyn-zephyr",
+    "family": "Zephyr",
+    "app": "zephyr-demo",
+    "group": "packaged-demo",
+    "reference": "docs/IntrospectionExamples.md",
+    "sha256": "63d1e82a5d81d7f79fd3095dfd1e2e5ad8abdbd27f6cfd518ae463b62f55e433"
+  },
+  {
+    "id": "fastdyn-f429",
+    "family": "FreeRTOS",
+    "app": "f429-blinky",
+    "group": "packaged-demo",
+    "reference": "tests/integration/README.md",
+    "sha256": "a463b5936af348e3f0da34dfb68ae879fe053b13d73784e97f3e8567664d8862"
+  },
+  {
+    "id": "fastdyn-rtosdemo",
+    "family": "FreeRTOS",
+    "app": "RTOSDemo",
+    "group": "packaged-demo",
+    "reference": "tests/integration/README.md",
+    "sha256": "53ca19e3ae4927d4a81d95420c57567484ca2a3375f0757ac0fd8ec7db4f0a04"
+  },
+  {
+    "id": "arducopter-heli_v462",
+    "family": "ChibiOS",
+    "app": "arducopter-heli",
+    "group": "flight",
+    "reference": "ArduPilot 4.x STM32/ChibiOS build profile",
+    "sha256": "2ed1e0ef0a74de195ebc82fa23935fb77a90d575163fcf83b097bb8528544d21"
+  },
+  {
+    "id": "arducopter_v462",
+    "family": "ChibiOS",
+    "app": "arducopter",
+    "group": "flight",
+    "reference": "ArduPilot 4.x STM32/ChibiOS build profile",
+    "sha256": "3fc6ee14e94f5f8b4133b06747145a8e40c7755940b9f87fdab1ad4323c0aa8c"
+  },
+  {
+    "id": "arducopter_v462_new",
+    "family": "ChibiOS",
+    "app": "arducopter",
+    "group": "flight",
+    "reference": "ArduPilot 4.x STM32/ChibiOS build profile",
+    "sha256": "96fc5ea94877a09a03d3d8bcf4b027eb21a48a808d820ea8a1d09ed21288ca00"
+  },
+  {
+    "id": "arduplane_v462",
+    "family": "ChibiOS",
+    "app": "arduplane",
+    "group": "flight",
+    "reference": "ArduPilot 4.x STM32/ChibiOS build profile",
+    "sha256": "407837b0eec10986d65b01f7e145907eb7558f9e2f450f1a1682c539e41409a9"
+  },
+  {
+    "id": "ardurover",
+    "family": "ChibiOS",
+    "app": "ardurover",
+    "group": "flight",
+    "reference": "ArduPilot 4.x STM32/ChibiOS build profile",
+    "sha256": "c79b947d955317e41238ac1506f07d308cd4adc79b6e1fa58beb569685c24356"
+  },
+  {
+    "id": "ardurover_v422",
+    "family": "ChibiOS",
+    "app": "ardurover",
+    "group": "flight",
+    "reference": "ArduPilot 4.x STM32/ChibiOS build profile",
+    "sha256": "1de98a18b8884bca57efef3ae22a08024449531efd3d67fcb089e7724f40260c"
+  },
+  {
+    "id": "ardurover_v462",
+    "family": "ChibiOS",
+    "app": "ardurover",
+    "group": "flight",
+    "reference": "ArduPilot 4.x STM32/ChibiOS build profile",
+    "sha256": "ba427fd49e40b32976db5efad8d59ce71c1d893acabfabf4d8f2ed516a4d9fc2"
+  },
+  {
+    "id": "ardurover_v462_lidar",
+    "family": "ChibiOS",
+    "app": "ardurover",
+    "group": "flight",
+    "reference": "ArduPilot 4.x STM32/ChibiOS build profile",
+    "sha256": "f7800117c3fcb3383171c82e151e3fd841c9c634cd8cc171894a1127fd39edf1"
+  },
+  {
+    "id": "ardurover_v462_lidar_OA_disabled",
+    "family": "ChibiOS",
+    "app": "ardurover",
+    "group": "flight",
+    "reference": "ArduPilot 4.x STM32/ChibiOS build profile",
+    "sha256": "66d7d1c5f389005e106d2d8ce31b5d5c26e80a7f371c632e5020de0b231c36cf"
+  },
+  {
+    "id": "ardusub_v457",
+    "family": "ChibiOS",
+    "app": "ardusub",
+    "group": "flight",
+    "reference": "ArduPilot 4.x STM32/ChibiOS build profile",
+    "sha256": "86e9614a57744f624eea4a05f84e56ecec45032fe7382c56c27faacae3ce7906"
+  },
+  {
+    "id": "px4_fmu-v6c_default.elf",
+    "family": "NuttX",
+    "app": "px4-v6c",
+    "group": "flight",
+    "reference": "PX4 FMUv6C NuttX build profile",
+    "sha256": "e6ed5d1860c61febecf520a3809741bbcfb4dcc14294338dc570f16ca07fc010"
+  },
+  {
+    "id": "px4_fmu-v6c_v1.13.3.elf",
+    "family": "NuttX",
+    "app": "px4-v6c",
+    "group": "flight",
+    "reference": "PX4 FMUv6C NuttX build profile",
+    "sha256": "13a586afee26bc1eddb2f79b358b37fc6a4f51742022a624957c6fd59e63c225"
+  },
+  {
+    "id": "px4_fmu-v6c_v1.14.4.elf",
+    "family": "NuttX",
+    "app": "px4-v6c",
+    "group": "flight",
+    "reference": "PX4 FMUv6C NuttX build profile",
+    "sha256": "3b750a854e49b9c43e3aac6ef6c9418c8ccbcb8f3eec61511214df191ff23651"
+  },
+  {
+    "id": "px4_fmu-v6c_v1.15.4.elf",
+    "family": "NuttX",
+    "app": "px4-v6c",
+    "group": "flight",
+    "reference": "PX4 FMUv6C NuttX build profile",
+    "sha256": "c573588b9e837d60c214c5275441cbe0c1c072b6d92dd193ff3c3331ccc9ab26"
+  },
+  {
+    "id": "px4_fmu-v6c_v1.16.2.elf",
+    "family": "NuttX",
+    "app": "px4-v6c",
+    "group": "flight",
+    "reference": "PX4 FMUv6C NuttX build profile",
+    "sha256": "7b3b228423251cb541c89ef5fe78ab54fa1301d7867cc325dc826f5763932e3c"
+  },
+  {
+    "id": "idle_firmware_max78000",
+    "family": null,
+    "app": "interrupt-server",
+    "group": "bare-metal",
+    "reference": "tests/idle_firmwares/README.md",
+    "sha256": "44890d04d403a7f7734f04a7cc260b3db5534b51e3e8e09405db940e13fd7ef6"
+  },
+  {
+    "id": "idlefirmware_f103",
+    "family": null,
+    "app": "interrupt-server",
+    "group": "bare-metal",
+    "reference": "tests/idle_firmwares/README.md",
+    "sha256": "1432b9f6fb7dcefd0d382daf76b12b0556d7d8dd33380134621c54c4a6e557ff"
+  },
+  {
+    "id": "idlefirmware_f429",
+    "family": null,
+    "app": "interrupt-server",
+    "group": "bare-metal",
+    "reference": "tests/idle_firmwares/README.md",
+    "sha256": "9945ebc6bdfa44c795d251a6652fa5b706db90844b82cade9d1c297a689625f8"
+  },
+  {
+    "id": "idlefirmware_f769",
+    "family": null,
+    "app": "interrupt-server",
+    "group": "bare-metal",
+    "reference": "tests/idle_firmwares/README.md",
+    "sha256": "0709014745c714991a439126b98c325056792ee30e6ef36012dd476a2c6aef71"
+  },
+  {
+    "id": "idlefirmware_h7",
+    "family": null,
+    "app": "interrupt-server",
+    "group": "bare-metal",
+    "reference": "tests/idle_firmwares/README.md",
+    "sha256": "5cb0c5d5a19964c6ca2bcb1413989c9f8ef16411d8619d588b252ef4c9f49869"
+  }
+]

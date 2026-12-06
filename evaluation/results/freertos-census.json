@@ -1,0 +1,5161 @@
+{
+  "boundary": "entry to xPortStartScheduler; all guest vCPUs halted; one Cortex-M3 CPU",
+  "inference": "standalone inspect_firmware(use_dwarf=False), static sites; named linked ELF",
+  "validation": "DWARF typed GDB traversal and kernel task-count invariant",
+  "cpu": "cortex-m3",
+  "machine": "mps2-an385",
+  "summary": {
+    "images": 58,
+    "completed": 58,
+    "matching_count": 50,
+    "exact_multiset": 0,
+    "reported_complete_name_priority_pairs": 192,
+    "matched_name_priority_pairs": 176,
+    "summed_live_tasks": 293
+  },
+  "images": [
+    {
+      "app": "AbortDelay",
+      "variant": "O0",
+      "sha256": "dc273044db9484cbe2a4aae46ce4bf872507f847e28f53d61d11f056e4024659",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 16648,
+        "uxCurrentNumberOfTasks": 4,
+        "selected_tcb": 536873584,
+        "live_task_count": 4,
+        "tasks": [
+          {
+            "tcb": 536872960,
+            "name": "AbtCtrl",
+            "current_priority": 6,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536873584,
+            "name": "AbtBlk",
+            "current_priority": 7,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536974864,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975468,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 4
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 280,
+          "name": null,
+          "priority": 6
+        },
+        {
+          "site": 302,
+          "name": null,
+          "priority": 7
+        },
+        {
+          "site": 4026,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 13058,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 4,
+        "complete_site_name_priorities": 1,
+        "live_tasks": 4,
+        "matched_name_priority_pairs": 1,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "BlockQ",
+      "variant": "O0",
+      "sha256": "c82ed787f1e9dbf21de38c8af180827a49a1a93cee238d88b4ff7c12cfd2add5",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 9996,
+        "uxCurrentNumberOfTasks": 8,
+        "selected_tcb": 536975272,
+        "live_task_count": 8,
+        "tasks": [
+          {
+            "tcb": 536872896,
+            "name": "QConsB1",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536873520,
+            "name": "QProdB2",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874280,
+            "name": "QConsB3",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874904,
+            "name": "QProdB4",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536875672,
+            "name": "QProdB5",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536876296,
+            "name": "QConsB6",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536974668,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975272,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 8
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 362,
+          "name": "QConsB1",
+          "priority": null
+        },
+        {
+          "site": 382,
+          "name": "QProdB2",
+          "priority": 0
+        },
+        {
+          "site": 466,
+          "name": "QConsB3",
+          "priority": 0
+        },
+        {
+          "site": 486,
+          "name": "QProdB4",
+          "priority": null
+        },
+        {
+          "site": 570,
+          "name": "QProdB5",
+          "priority": 0
+        },
+        {
+          "site": 590,
+          "name": "QConsB6",
+          "priority": 0
+        },
+        {
+          "site": 1902,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 7666,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 8,
+        "complete_site_name_priorities": 5,
+        "live_tasks": 8,
+        "matched_name_priority_pairs": 5,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "EventGroupsDemo",
+      "variant": "O0",
+      "sha256": "5363c2c0528eddd096c170b2a4ebfba3fe9f2f11a8f28171866b38e0d3bd481f",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 13820,
+        "uxCurrentNumberOfTasks": 6,
+        "selected_tcb": 536975280,
+        "live_task_count": 6,
+        "tasks": [
+          {
+            "tcb": 536872768,
+            "name": "WaitO",
+            "current_priority": 1,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536873392,
+            "name": "SetB",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874016,
+            "name": "Rndv",
+            "current_priority": 1,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874640,
+            "name": "Rndv",
+            "current_priority": 1,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536974676,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975280,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 6
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 278,
+          "name": "WaitO",
+          "priority": 1
+        },
+        {
+          "site": 298,
+          "name": "SetB",
+          "priority": 0
+        },
+        {
+          "site": 318,
+          "name": "Rndv",
+          "priority": 1
+        },
+        {
+          "site": 338,
+          "name": "Rndv",
+          "priority": 1
+        },
+        {
+          "site": 4738,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 10510,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 6,
+        "complete_site_name_priorities": 5,
+        "live_tasks": 6,
+        "matched_name_priority_pairs": 5,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "GenQTest",
+      "variant": "O0",
+      "sha256": "73c7618f28589527b6af37d83570e35a83cb7a2f6fafe8c42656aa9faebe2113",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 15156,
+        "uxCurrentNumberOfTasks": 7,
+        "selected_tcb": 536975292,
+        "live_task_count": 7,
+        "tasks": [
+          {
+            "tcb": 536872888,
+            "name": "GenQ",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536873600,
+            "name": "MuLow",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874224,
+            "name": "MuMed",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874848,
+            "name": "MuHigh",
+            "current_priority": 3,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536875472,
+            "name": "MuHigh2",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536974688,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975292,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 7
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 306,
+          "name": "GenQ",
+          "priority": null
+        },
+        {
+          "site": 348,
+          "name": "MuLow",
+          "priority": 0
+        },
+        {
+          "site": 368,
+          "name": "MuMed",
+          "priority": 2
+        },
+        {
+          "site": 388,
+          "name": "MuHigh",
+          "priority": 3
+        },
+        {
+          "site": 408,
+          "name": "MuHigh2",
+          "priority": 2
+        },
+        {
+          "site": 5034,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 12826,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 7,
+        "complete_site_name_priorities": 5,
+        "live_tasks": 7,
+        "matched_name_priority_pairs": 5,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "IntSemTest",
+      "variant": "O0",
+      "sha256": "0111a933ffc094fc633c90f3342a16e0c8679dc85cb59aed032c8fcd654272e9",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 13120,
+        "uxCurrentNumberOfTasks": 5,
+        "selected_tcb": 536975292,
+        "live_task_count": 5,
+        "tasks": [
+          {
+            "tcb": 536873048,
+            "name": "IntMuS",
+            "current_priority": 1,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536873672,
+            "name": "IntMuM",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874296,
+            "name": "IntCnt",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536974688,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975292,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 5
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 316,
+          "name": "IntMuS",
+          "priority": 1
+        },
+        {
+          "site": 336,
+          "name": "IntMuM",
+          "priority": 0
+        },
+        {
+          "site": 356,
+          "name": "IntCnt",
+          "priority": 0
+        },
+        {
+          "site": 3602,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 10790,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 5,
+        "complete_site_name_priorities": 4,
+        "live_tasks": 5,
+        "matched_name_priority_pairs": 4,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "MessageBufferDemo",
+      "variant": "O0",
+      "sha256": "69561afe15b283a879b7371ceaac937f3a022f6abc4f6bed97f1e30215893338",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 15276,
+        "uxCurrentNumberOfTasks": 10,
+        "selected_tcb": 536975472,
+        "live_task_count": 10,
+        "tasks": [
+          {
+            "tcb": 536873984,
+            "name": "1EchoServer",
+            "current_priority": 1,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536875632,
+            "name": "2EchoServer",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536876864,
+            "name": "NonBlkRx",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536878000,
+            "name": "NonBlkTx",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536879648,
+            "name": "1Sender",
+            "current_priority": 1,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536881296,
+            "name": "2Sender",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536881992,
+            "name": "mbsanity1",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536882616,
+            "name": "mbsanity2",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536974868,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975472,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 10
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 294,
+          "name": "1EchoServer",
+          "priority": 1
+        },
+        {
+          "site": 316,
+          "name": "2EchoServer",
+          "priority": 0
+        },
+        {
+          "site": 354,
+          "name": "NonBlkRx",
+          "priority": 0
+        },
+        {
+          "site": 374,
+          "name": "NonBlkTx",
+          "priority": 0
+        },
+        {
+          "site": 396,
+          "name": "1Sender",
+          "priority": 1
+        },
+        {
+          "site": 418,
+          "name": "2Sender",
+          "priority": 0
+        },
+        {
+          "site": 460,
+          "name": "mbsanity1",
+          "priority": 0
+        },
+        {
+          "site": 480,
+          "name": "mbsanity2",
+          "priority": 0
+        },
+        {
+          "site": 1670,
+          "name": "MsgReceiver",
+          "priority": 1
+        },
+        {
+          "site": 1694,
+          "name": "MsgReceiver",
+          "priority": 0
+        },
+        {
+          "site": 2286,
+          "name": "EchoClient",
+          "priority": 1
+        },
+        {
+          "site": 2318,
+          "name": "EchoClient",
+          "priority": 0
+        },
+        {
+          "site": 4138,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 10802,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 14,
+        "complete_site_name_priorities": 13,
+        "live_tasks": 10,
+        "matched_name_priority_pairs": 9,
+        "count_equal": false,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "PollQ",
+      "variant": "O0",
+      "sha256": "4fc25230daba24301898efab78e8e3c3a9fb2c16db49061179cadad1e3004d11",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 9856,
+        "uxCurrentNumberOfTasks": 4,
+        "selected_tcb": 536975268,
+        "live_task_count": 4,
+        "tasks": [
+          {
+            "tcb": 536872864,
+            "name": "QConsNB",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536873488,
+            "name": "QProdNB",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536974664,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975268,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 4
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 316,
+          "name": "QConsNB",
+          "priority": null
+        },
+        {
+          "site": 336,
+          "name": "QProdNB",
+          "priority": null
+        },
+        {
+          "site": 1730,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 7526,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 4,
+        "complete_site_name_priorities": 1,
+        "live_tasks": 4,
+        "matched_name_priority_pairs": 1,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "QPeek",
+      "variant": "O0",
+      "sha256": "f9cbf3ff523f697944ad08217c85f5bc231eb969cc7d616d848ed6b646555797",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 11496,
+        "uxCurrentNumberOfTasks": 6,
+        "selected_tcb": 536975276,
+        "live_task_count": 6,
+        "tasks": [
+          {
+            "tcb": 536872872,
+            "name": "PeekL",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536873496,
+            "name": "PeekM",
+            "current_priority": 1,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874120,
+            "name": "PeekH1",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874744,
+            "name": "PeekH2",
+            "current_priority": 3,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536974672,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975276,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 6
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 304,
+          "name": "PeekL",
+          "priority": 0
+        },
+        {
+          "site": 324,
+          "name": "PeekM",
+          "priority": 1
+        },
+        {
+          "site": 344,
+          "name": "PeekH1",
+          "priority": 2
+        },
+        {
+          "site": 364,
+          "name": "PeekH2",
+          "priority": 3
+        },
+        {
+          "site": 2970,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 9166,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 6,
+        "complete_site_name_priorities": 5,
+        "live_tasks": 6,
+        "matched_name_priority_pairs": 5,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "QueueOverwrite",
+      "variant": "O0",
+      "sha256": "6c2d8d2190d1a4d8f92586b12875d4654d653faa90394cba0975a2da5bdbda05",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 10044,
+        "uxCurrentNumberOfTasks": 3,
+        "selected_tcb": 536975264,
+        "live_task_count": 3,
+        "tasks": [
+          {
+            "tcb": 536872840,
+            "name": "QOver",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536974660,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975264,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 3
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 300,
+          "name": "QOver",
+          "priority": null
+        },
+        {
+          "site": 1590,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 7714,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 3,
+        "complete_site_name_priorities": 1,
+        "live_tasks": 3,
+        "matched_name_priority_pairs": 1,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "QueueSet",
+      "variant": "O0",
+      "sha256": "61d447454fbb702d45f59aa9df7f1a3ced95e978c4fcfc98b48a4a950c11632a",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 14348,
+        "uxCurrentNumberOfTasks": 4,
+        "selected_tcb": 536975324,
+        "live_task_count": 4,
+        "tasks": [
+          {
+            "tcb": 536872816,
+            "name": "SetTx",
+            "current_priority": 1,
+            "state_list": "xSuspendedTaskList"
+          },
+          {
+            "tcb": 536873440,
+            "name": "SetRx",
+            "current_priority": 1,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536974720,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975324,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 3,
+          "xSuspendedTaskList": 1
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 278,
+          "name": "SetTx",
+          "priority": 1
+        },
+        {
+          "site": 308,
+          "name": "SetRx",
+          "priority": 1
+        },
+        {
+          "site": 5218,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 12018,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 4,
+        "complete_site_name_priorities": 3,
+        "live_tasks": 4,
+        "matched_name_priority_pairs": 3,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "QueueSetPolling",
+      "variant": "O0",
+      "sha256": "2d5a995d4f0810339b4befcccbbcb4d422a0119267aea4c70d7b54e79dd57013",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 9340,
+        "uxCurrentNumberOfTasks": 3,
+        "selected_tcb": 536975276,
+        "live_task_count": 3,
+        "tasks": [
+          {
+            "tcb": 536873024,
+            "name": "SetPoll",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536974672,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975276,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 3
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 338,
+          "name": "SetPoll",
+          "priority": 0
+        },
+        {
+          "site": 1534,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 7010,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 3,
+        "complete_site_name_priorities": 2,
+        "live_tasks": 3,
+        "matched_name_priority_pairs": 2,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "StaticAllocation",
+      "variant": "O0",
+      "sha256": "5f957e9b0e5f7d31783b5de68892cf85054aa08cec52bc36cda95e7b43299f50",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 15620,
+        "uxCurrentNumberOfTasks": 3,
+        "selected_tcb": 536977012,
+        "live_task_count": 3,
+        "tasks": [
+          {
+            "tcb": 536871340,
+            "name": "StatCreate",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536976408,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536977012,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 3
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 284,
+          "name": "StatCreate",
+          "priority": 2
+        },
+        {
+          "site": 1350,
+          "name": "Static",
+          "priority": null
+        },
+        {
+          "site": 1432,
+          "name": "Static",
+          "priority": null
+        },
+        {
+          "site": 4530,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 12462,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 5,
+        "complete_site_name_priorities": 2,
+        "live_tasks": 3,
+        "matched_name_priority_pairs": 2,
+        "count_equal": false,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "StreamBufferDemo",
+      "variant": "O0",
+      "sha256": "eda549f463c1056cbea558c570c686e16b35aca9b102ed6dab3b36f00f5e0871",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 18212,
+        "uxCurrentNumberOfTasks": 9,
+        "selected_tcb": 536876024,
+        "live_task_count": 9,
+        "tasks": [
+          {
+            "tcb": 536873192,
+            "name": "1StrEchoSer",
+            "current_priority": 1,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874072,
+            "name": "2StrEchoSer",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874776,
+            "name": "StrNonBlkRx",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536875400,
+            "name": "StrNonBlkTx",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536876024,
+            "name": "StrTrig",
+            "current_priority": 8,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536876904,
+            "name": "Str1Sender",
+            "current_priority": 1,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536877784,
+            "name": "Str2Sender",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536974844,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975448,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 9
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 278,
+          "name": "1StrEchoServer",
+          "priority": 1
+        },
+        {
+          "site": 298,
+          "name": "2StrEchoServer",
+          "priority": 0
+        },
+        {
+          "site": 336,
+          "name": "StrNonBlkRx",
+          "priority": 0
+        },
+        {
+          "site": 356,
+          "name": "StrNonBlkTx",
+          "priority": 0
+        },
+        {
+          "site": 376,
+          "name": "StrTrig",
+          "priority": 8
+        },
+        {
+          "site": 396,
+          "name": "Str1Sender",
+          "priority": 1
+        },
+        {
+          "site": 416,
+          "name": "Str2Sender",
+          "priority": 0
+        },
+        {
+          "site": 4058,
+          "name": "StrReceiver",
+          "priority": 1
+        },
+        {
+          "site": 4080,
+          "name": "StrReceiver",
+          "priority": 0
+        },
+        {
+          "site": 4954,
+          "name": "EchoClient",
+          "priority": 1
+        },
+        {
+          "site": 4986,
+          "name": "EchoClient",
+          "priority": 0
+        },
+        {
+          "site": 7006,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 13670,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 13,
+        "complete_site_name_priorities": 12,
+        "live_tasks": 9,
+        "matched_name_priority_pairs": 8,
+        "count_equal": false,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "StreamBufferInterrupt",
+      "variant": "O0",
+      "sha256": "3e3bcf8e5bfb8af1094c0719e375b8afce500122cb095cb354ad9f1fccbc5adc",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 10672,
+        "uxCurrentNumberOfTasks": 3,
+        "selected_tcb": 536975272,
+        "live_task_count": 3,
+        "tasks": [
+          {
+            "tcb": 536872912,
+            "name": "StrIntRx",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536974668,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975272,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 3
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 300,
+          "name": "StrIntRx",
+          "priority": 2
+        },
+        {
+          "site": 1562,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 7602,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 3,
+        "complete_site_name_priorities": 2,
+        "live_tasks": 3,
+        "matched_name_priority_pairs": 2,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "TaskNotify",
+      "variant": "O0",
+      "sha256": "a071dfe3cf131c7eb8eec8891ef2f8e6f727d3dc0d3087c760fff77ec044dc86",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 13320,
+        "uxCurrentNumberOfTasks": 3,
+        "selected_tcb": 536975292,
+        "live_task_count": 3,
+        "tasks": [
+          {
+            "tcb": 536872784,
+            "name": "Notified",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536974688,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975292,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 3
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 278,
+          "name": "Notified",
+          "priority": 0
+        },
+        {
+          "site": 3986,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 10718,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 3,
+        "complete_site_name_priorities": 2,
+        "live_tasks": 3,
+        "matched_name_priority_pairs": 2,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "TaskNotifyArray",
+      "variant": "O0",
+      "sha256": "b622f13f83e66a9a5d5cab49ca8abb9166a12d8d2dd7f81660222f98626b77b5",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 15032,
+        "uxCurrentNumberOfTasks": 3,
+        "selected_tcb": 536975296,
+        "live_task_count": 3,
+        "tasks": [
+          {
+            "tcb": 536872880,
+            "name": "ArrayNotifi",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536974692,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975296,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 3
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 330,
+          "name": "ArrayNotified",
+          "priority": 0
+        },
+        {
+          "site": 5518,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 12430,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 3,
+        "complete_site_name_priorities": 2,
+        "live_tasks": 3,
+        "matched_name_priority_pairs": 2,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "TimerDemo",
+      "variant": "O0",
+      "sha256": "139a6a1a31d72262fd7f2bddd782de293c9959e85804fd98df465adfec2116a4",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 12912,
+        "uxCurrentNumberOfTasks": 3,
+        "selected_tcb": 536975412,
+        "live_task_count": 3,
+        "tasks": [
+          {
+            "tcb": 536874008,
+            "name": "Tmr Tst",
+            "current_priority": 4,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536974808,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975412,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 3
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 318,
+          "name": "Tmr Tst",
+          "priority": 4
+        },
+        {
+          "site": 4366,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 10110,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 3,
+        "complete_site_name_priorities": 2,
+        "live_tasks": 3,
+        "matched_name_priority_pairs": 2,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "blocktim",
+      "variant": "O0",
+      "sha256": "39c77ccef07f6e51ec180e93ea28e92fe805b96f25840b9eb20d9f70d340ba75",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 12212,
+        "uxCurrentNumberOfTasks": 4,
+        "selected_tcb": 536872872,
+        "live_task_count": 4,
+        "tasks": [
+          {
+            "tcb": 536872872,
+            "name": "BTest1",
+            "current_priority": 6,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536873496,
+            "name": "BTest2",
+            "current_priority": 5,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536974676,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975280,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 4
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 314,
+          "name": "BTest1",
+          "priority": 6
+        },
+        {
+          "site": 334,
+          "name": "BTest2",
+          "priority": 5
+        },
+        {
+          "site": 4046,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 9882,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 4,
+        "complete_site_name_priorities": 3,
+        "live_tasks": 4,
+        "matched_name_priority_pairs": 3,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "countsem",
+      "variant": "O0",
+      "sha256": "a1e3911386aad2c69f7102f388daa89cabc0817fcdf1bd64c67bba4660e775d6",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 11092,
+        "uxCurrentNumberOfTasks": 4,
+        "selected_tcb": 536975284,
+        "live_task_count": 4,
+        "tasks": [
+          {
+            "tcb": 536872952,
+            "name": "CNT1",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536873576,
+            "name": "CNT2",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536974680,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975284,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 4
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 370,
+          "name": "CNT1",
+          "priority": 0
+        },
+        {
+          "site": 390,
+          "name": "CNT2",
+          "priority": 0
+        },
+        {
+          "site": 1822,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 8762,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 4,
+        "complete_site_name_priorities": 3,
+        "live_tasks": 4,
+        "matched_name_priority_pairs": 3,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "death",
+      "variant": "O0",
+      "sha256": "800ea5732cdabd2b55dd512c67c0d6b8bed35f6274f2fc850de6e9cdcd0aad99",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 9576,
+        "uxCurrentNumberOfTasks": 3,
+        "selected_tcb": 536975268,
+        "live_task_count": 3,
+        "tasks": [
+          {
+            "tcb": 536873000,
+            "name": "CREATOR",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536974664,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975268,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 3
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 280,
+          "name": "CREATOR",
+          "priority": null
+        },
+        {
+          "site": 446,
+          "name": "SUICID1",
+          "priority": null
+        },
+        {
+          "site": 466,
+          "name": "SUICID2",
+          "priority": null
+        },
+        {
+          "site": 1986,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 7246,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 5,
+        "complete_site_name_priorities": 1,
+        "live_tasks": 3,
+        "matched_name_priority_pairs": 1,
+        "count_equal": false,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "dynamic",
+      "variant": "O0",
+      "sha256": "b283e7b4a8a387645f95c5dd5ecffe6cbca77fe3131269a7eb7b6ecbf2f34c1a",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 11332,
+        "uxCurrentNumberOfTasks": 7,
+        "selected_tcb": 536975292,
+        "live_task_count": 7,
+        "tasks": [
+          {
+            "tcb": 536872872,
+            "name": "CNT_INC",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536873496,
+            "name": "LIM_INC",
+            "current_priority": 1,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874120,
+            "name": "C_CTRL",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874744,
+            "name": "SUSP_TX",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536875368,
+            "name": "SUSP_RX",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536974688,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975292,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 7
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 314,
+          "name": "CNT_INC",
+          "priority": 0
+        },
+        {
+          "site": 334,
+          "name": "LIM_INC",
+          "priority": 1
+        },
+        {
+          "site": 354,
+          "name": "C_CTRL",
+          "priority": 0
+        },
+        {
+          "site": 374,
+          "name": "SUSP_TX",
+          "priority": 0
+        },
+        {
+          "site": 394,
+          "name": "SUSP_RX",
+          "priority": 0
+        },
+        {
+          "site": 3166,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 9002,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 7,
+        "complete_site_name_priorities": 6,
+        "live_tasks": 7,
+        "matched_name_priority_pairs": 6,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "flop",
+      "variant": "O0",
+      "sha256": "4b855e1a43fb2e99906682c7fc18e4832678a670a9eb1b6bc599e20ae0628ad0",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 10020,
+        "uxCurrentNumberOfTasks": 6,
+        "selected_tcb": 536975264,
+        "live_task_count": 6,
+        "tasks": [
+          {
+            "tcb": 536872752,
+            "name": "Math1",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536873376,
+            "name": "Math2",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874000,
+            "name": "Math3",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874624,
+            "name": "Math4",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536974660,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975264,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 6
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 280,
+          "name": "Math1",
+          "priority": null
+        },
+        {
+          "site": 300,
+          "name": "Math2",
+          "priority": null
+        },
+        {
+          "site": 320,
+          "name": "Math3",
+          "priority": null
+        },
+        {
+          "site": 340,
+          "name": "Math4",
+          "priority": null
+        },
+        {
+          "site": 2502,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 7690,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 6,
+        "complete_site_name_priorities": 1,
+        "live_tasks": 6,
+        "matched_name_priority_pairs": 1,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "integer",
+      "variant": "O0",
+      "sha256": "05580146355e4b3350e5f01d3fd167a1c5f0ac60a9680c13133cd5a329a2c41a",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 9028,
+        "uxCurrentNumberOfTasks": 3,
+        "selected_tcb": 536975260,
+        "live_task_count": 3,
+        "tasks": [
+          {
+            "tcb": 536872752,
+            "name": "IntMath",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536974656,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975260,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 3
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 296,
+          "name": "IntMath",
+          "priority": null
+        },
+        {
+          "site": 1510,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 6698,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 3,
+        "complete_site_name_priorities": 1,
+        "live_tasks": 3,
+        "matched_name_priority_pairs": 1,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "recmutex",
+      "variant": "O0",
+      "sha256": "ffabcf45cd2b574062521c5eb0a68a8a76cb08bc6f1d51c5062b26570dfdbf2e",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 12236,
+        "uxCurrentNumberOfTasks": 5,
+        "selected_tcb": 536975292,
+        "live_task_count": 5,
+        "tasks": [
+          {
+            "tcb": 536872872,
+            "name": "Rec1",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536873496,
+            "name": "Rec2",
+            "current_priority": 1,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874120,
+            "name": "Rec3",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536974688,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975292,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 5
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 310,
+          "name": "Rec1",
+          "priority": 2
+        },
+        {
+          "site": 330,
+          "name": "Rec2",
+          "priority": 1
+        },
+        {
+          "site": 350,
+          "name": "Rec3",
+          "priority": 0
+        },
+        {
+          "site": 2674,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 9906,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 5,
+        "complete_site_name_priorities": 4,
+        "live_tasks": 5,
+        "matched_name_priority_pairs": 4,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "semtest",
+      "variant": "O0",
+      "sha256": "ade16c650df3a9973431ec328eaf437000ec4d1a7d78d842062b4f2e652723b1",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 11192,
+        "uxCurrentNumberOfTasks": 6,
+        "selected_tcb": 536975268,
+        "live_task_count": 6,
+        "tasks": [
+          {
+            "tcb": 536872888,
+            "name": "PolSEM1",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536873512,
+            "name": "PolSEM2",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874264,
+            "name": "BlkSEM1",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874888,
+            "name": "BlkSEM2",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536974664,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975268,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 6
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 362,
+          "name": "PolSEM1",
+          "priority": 0
+        },
+        {
+          "site": 382,
+          "name": "PolSEM2",
+          "priority": 0
+        },
+        {
+          "site": 494,
+          "name": "BlkSEM1",
+          "priority": null
+        },
+        {
+          "site": 514,
+          "name": "BlkSEM2",
+          "priority": null
+        },
+        {
+          "site": 1986,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 8862,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 6,
+        "complete_site_name_priorities": 3,
+        "live_tasks": 6,
+        "matched_name_priority_pairs": 3,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "sp_flop",
+      "variant": "O0",
+      "sha256": "38266a814fcd03b6e14f31c1edaf76019f348ba4f16e93d734a23b41ec2520cb",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 10016,
+        "uxCurrentNumberOfTasks": 10,
+        "selected_tcb": 536975272,
+        "live_task_count": 10,
+        "tasks": [
+          {
+            "tcb": 536872760,
+            "name": "Math1",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536873384,
+            "name": "Math2",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874008,
+            "name": "Math3",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874632,
+            "name": "Math4",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536875256,
+            "name": "Math5",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536875880,
+            "name": "Math6",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536876504,
+            "name": "Math7",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536877128,
+            "name": "Math8",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536974668,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975272,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 10
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 280,
+          "name": "Math1",
+          "priority": null
+        },
+        {
+          "site": 300,
+          "name": "Math2",
+          "priority": null
+        },
+        {
+          "site": 320,
+          "name": "Math3",
+          "priority": null
+        },
+        {
+          "site": 340,
+          "name": "Math4",
+          "priority": null
+        },
+        {
+          "site": 360,
+          "name": "Math5",
+          "priority": null
+        },
+        {
+          "site": 380,
+          "name": "Math6",
+          "priority": null
+        },
+        {
+          "site": 400,
+          "name": "Math7",
+          "priority": null
+        },
+        {
+          "site": 420,
+          "name": "Math8",
+          "priority": null
+        },
+        {
+          "site": 2498,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 7686,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 10,
+        "complete_site_name_priorities": 1,
+        "live_tasks": 10,
+        "matched_name_priority_pairs": 1,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "AbortDelay",
+      "variant": "O2",
+      "sha256": "06db4cfb740b12b2a9a3a397566b25a838207f81cc061fb32df3bbe828998ae7",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 11284,
+        "uxCurrentNumberOfTasks": 4,
+        "selected_tcb": 536873608,
+        "live_task_count": 4,
+        "tasks": [
+          {
+            "tcb": 536872984,
+            "name": "AbtCtrl",
+            "current_priority": 6,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536873608,
+            "name": "AbtBlk",
+            "current_priority": 7,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975880,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536976484,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 4
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 1954,
+          "name": "AbtCtrl",
+          "priority": 6
+        },
+        {
+          "site": 1970,
+          "name": "AbtBlk",
+          "priority": 7
+        },
+        {
+          "site": 3878,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 9722,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 4,
+        "complete_site_name_priorities": 3,
+        "live_tasks": 4,
+        "matched_name_priority_pairs": 3,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "BlockQ",
+      "variant": "O2",
+      "sha256": "40be6015f25b91d20b5185a5d1dfa5d841a39dadbd6f941df7a2312be90d2b78",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 6804,
+        "uxCurrentNumberOfTasks": 8,
+        "selected_tcb": 536975688,
+        "live_task_count": 8,
+        "tasks": [
+          {
+            "tcb": 536872928,
+            "name": "QConsB1",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536873552,
+            "name": "QProdB2",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874312,
+            "name": "QConsB3",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874936,
+            "name": "QProdB4",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536875704,
+            "name": "QProdB5",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536876328,
+            "name": "QConsB6",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975688,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536976292,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 8
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 466,
+          "name": "QConsB1",
+          "priority": null
+        },
+        {
+          "site": 482,
+          "name": "QProdB2",
+          "priority": 0
+        },
+        {
+          "site": 546,
+          "name": "QConsB3",
+          "priority": 0
+        },
+        {
+          "site": 568,
+          "name": "QProdB4",
+          "priority": null
+        },
+        {
+          "site": 632,
+          "name": "QProdB5",
+          "priority": 0
+        },
+        {
+          "site": 648,
+          "name": "QConsB6",
+          "priority": 0
+        },
+        {
+          "site": 2134,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 5990,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 8,
+        "complete_site_name_priorities": 5,
+        "live_tasks": 8,
+        "matched_name_priority_pairs": 5,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "EventGroupsDemo",
+      "variant": "O2",
+      "sha256": "adbcf8786ccf08707c5d1e5963b2e3ebf688f6458eae2d5d3978cf74111fa136",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 9140,
+        "uxCurrentNumberOfTasks": 6,
+        "selected_tcb": 536975696,
+        "live_task_count": 6,
+        "tasks": [
+          {
+            "tcb": 536872800,
+            "name": "WaitO",
+            "current_priority": 1,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536873424,
+            "name": "SetB",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874048,
+            "name": "Rndv",
+            "current_priority": 1,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874672,
+            "name": "Rndv",
+            "current_priority": 1,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975696,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536976300,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 6
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 1744,
+          "name": "WaitO",
+          "priority": 1
+        },
+        {
+          "site": 1764,
+          "name": "SetB",
+          "priority": 0
+        },
+        {
+          "site": 1782,
+          "name": "Rndv",
+          "priority": 1
+        },
+        {
+          "site": 1798,
+          "name": "Rndv",
+          "priority": 1
+        },
+        {
+          "site": 3862,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 7770,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 6,
+        "complete_site_name_priorities": 5,
+        "live_tasks": 6,
+        "matched_name_priority_pairs": 5,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "GenQTest",
+      "variant": "O2",
+      "sha256": "e878f135e893a810fc2c9106a0f9f41f756b8f7a04029ee8ab0f85f2aeb8adf6",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 10240,
+        "uxCurrentNumberOfTasks": 7,
+        "selected_tcb": 536975712,
+        "live_task_count": 7,
+        "tasks": [
+          {
+            "tcb": 536872920,
+            "name": "GenQ",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536873632,
+            "name": "MuLow",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874256,
+            "name": "MuMed",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874880,
+            "name": "MuHigh",
+            "current_priority": 3,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536875504,
+            "name": "MuHigh2",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975712,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536976316,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 7
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 1768,
+          "name": "GenQ",
+          "priority": null
+        },
+        {
+          "site": 1804,
+          "name": "MuLow",
+          "priority": 0
+        },
+        {
+          "site": 1826,
+          "name": "MuMed",
+          "priority": 2
+        },
+        {
+          "site": 1844,
+          "name": "MuHigh",
+          "priority": 3
+        },
+        {
+          "site": 1860,
+          "name": "MuHigh2",
+          "priority": 2
+        },
+        {
+          "site": 3958,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 9426,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 7,
+        "complete_site_name_priorities": 5,
+        "live_tasks": 7,
+        "matched_name_priority_pairs": 5,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "IntSemTest",
+      "variant": "O2",
+      "sha256": "e04f6aaba97a042b33d65c8e815b851aec732041730d740d7319e2ddd935f386",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 8824,
+        "uxCurrentNumberOfTasks": 5,
+        "selected_tcb": 536975712,
+        "live_task_count": 5,
+        "tasks": [
+          {
+            "tcb": 536873080,
+            "name": "IntMuS",
+            "current_priority": 1,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536873704,
+            "name": "IntMuM",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874328,
+            "name": "IntCnt",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975712,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536976316,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 5
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 1084,
+          "name": "IntMuS",
+          "priority": null
+        },
+        {
+          "site": 1100,
+          "name": "IntMuM",
+          "priority": 0
+        },
+        {
+          "site": 1116,
+          "name": "IntCnt",
+          "priority": 0
+        },
+        {
+          "site": 3054,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 8010,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 5,
+        "complete_site_name_priorities": 3,
+        "live_tasks": 5,
+        "matched_name_priority_pairs": 3,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "MessageBufferDemo",
+      "variant": "O2",
+      "sha256": "5f73d71a258aebafa9fd1a5a245f700bf6042395c9f60e533f935318d8877b1f",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 10412,
+        "uxCurrentNumberOfTasks": 10,
+        "selected_tcb": 536975880,
+        "live_task_count": 10,
+        "tasks": [
+          {
+            "tcb": 536874008,
+            "name": "1EchoServer",
+            "current_priority": 1,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536875656,
+            "name": "2EchoServer",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536876888,
+            "name": "NonBlkRx",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536878024,
+            "name": "NonBlkTx",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536879672,
+            "name": "1Sender",
+            "current_priority": 1,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536881320,
+            "name": "2Sender",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536882016,
+            "name": "mbsanity1",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536882640,
+            "name": "mbsanity2",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975880,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536976484,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 10
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 1262,
+          "name": "MsgReceiver",
+          "priority": 1
+        },
+        {
+          "site": 1406,
+          "name": "MsgReceiver",
+          "priority": 0
+        },
+        {
+          "site": 1536,
+          "name": "EchoClient",
+          "priority": 1
+        },
+        {
+          "site": 1618,
+          "name": "EchoClient",
+          "priority": 0
+        },
+        {
+          "site": 1946,
+          "name": "1EchoServer",
+          "priority": null
+        },
+        {
+          "site": 1962,
+          "name": "2EchoServer",
+          "priority": 0
+        },
+        {
+          "site": 1994,
+          "name": "NonBlkRx",
+          "priority": 0
+        },
+        {
+          "site": 2010,
+          "name": "NonBlkTx",
+          "priority": 0
+        },
+        {
+          "site": 2028,
+          "name": "1Sender",
+          "priority": 1
+        },
+        {
+          "site": 2044,
+          "name": "2Sender",
+          "priority": 0
+        },
+        {
+          "site": 2080,
+          "name": "mbsanity1",
+          "priority": null
+        },
+        {
+          "site": 2096,
+          "name": "mbsanity2",
+          "priority": 0
+        },
+        {
+          "site": 3882,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 8154,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 14,
+        "complete_site_name_priorities": 11,
+        "live_tasks": 10,
+        "matched_name_priority_pairs": 7,
+        "count_equal": false,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "PollQ",
+      "variant": "O2",
+      "sha256": "151db371553e79a8d3108dcbf85a126ddbb358dcd4dab6f11de23748cb448978",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 6712,
+        "uxCurrentNumberOfTasks": 4,
+        "selected_tcb": 536975688,
+        "live_task_count": 4,
+        "tasks": [
+          {
+            "tcb": 536872896,
+            "name": "QConsNB",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536873520,
+            "name": "QProdNB",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975688,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536976292,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 4
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 482,
+          "name": "QConsNB",
+          "priority": null
+        },
+        {
+          "site": 498,
+          "name": "QProdNB",
+          "priority": null
+        },
+        {
+          "site": 1966,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 5898,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 4,
+        "complete_site_name_priorities": 1,
+        "live_tasks": 4,
+        "matched_name_priority_pairs": 1,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "QPeek",
+      "variant": "O2",
+      "sha256": "c8d726b81b271dee8f8dadfd3d5cf1183d52d99ff5d5dd4b6f724fa6b808401d",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 7988,
+        "uxCurrentNumberOfTasks": 6,
+        "selected_tcb": 536975696,
+        "live_task_count": 6,
+        "tasks": [
+          {
+            "tcb": 536872904,
+            "name": "PeekL",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536873528,
+            "name": "PeekM",
+            "current_priority": 1,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874152,
+            "name": "PeekH1",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874776,
+            "name": "PeekH2",
+            "current_priority": 3,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975696,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536976300,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 6
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 946,
+          "name": "PeekL",
+          "priority": 0
+        },
+        {
+          "site": 966,
+          "name": "PeekM",
+          "priority": 1
+        },
+        {
+          "site": 986,
+          "name": "PeekH1",
+          "priority": 2
+        },
+        {
+          "site": 1002,
+          "name": "PeekH2",
+          "priority": 3
+        },
+        {
+          "site": 2674,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 7174,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 6,
+        "complete_site_name_priorities": 5,
+        "live_tasks": 6,
+        "matched_name_priority_pairs": 5,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "QueueOverwrite",
+      "variant": "O2",
+      "sha256": "8bc0f3a9a8ec4441f090d9d60e3ab24a9ddcf7887460a088df2518ef9f3dfeb1",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 6876,
+        "uxCurrentNumberOfTasks": 3,
+        "selected_tcb": 536975680,
+        "live_task_count": 3,
+        "tasks": [
+          {
+            "tcb": 536872872,
+            "name": "QOver",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975680,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536976284,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 3
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 450,
+          "name": "QOver",
+          "priority": null
+        },
+        {
+          "site": 1906,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 6062,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 3,
+        "complete_site_name_priorities": 1,
+        "live_tasks": 3,
+        "matched_name_priority_pairs": 1,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "QueueSet",
+      "variant": "O2",
+      "sha256": "c66f4d470e6d3f6d669fb2a2afe753598ca950a0f4b83c540532d310b3df92aa",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 9872,
+        "uxCurrentNumberOfTasks": 4,
+        "selected_tcb": 536975744,
+        "live_task_count": 4,
+        "tasks": [
+          {
+            "tcb": 536872848,
+            "name": "SetTx",
+            "current_priority": 1,
+            "state_list": "xSuspendedTaskList"
+          },
+          {
+            "tcb": 536873472,
+            "name": "SetRx",
+            "current_priority": 1,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975744,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536976348,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 3,
+          "xSuspendedTaskList": 1
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 2176,
+          "name": "SetTx",
+          "priority": 1
+        },
+        {
+          "site": 2196,
+          "name": "SetRx",
+          "priority": 1
+        },
+        {
+          "site": 4130,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 9058,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 4,
+        "complete_site_name_priorities": 3,
+        "live_tasks": 4,
+        "matched_name_priority_pairs": 3,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "QueueSetPolling",
+      "variant": "O2",
+      "sha256": "77cb26600d0abf5e02df0cf8ad19bc6bd30646c264d148865277043ecf86b263",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 6356,
+        "uxCurrentNumberOfTasks": 3,
+        "selected_tcb": 536975696,
+        "live_task_count": 3,
+        "tasks": [
+          {
+            "tcb": 536873056,
+            "name": "SetPoll",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975696,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536976300,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 3
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 400,
+          "name": "SetPoll",
+          "priority": 0
+        },
+        {
+          "site": 1854,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 5542,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 3,
+        "complete_site_name_priorities": 2,
+        "live_tasks": 3,
+        "matched_name_priority_pairs": 2,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "StaticAllocation",
+      "variant": "O2",
+      "sha256": "a67fffaa0f5590637905dc1b3f3d9dc3b5ff121c830422d2b39ce45c2b44cbf3",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 10752,
+        "uxCurrentNumberOfTasks": 3,
+        "selected_tcb": 536977432,
+        "live_task_count": 3,
+        "tasks": [
+          {
+            "tcb": 536873004,
+            "name": "StatCreate",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536977432,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536978036,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 3
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 984,
+          "name": "Static",
+          "priority": null
+        },
+        {
+          "site": 1036,
+          "name": "Static",
+          "priority": null
+        },
+        {
+          "site": 1946,
+          "name": "StatCreate",
+          "priority": 2
+        },
+        {
+          "site": 3874,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 9462,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 5,
+        "complete_site_name_priorities": 2,
+        "live_tasks": 3,
+        "matched_name_priority_pairs": 2,
+        "count_equal": false,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "StreamBufferDemo",
+      "variant": "O2",
+      "sha256": "583d6c3db55bb2a82beef6d5f2811b735075a8033adf99a04b00bc6fcb7b6d53",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 12040,
+        "uxCurrentNumberOfTasks": 9,
+        "selected_tcb": 536876048,
+        "live_task_count": 9,
+        "tasks": [
+          {
+            "tcb": 536873216,
+            "name": "1StrEchoSer",
+            "current_priority": 1,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874096,
+            "name": "2StrEchoSer",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874800,
+            "name": "StrNonBlkRx",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536875424,
+            "name": "StrNonBlkTx",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536876048,
+            "name": "StrTrig",
+            "current_priority": 8,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536876928,
+            "name": "Str1Sender",
+            "current_priority": 1,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536877808,
+            "name": "Str2Sender",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975856,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536976460,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 9
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 2844,
+          "name": "StrReceiver",
+          "priority": 1
+        },
+        {
+          "site": 2978,
+          "name": "StrReceiver",
+          "priority": 0
+        },
+        {
+          "site": 3132,
+          "name": "EchoClient",
+          "priority": 1
+        },
+        {
+          "site": 3200,
+          "name": "EchoClient",
+          "priority": 0
+        },
+        {
+          "site": 3594,
+          "name": "1StrEchoServer",
+          "priority": 1
+        },
+        {
+          "site": 3610,
+          "name": "2StrEchoServer",
+          "priority": 0
+        },
+        {
+          "site": 3642,
+          "name": "StrNonBlkRx",
+          "priority": 0
+        },
+        {
+          "site": 3660,
+          "name": "StrNonBlkTx",
+          "priority": 0
+        },
+        {
+          "site": 3678,
+          "name": "StrTrig",
+          "priority": 8
+        },
+        {
+          "site": 3694,
+          "name": "Str1Sender",
+          "priority": 1
+        },
+        {
+          "site": 3710,
+          "name": "Str2Sender",
+          "priority": 0
+        },
+        {
+          "site": 5474,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 9746,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 13,
+        "complete_site_name_priorities": 12,
+        "live_tasks": 9,
+        "matched_name_priority_pairs": 8,
+        "count_equal": false,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "StreamBufferInterrupt",
+      "variant": "O2",
+      "sha256": "2c82bd4e1e02c77c9b0bc33989ba1b7afc19807efca63253729813626f08a69a",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 7012,
+        "uxCurrentNumberOfTasks": 3,
+        "selected_tcb": 536975688,
+        "live_task_count": 3,
+        "tasks": [
+          {
+            "tcb": 536872944,
+            "name": "StrIntRx",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975688,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536976292,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 3
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 444,
+          "name": "StrIntRx",
+          "priority": null
+        },
+        {
+          "site": 1894,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 5758,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 3,
+        "complete_site_name_priorities": 1,
+        "live_tasks": 3,
+        "matched_name_priority_pairs": 1,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "TaskNotify",
+      "variant": "O2",
+      "sha256": "e0d0e4196ecaffccbeddb2f5b7592a757d6ba4e9f0acc878d6956ae3b891ee65",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 8952,
+        "uxCurrentNumberOfTasks": 3,
+        "selected_tcb": 536975712,
+        "live_task_count": 3,
+        "tasks": [
+          {
+            "tcb": 536872816,
+            "name": "Notified",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975712,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536976316,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 3
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 1498,
+          "name": "Notified",
+          "priority": 0
+        },
+        {
+          "site": 3382,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 7998,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 3,
+        "complete_site_name_priorities": 2,
+        "live_tasks": 3,
+        "matched_name_priority_pairs": 2,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "TaskNotifyArray",
+      "variant": "O2",
+      "sha256": "970a15d4a8436088c2e5a1ed08eb70d6a270f7c2ea7624f91b3cb0048d17b8d5",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 9976,
+        "uxCurrentNumberOfTasks": 3,
+        "selected_tcb": 536975712,
+        "live_task_count": 3,
+        "tasks": [
+          {
+            "tcb": 536872912,
+            "name": "ArrayNotifi",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975712,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536976316,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 3
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 2398,
+          "name": "ArrayNotified",
+          "priority": 0
+        },
+        {
+          "site": 4306,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 9022,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 3,
+        "complete_site_name_priorities": 2,
+        "live_tasks": 3,
+        "matched_name_priority_pairs": 2,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "TimerDemo",
+      "variant": "O2",
+      "sha256": "243ee069c693854f73dac9667429cc30bfeeaee6dc9188317f9ab225118a3258",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 8548,
+        "uxCurrentNumberOfTasks": 3,
+        "selected_tcb": 536975832,
+        "live_task_count": 3,
+        "tasks": [
+          {
+            "tcb": 536874040,
+            "name": "Tmr Tst",
+            "current_priority": 4,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975832,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536976436,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 3
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 1914,
+          "name": "Tmr Tst",
+          "priority": 4
+        },
+        {
+          "site": 3702,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 7482,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 3,
+        "complete_site_name_priorities": 2,
+        "live_tasks": 3,
+        "matched_name_priority_pairs": 2,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "blocktim",
+      "variant": "O2",
+      "sha256": "325c45ef94ede679920220dfc0b931ecd3e79a90e4f40f53003442f4df048aa9",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 8352,
+        "uxCurrentNumberOfTasks": 4,
+        "selected_tcb": 536872904,
+        "live_task_count": 4,
+        "tasks": [
+          {
+            "tcb": 536872904,
+            "name": "BTest1",
+            "current_priority": 6,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536873528,
+            "name": "BTest2",
+            "current_priority": 5,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975696,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536976300,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 4
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 1342,
+          "name": "BTest1",
+          "priority": 6
+        },
+        {
+          "site": 1358,
+          "name": "BTest2",
+          "priority": 5
+        },
+        {
+          "site": 3246,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 7538,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 4,
+        "complete_site_name_priorities": 3,
+        "live_tasks": 4,
+        "matched_name_priority_pairs": 3,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "countsem",
+      "variant": "O2",
+      "sha256": "5802507c3dbb6d7c3f490f98700425377d5ebfdce6ae1919e20f6974741954bc",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 7364,
+        "uxCurrentNumberOfTasks": 4,
+        "selected_tcb": 536975704,
+        "live_task_count": 4,
+        "tasks": [
+          {
+            "tcb": 536872984,
+            "name": "CNT1",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536873608,
+            "name": "CNT2",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975704,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536976308,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 4
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 546,
+          "name": "CNT1",
+          "priority": 0
+        },
+        {
+          "site": 562,
+          "name": "CNT2",
+          "priority": 0
+        },
+        {
+          "site": 2038,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 6550,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 4,
+        "complete_site_name_priorities": 3,
+        "live_tasks": 4,
+        "matched_name_priority_pairs": 3,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "death",
+      "variant": "O2",
+      "sha256": "73cb289e0c3963dca6f77a4e70461cdf959924a854b3c9a3197d75ed6ee1d825",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 6448,
+        "uxCurrentNumberOfTasks": 3,
+        "selected_tcb": 536975688,
+        "live_task_count": 3,
+        "tasks": [
+          {
+            "tcb": 536873032,
+            "name": "CREATOR",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975688,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536976292,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 3
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 326,
+          "name": "SUICID1",
+          "priority": null
+        },
+        {
+          "site": 342,
+          "name": "SUICID2",
+          "priority": null
+        },
+        {
+          "site": 458,
+          "name": "CREATOR",
+          "priority": null
+        },
+        {
+          "site": 2222,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 5634,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 5,
+        "complete_site_name_priorities": 1,
+        "live_tasks": 3,
+        "matched_name_priority_pairs": 1,
+        "count_equal": false,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "dynamic",
+      "variant": "O2",
+      "sha256": "a188a904ce1d9a310b3eced75a1b14359b7c2e5750dcc028911df8af4666b005",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 7708,
+        "uxCurrentNumberOfTasks": 7,
+        "selected_tcb": 536975712,
+        "live_task_count": 7,
+        "tasks": [
+          {
+            "tcb": 536872904,
+            "name": "CNT_INC",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536873528,
+            "name": "LIM_INC",
+            "current_priority": 1,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874152,
+            "name": "C_CTRL",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874776,
+            "name": "SUSP_TX",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536875400,
+            "name": "SUSP_RX",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975712,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536976316,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 7
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 670,
+          "name": "CNT_INC",
+          "priority": 0
+        },
+        {
+          "site": 686,
+          "name": "LIM_INC",
+          "priority": 1
+        },
+        {
+          "site": 702,
+          "name": "C_CTRL",
+          "priority": 0
+        },
+        {
+          "site": 718,
+          "name": "SUSP_TX",
+          "priority": 0
+        },
+        {
+          "site": 734,
+          "name": "SUSP_RX",
+          "priority": 0
+        },
+        {
+          "site": 2694,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 6894,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 7,
+        "complete_site_name_priorities": 6,
+        "live_tasks": 7,
+        "matched_name_priority_pairs": 6,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "flop",
+      "variant": "O2",
+      "sha256": "e7eadcceae9c7b35d95529aca50a7959a5e05f9c70a70c624ae64df692df348e",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 6716,
+        "uxCurrentNumberOfTasks": 6,
+        "selected_tcb": 536975680,
+        "live_task_count": 6,
+        "tasks": [
+          {
+            "tcb": 536872784,
+            "name": "Math1",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536873408,
+            "name": "Math2",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874032,
+            "name": "Math3",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874656,
+            "name": "Math4",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975680,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536976284,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 6
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 1046,
+          "name": "Math1",
+          "priority": null
+        },
+        {
+          "site": 1062,
+          "name": "Math2",
+          "priority": null
+        },
+        {
+          "site": 1078,
+          "name": "Math3",
+          "priority": null
+        },
+        {
+          "site": 1094,
+          "name": "Math4",
+          "priority": null
+        },
+        {
+          "site": 2574,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 5902,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 6,
+        "complete_site_name_priorities": 1,
+        "live_tasks": 6,
+        "matched_name_priority_pairs": 1,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "integer",
+      "variant": "O2",
+      "sha256": "f04586e9123eb15158229c661f50a49febd0ea8076b3c67adf03bb2b96fa587c",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 5964,
+        "uxCurrentNumberOfTasks": 3,
+        "selected_tcb": 536975680,
+        "live_task_count": 3,
+        "tasks": [
+          {
+            "tcb": 536872784,
+            "name": "IntMath",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975680,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536976284,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 3
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 368,
+          "name": "IntMath",
+          "priority": null
+        },
+        {
+          "site": 1822,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 5150,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 3,
+        "complete_site_name_priorities": 1,
+        "live_tasks": 3,
+        "matched_name_priority_pairs": 1,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "recmutex",
+      "variant": "O2",
+      "sha256": "edeab1b3ef143935efdab3b20a9af8a3520abe5f7b68fa046934aabb9c60efa8",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 8232,
+        "uxCurrentNumberOfTasks": 5,
+        "selected_tcb": 536975712,
+        "live_task_count": 5,
+        "tasks": [
+          {
+            "tcb": 536872904,
+            "name": "Rec1",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536873528,
+            "name": "Rec2",
+            "current_priority": 1,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874152,
+            "name": "Rec3",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975712,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536976316,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 5
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 766,
+          "name": "Rec1",
+          "priority": 2
+        },
+        {
+          "site": 782,
+          "name": "Rec2",
+          "priority": 1
+        },
+        {
+          "site": 798,
+          "name": "Rec3",
+          "priority": 0
+        },
+        {
+          "site": 2462,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 7418,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 5,
+        "complete_site_name_priorities": 4,
+        "live_tasks": 5,
+        "matched_name_priority_pairs": 4,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "semtest",
+      "variant": "O2",
+      "sha256": "5010b92736177ffa9a9680875531c38b4c0f8237bce55bfc55192d1cc09f8fac",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 7544,
+        "uxCurrentNumberOfTasks": 6,
+        "selected_tcb": 536975688,
+        "live_task_count": 6,
+        "tasks": [
+          {
+            "tcb": 536872920,
+            "name": "PolSEM1",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536873544,
+            "name": "PolSEM2",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874296,
+            "name": "BlkSEM1",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874920,
+            "name": "BlkSEM2",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975688,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536976292,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 6
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 538,
+          "name": "PolSEM1",
+          "priority": 0
+        },
+        {
+          "site": 554,
+          "name": "PolSEM2",
+          "priority": 0
+        },
+        {
+          "site": 640,
+          "name": "BlkSEM1",
+          "priority": null
+        },
+        {
+          "site": 656,
+          "name": "BlkSEM2",
+          "priority": null
+        },
+        {
+          "site": 2142,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 6730,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 6,
+        "complete_site_name_priorities": 3,
+        "live_tasks": 6,
+        "matched_name_priority_pairs": 3,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "sp_flop",
+      "variant": "O2",
+      "sha256": "8e0b241b84abd08e1b92121dc99d51da8b82febb2169e7fbeafdc4fa011e868b",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 6720,
+        "uxCurrentNumberOfTasks": 10,
+        "selected_tcb": 536975688,
+        "live_task_count": 10,
+        "tasks": [
+          {
+            "tcb": 536872792,
+            "name": "Math1",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536873416,
+            "name": "Math2",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874040,
+            "name": "Math3",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874664,
+            "name": "Math4",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536875288,
+            "name": "Math5",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536875912,
+            "name": "Math6",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536876536,
+            "name": "Math7",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536877160,
+            "name": "Math8",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536975688,
+            "name": "Tmr Svc",
+            "current_priority": 5,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536976292,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 12,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 10
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 960,
+          "name": "Math1",
+          "priority": null
+        },
+        {
+          "site": 978,
+          "name": "Math2",
+          "priority": null
+        },
+        {
+          "site": 994,
+          "name": "Math3",
+          "priority": null
+        },
+        {
+          "site": 1010,
+          "name": "Math4",
+          "priority": null
+        },
+        {
+          "site": 1028,
+          "name": "Math5",
+          "priority": null
+        },
+        {
+          "site": 1046,
+          "name": "Math6",
+          "priority": null
+        },
+        {
+          "site": 1064,
+          "name": "Math7",
+          "priority": null
+        },
+        {
+          "site": 1082,
+          "name": "Math8",
+          "priority": null
+        },
+        {
+          "site": 2578,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 5906,
+          "name": "Tmr Svc",
+          "priority": 5
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 10,
+        "complete_site_name_priorities": 1,
+        "live_tasks": 10,
+        "matched_name_priority_pairs": 1,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "integer",
+      "variant": "O2-cfg1",
+      "sha256": "052eebcb9b208c765f85b13d69ee6acb7f0b8ef33d0d7f690ebb8fbaf2bdc2b5",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 3176,
+        "uxCurrentNumberOfTasks": 2,
+        "selected_tcb": 536872160,
+        "live_task_count": 2,
+        "tasks": [
+          {
+            "tcb": 536872160,
+            "name": "IntMath",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536921300,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 8,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 2
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 368,
+          "name": "IntMath",
+          "priority": null
+        },
+        {
+          "site": 1616,
+          "name": null,
+          "priority": 0
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 2,
+        "complete_site_name_priorities": 0,
+        "live_tasks": 2,
+        "matched_name_priority_pairs": 0,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "BlockQ",
+      "variant": "O2-cfg1",
+      "sha256": "04f67aa625d5b38409855df7a12809807c2216dc4d73edace89d0bf9036dd304",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 5556,
+        "uxCurrentNumberOfTasks": 7,
+        "selected_tcb": 536874296,
+        "live_task_count": 7,
+        "tasks": [
+          {
+            "tcb": 536872312,
+            "name": "QConsB1",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536872928,
+            "name": "QProdB2",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536873680,
+            "name": "QConsB3",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874296,
+            "name": "QProdB4",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536875056,
+            "name": "QProdB5",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536875672,
+            "name": "QConsB6",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536921312,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 8,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 7
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 470,
+          "name": "QConsB1",
+          "priority": null
+        },
+        {
+          "site": 486,
+          "name": "QProdB2",
+          "priority": 0
+        },
+        {
+          "site": 556,
+          "name": "QConsB3",
+          "priority": 0
+        },
+        {
+          "site": 578,
+          "name": "QProdB4",
+          "priority": null
+        },
+        {
+          "site": 648,
+          "name": "QProdB5",
+          "priority": 0
+        },
+        {
+          "site": 664,
+          "name": "QConsB6",
+          "priority": 0
+        },
+        {
+          "site": 2168,
+          "name": null,
+          "priority": 0
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 7,
+        "complete_site_name_priorities": 4,
+        "live_tasks": 7,
+        "matched_name_priority_pairs": 4,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "integer",
+      "variant": "O2-cfg2",
+      "sha256": "be7364e9249a5fd4321dbb92db0e6044926da7e4c40b0b1a57df451202ad86db",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 5984,
+        "uxCurrentNumberOfTasks": 3,
+        "selected_tcb": 536955256,
+        "live_task_count": 3,
+        "tasks": [
+          {
+            "tcb": 536872840,
+            "name": "IntMath",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536955256,
+            "name": "Tmr Svc",
+            "current_priority": 8,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536955868,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 20,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 3
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 368,
+          "name": "IntMath",
+          "priority": null
+        },
+        {
+          "site": 1842,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 5170,
+          "name": "Tmr Svc",
+          "priority": 8
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 3,
+        "complete_site_name_priorities": 1,
+        "live_tasks": 3,
+        "matched_name_priority_pairs": 1,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "BlockQ",
+      "variant": "O2-cfg2",
+      "sha256": "1f1bc97c4ae6946e1ab95abb28c639de6510d6fa96169d24b3b380325f59f27d",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 6824,
+        "uxCurrentNumberOfTasks": 8,
+        "selected_tcb": 536955272,
+        "live_task_count": 8,
+        "tasks": [
+          {
+            "tcb": 536872992,
+            "name": "QConsB1",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536873624,
+            "name": "QProdB2",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874392,
+            "name": "QConsB3",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536875024,
+            "name": "QProdB4",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536875800,
+            "name": "QProdB5",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536876432,
+            "name": "QConsB6",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536955272,
+            "name": "Tmr Svc",
+            "current_priority": 8,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536955884,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 20,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 8
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 466,
+          "name": "QConsB1",
+          "priority": null
+        },
+        {
+          "site": 482,
+          "name": "QProdB2",
+          "priority": 0
+        },
+        {
+          "site": 546,
+          "name": "QConsB3",
+          "priority": 0
+        },
+        {
+          "site": 568,
+          "name": "QProdB4",
+          "priority": null
+        },
+        {
+          "site": 632,
+          "name": "QProdB5",
+          "priority": 0
+        },
+        {
+          "site": 648,
+          "name": "QConsB6",
+          "priority": 0
+        },
+        {
+          "site": 2154,
+          "name": null,
+          "priority": 0
+        },
+        {
+          "site": 6010,
+          "name": "Tmr Svc",
+          "priority": 8
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 8,
+        "complete_site_name_priorities": 5,
+        "live_tasks": 8,
+        "matched_name_priority_pairs": 5,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "integer",
+      "variant": "O2-cfg3",
+      "sha256": "30b838873463a697145fd5fbd69f67f7d60d6015ecae76f67b17f162f86cc688",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 3176,
+        "uxCurrentNumberOfTasks": 2,
+        "selected_tcb": 536872384,
+        "live_task_count": 2,
+        "tasks": [
+          {
+            "tcb": 536872384,
+            "name": "IntMath",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536970672,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 24,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 2
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 368,
+          "name": "IntMath",
+          "priority": null
+        },
+        {
+          "site": 1636,
+          "name": null,
+          "priority": 0
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 2,
+        "complete_site_name_priorities": 0,
+        "live_tasks": 2,
+        "matched_name_priority_pairs": 0,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    },
+    {
+      "app": "BlockQ",
+      "variant": "O2-cfg3",
+      "sha256": "868301896d92abfac24f8189143400aaf071efa024911a41eade9598030a3cf0",
+      "inferred_family": "FreeRTOS",
+      "snapshot": {
+        "complete": true,
+        "boundary_pc": 5488,
+        "uxCurrentNumberOfTasks": 7,
+        "selected_tcb": 536874560,
+        "live_task_count": 7,
+        "tasks": [
+          {
+            "tcb": 536872528,
+            "name": "QConsB1",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536873160,
+            "name": "QProdB2",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536873928,
+            "name": "QConsB3",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536874560,
+            "name": "QProdB4",
+            "current_priority": 2,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536875336,
+            "name": "QProdB5",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536875968,
+            "name": "QConsB6",
+            "current_priority": 0,
+            "state_list": "ready"
+          },
+          {
+            "tcb": 536970684,
+            "name": "IDLE",
+            "current_priority": 0,
+            "state_list": "ready"
+          }
+        ],
+        "task_name_bytes": 24,
+        "pending_deletion": 0,
+        "live_by_state": {
+          "ready": 7
+        },
+        "semaphore_count": null
+      },
+      "predicted_sites": [
+        {
+          "site": 466,
+          "name": "QConsB1",
+          "priority": null
+        },
+        {
+          "site": 482,
+          "name": "QProdB2",
+          "priority": 0
+        },
+        {
+          "site": 546,
+          "name": "QConsB3",
+          "priority": 0
+        },
+        {
+          "site": 568,
+          "name": "QProdB4",
+          "priority": null
+        },
+        {
+          "site": 632,
+          "name": "QProdB5",
+          "priority": 0
+        },
+        {
+          "site": 648,
+          "name": "QConsB6",
+          "priority": 0
+        },
+        {
+          "site": 2156,
+          "name": null,
+          "priority": 0
+        }
+      ],
+      "comparison": {
+        "direct_creation_sites": 7,
+        "complete_site_name_priorities": 4,
+        "live_tasks": 7,
+        "matched_name_priority_pairs": 4,
+        "count_equal": true,
+        "exact_multiset": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,2127 @@
+{
+  "aggregate": {
+    "original/tasks": {
+      "tp": 65,
+      "fp": 0,
+      "fn": 0,
+      "priority_correct": 65,
+      "entry_correct": 65
+    },
+    "original/semaphores": {
+      "tp": 151,
+      "fp": 0,
+      "fn": 0,
+      "initial_count_correct": 151,
+      "limit_correct": 151
+    },
+    "symbols/tasks": {
+      "tp": 65,
+      "fp": 0,
+      "fn": 0,
+      "priority_correct": 65,
+      "entry_correct": 65
+    },
+    "symbols/semaphores": {
+      "tp": 151,
+      "fp": 0,
+      "fn": 0,
+      "initial_count_correct": 151,
+      "limit_correct": 151
+    },
+    "stripped/tasks": {
+      "tp": 65,
+      "fp": 0,
+      "fn": 0,
+      "priority_correct": 65,
+      "entry_correct": 65
+    },
+    "stripped/semaphores": {
+      "tp": 151,
+      "fp": 0,
+      "fn": 0,
+      "initial_count_correct": 151,
+      "limit_correct": 151
+    },
+    "neutral/tasks": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 65,
+      "priority_missing": 65,
+      "entry_missing": 65
+    },
+    "neutral/semaphores": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 151,
+      "initial_count_missing": 151,
+      "limit_missing": 151
+    }
+  },
+  "images": [
+    {
+      "release": "asset-tracker-template-v1.6.1-buffer-flash-thingy91x-nrf91.elf",
+      "oracle": {
+        "tasks": [
+          {
+            "site": 661832,
+            "symbol": "_k_thread_data_fota_module_thread_id",
+            "size": 48,
+            "entry": 283000,
+            "priority": 14
+          },
+          {
+            "site": 662120,
+            "symbol": "_k_thread_data_trace_thread",
+            "size": 48,
+            "entry": 400836,
+            "priority": 14
+          },
+          {
+            "site": 661736,
+            "symbol": "_k_thread_data_coap_client_recv_thread",
+            "size": 48,
+            "entry": 309788,
+            "priority": 14
+          },
+          {
+            "site": 662072,
+            "symbol": "_k_thread_data_storage_thread_id",
+            "size": 48,
+            "entry": 285256,
+            "priority": 14
+          },
+          {
+            "site": 662168,
+            "symbol": "_k_thread_data_uart_power_control_thread_id",
+            "size": 48,
+            "entry": 295144,
+            "priority": 14
+          },
+          {
+            "site": 661928,
+            "symbol": "_k_thread_data_mflt_lte_coredump_thread_id",
+            "size": 48,
+            "entry": 477988,
+            "priority": 14
+          },
+          {
+            "site": 661976,
+            "symbol": "_k_thread_data_network_module_thread_id",
+            "size": 48,
+            "entry": 258172,
+            "priority": 14
+          },
+          {
+            "site": 661784,
+            "symbol": "_k_thread_data_environmental_module_thread_id",
+            "size": 48,
+            "entry": 265528,
+            "priority": 14
+          },
+          {
+            "site": 662024,
+            "symbol": "_k_thread_data_power_module_thread_id",
+            "size": 48,
+            "entry": 263748,
+            "priority": 14
+          },
+          {
+            "site": 661688,
+            "symbol": "_k_thread_data_cloud_module_thread_id",
+            "size": 48,
+            "entry": 271744,
+            "priority": 14
+          },
+          {
+            "site": 661880,
+            "symbol": "_k_thread_data_location_module_thread_id",
+            "size": 48,
+            "entry": 267896,
+            "priority": 14
+          }
+        ],
+        "semaphores": [
+          {
+            "site": 536924156,
+            "symbol": "coap_client_recv_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536924348,
+            "symbol": "link",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536924516,
+            "symbol": "sem_cnec",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536924492,
+            "symbol": "sem_cgev",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536924252,
+            "symbol": "entered_rrc_idle",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536924228,
+            "symbol": "entered_psm_mode",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536924612,
+            "symbol": "wifi_ready_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536924276,
+            "symbol": "entered_rrc_idle",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536924636,
+            "symbol": "wifi_scan_ready",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536924132,
+            "symbol": "client_id_sem",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536924084,
+            "symbol": "agnss_injection_active",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536924324,
+            "symbol": "fota_download_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536924204,
+            "symbol": "coap_transfer_sem",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536924108,
+            "symbol": "cb_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536924300,
+            "symbol": "ext_cc_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536924180,
+            "symbol": "coap_response",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536924540,
+            "symbol": "trace_clear_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536924372,
+            "symbol": "location_core_sem",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536924468,
+            "symbol": "ncellmeas_idle_sem",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536924396,
+            "symbol": "log_process_thread_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536924444,
+            "symbol": "modem_trace_level_sem",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536924420,
+            "symbol": "modem_init_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536924564,
+            "symbol": "trace_done_sem",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536924588,
+            "symbol": "trace_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          }
+        ]
+      },
+      "initial_priority_histogram": {
+        "14": 11
+      },
+      "all_static_threads_same_priority": true,
+      "comparisons": {
+        "original": {
+          "tasks": {
+            "tp": 11,
+            "fp": 0,
+            "fn": 0,
+            "priority_correct": 11,
+            "entry_correct": 11
+          },
+          "semaphores": {
+            "tp": 24,
+            "fp": 0,
+            "fn": 0,
+            "initial_count_correct": 24,
+            "limit_correct": 24
+          }
+        },
+        "symbols": {
+          "tasks": {
+            "tp": 11,
+            "fp": 0,
+            "fn": 0,
+            "priority_correct": 11,
+            "entry_correct": 11
+          },
+          "semaphores": {
+            "tp": 24,
+            "fp": 0,
+            "fn": 0,
+            "initial_count_correct": 24,
+            "limit_correct": 24
+          }
+        },
+        "stripped": {
+          "tasks": {
+            "tp": 11,
+            "fp": 0,
+            "fn": 0,
+            "priority_correct": 11,
+            "entry_correct": 11
+          },
+          "semaphores": {
+            "tp": 24,
+            "fp": 0,
+            "fn": 0,
+            "initial_count_correct": 24,
+            "limit_correct": 24
+          }
+        },
+        "neutral": {
+          "tasks": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 11,
+            "priority_missing": 11,
+            "entry_missing": 11
+          },
+          "semaphores": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 24,
+            "initial_count_missing": 24,
+            "limit_missing": 24
+          }
+        }
+      }
+    },
+    {
+      "release": "asset-tracker-template-v1.6.1-debug-thingy91x-nrf91.elf",
+      "oracle": {
+        "tasks": [
+          {
+            "site": 634640,
+            "symbol": "_k_thread_data_fota_module_thread_id",
+            "size": 48,
+            "entry": 282968,
+            "priority": 14
+          },
+          {
+            "site": 634928,
+            "symbol": "_k_thread_data_trace_thread",
+            "size": 48,
+            "entry": 391732,
+            "priority": 14
+          },
+          {
+            "site": 634544,
+            "symbol": "_k_thread_data_coap_client_recv_thread",
+            "size": 48,
+            "entry": 307248,
+            "priority": 14
+          },
+          {
+            "site": 634880,
+            "symbol": "_k_thread_data_storage_thread_id",
+            "size": 48,
+            "entry": 285224,
+            "priority": 14
+          },
+          {
+            "site": 634976,
+            "symbol": "_k_thread_data_uart_power_control_thread_id",
+            "size": 48,
+            "entry": 292492,
+            "priority": 14
+          },
+          {
+            "site": 634736,
+            "symbol": "_k_thread_data_mflt_lte_coredump_thread_id",
+            "size": 48,
+            "entry": 468884,
+            "priority": 14
+          },
+          {
+            "site": 634784,
+            "symbol": "_k_thread_data_network_module_thread_id",
+            "size": 48,
+            "entry": 258140,
+            "priority": 14
+          },
+          {
+            "site": 634592,
+            "symbol": "_k_thread_data_environmental_module_thread_id",
+            "size": 48,
+            "entry": 265496,
+            "priority": 14
+          },
+          {
+            "site": 634832,
+            "symbol": "_k_thread_data_power_module_thread_id",
+            "size": 48,
+            "entry": 263716,
+            "priority": 14
+          },
+          {
+            "site": 634496,
+            "symbol": "_k_thread_data_cloud_module_thread_id",
+            "size": 48,
+            "entry": 271712,
+            "priority": 14
+          },
+          {
+            "site": 634688,
+            "symbol": "_k_thread_data_location_module_thread_id",
+            "size": 48,
+            "entry": 267864,
+            "priority": 14
+          }
+        ],
+        "semaphores": [
+          {
+            "site": 536923352,
+            "symbol": "coap_client_recv_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536923544,
+            "symbol": "link",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536923712,
+            "symbol": "sem_cnec",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536923688,
+            "symbol": "sem_cgev",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536923448,
+            "symbol": "entered_rrc_idle",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536923424,
+            "symbol": "entered_psm_mode",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536923808,
+            "symbol": "wifi_ready_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536923472,
+            "symbol": "entered_rrc_idle",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536923832,
+            "symbol": "wifi_scan_ready",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536923328,
+            "symbol": "client_id_sem",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536923280,
+            "symbol": "agnss_injection_active",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536923520,
+            "symbol": "fota_download_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536923400,
+            "symbol": "coap_transfer_sem",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536923304,
+            "symbol": "cb_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536923496,
+            "symbol": "ext_cc_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536923376,
+            "symbol": "coap_response",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536923736,
+            "symbol": "trace_clear_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536923568,
+            "symbol": "location_core_sem",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536923664,
+            "symbol": "ncellmeas_idle_sem",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536923592,
+            "symbol": "log_process_thread_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536923640,
+            "symbol": "modem_trace_level_sem",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536923616,
+            "symbol": "modem_init_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536923760,
+            "symbol": "trace_done_sem",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536923784,
+            "symbol": "trace_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          }
+        ]
+      },
+      "initial_priority_histogram": {
+        "14": 11
+      },
+      "all_static_threads_same_priority": true,
+      "comparisons": {
+        "original": {
+          "tasks": {
+            "tp": 11,
+            "fp": 0,
+            "fn": 0,
+            "priority_correct": 11,
+            "entry_correct": 11
+          },
+          "semaphores": {
+            "tp": 24,
+            "fp": 0,
+            "fn": 0,
+            "initial_count_correct": 24,
+            "limit_correct": 24
+          }
+        },
+        "symbols": {
+          "tasks": {
+            "tp": 11,
+            "fp": 0,
+            "fn": 0,
+            "priority_correct": 11,
+            "entry_correct": 11
+          },
+          "semaphores": {
+            "tp": 24,
+            "fp": 0,
+            "fn": 0,
+            "initial_count_correct": 24,
+            "limit_correct": 24
+          }
+        },
+        "stripped": {
+          "tasks": {
+            "tp": 11,
+            "fp": 0,
+            "fn": 0,
+            "priority_correct": 11,
+            "entry_correct": 11
+          },
+          "semaphores": {
+            "tp": 24,
+            "fp": 0,
+            "fn": 0,
+            "initial_count_correct": 24,
+            "limit_correct": 24
+          }
+        },
+        "neutral": {
+          "tasks": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 11,
+            "priority_missing": 11,
+            "entry_missing": 11
+          },
+          "semaphores": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 24,
+            "initial_count_missing": 24,
+            "limit_missing": 24
+          }
+        }
+      }
+    },
+    {
+      "release": "asset-tracker-template-v1.6.1-ext-gnss-nrf9151dk-nrf91.elf",
+      "oracle": {
+        "tasks": [
+          {
+            "site": 552128,
+            "symbol": "_k_thread_data_location_module_thread_id",
+            "size": 48,
+            "entry": 247240,
+            "priority": 14
+          },
+          {
+            "site": 552032,
+            "symbol": "_k_thread_data_coap_client_recv_thread",
+            "size": 48,
+            "entry": 284776,
+            "priority": 14
+          },
+          {
+            "site": 552080,
+            "symbol": "_k_thread_data_fota_module_thread_id",
+            "size": 48,
+            "entry": 261420,
+            "priority": 14
+          },
+          {
+            "site": 552272,
+            "symbol": "_k_thread_data_storage_thread_id",
+            "size": 48,
+            "entry": 263676,
+            "priority": 14
+          },
+          {
+            "site": 551984,
+            "symbol": "_k_thread_data_cloud_module_thread_id",
+            "size": 48,
+            "entry": 250924,
+            "priority": 14
+          },
+          {
+            "site": 552224,
+            "symbol": "_k_thread_data_network_module_thread_id",
+            "size": 48,
+            "entry": 242156,
+            "priority": 14
+          },
+          {
+            "site": 552176,
+            "symbol": "_k_thread_data_mflt_lte_coredump_thread_id",
+            "size": 48,
+            "entry": 419604,
+            "priority": 14
+          }
+        ],
+        "semaphores": [
+          {
+            "site": 536896552,
+            "symbol": "coap_client_recv_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536896744,
+            "symbol": "link",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536896864,
+            "symbol": "sem_cnec",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536896840,
+            "symbol": "sem_cgev",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536896648,
+            "symbol": "entered_rrc_idle",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536896624,
+            "symbol": "entered_psm_mode",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536896672,
+            "symbol": "entered_rrc_idle",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536896528,
+            "symbol": "client_id_sem",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536896480,
+            "symbol": "agnss_injection_active",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536896720,
+            "symbol": "fota_download_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536896600,
+            "symbol": "coap_transfer_sem",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536896504,
+            "symbol": "cb_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536896696,
+            "symbol": "ext_cc_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536896576,
+            "symbol": "coap_response",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536896816,
+            "symbol": "ncellmeas_idle_sem",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536896768,
+            "symbol": "location_core_sem",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536896792,
+            "symbol": "log_process_thread_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          }
+        ]
+      },
+      "initial_priority_histogram": {
+        "14": 7
+      },
+      "all_static_threads_same_priority": true,
+      "comparisons": {
+        "original": {
+          "tasks": {
+            "tp": 7,
+            "fp": 0,
+            "fn": 0,
+            "priority_correct": 7,
+            "entry_correct": 7
+          },
+          "semaphores": {
+            "tp": 17,
+            "fp": 0,
+            "fn": 0,
+            "initial_count_correct": 17,
+            "limit_correct": 17
+          }
+        },
+        "symbols": {
+          "tasks": {
+            "tp": 7,
+            "fp": 0,
+            "fn": 0,
+            "priority_correct": 7,
+            "entry_correct": 7
+          },
+          "semaphores": {
+            "tp": 17,
+            "fp": 0,
+            "fn": 0,
+            "initial_count_correct": 17,
+            "limit_correct": 17
+          }
+        },
+        "stripped": {
+          "tasks": {
+            "tp": 7,
+            "fp": 0,
+            "fn": 0,
+            "priority_correct": 7,
+            "entry_correct": 7
+          },
+          "semaphores": {
+            "tp": 17,
+            "fp": 0,
+            "fn": 0,
+            "initial_count_correct": 17,
+            "limit_correct": 17
+          }
+        },
+        "neutral": {
+          "tasks": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 7,
+            "priority_missing": 7,
+            "entry_missing": 7
+          },
+          "semaphores": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 17,
+            "initial_count_missing": 17,
+            "limit_missing": 17
+          }
+        }
+      }
+    },
+    {
+      "release": "asset-tracker-template-v1.6.1-mtrace-nrf9151dk-nrf91.elf",
+      "oracle": {
+        "tasks": [
+          {
+            "site": 556800,
+            "symbol": "_k_thread_data_location_module_thread_id",
+            "size": 48,
+            "entry": 247248,
+            "priority": 14
+          },
+          {
+            "site": 556704,
+            "symbol": "_k_thread_data_coap_client_recv_thread",
+            "size": 48,
+            "entry": 284784,
+            "priority": 14
+          },
+          {
+            "site": 556992,
+            "symbol": "_k_thread_data_trace_thread",
+            "size": 48,
+            "entry": 349316,
+            "priority": 14
+          },
+          {
+            "site": 556752,
+            "symbol": "_k_thread_data_fota_module_thread_id",
+            "size": 48,
+            "entry": 261428,
+            "priority": 14
+          },
+          {
+            "site": 556944,
+            "symbol": "_k_thread_data_storage_thread_id",
+            "size": 48,
+            "entry": 263684,
+            "priority": 14
+          },
+          {
+            "site": 556656,
+            "symbol": "_k_thread_data_cloud_module_thread_id",
+            "size": 48,
+            "entry": 250932,
+            "priority": 14
+          },
+          {
+            "site": 556896,
+            "symbol": "_k_thread_data_network_module_thread_id",
+            "size": 48,
+            "entry": 242156,
+            "priority": 14
+          },
+          {
+            "site": 556848,
+            "symbol": "_k_thread_data_mflt_lte_coredump_thread_id",
+            "size": 48,
+            "entry": 422924,
+            "priority": 14
+          }
+        ],
+        "semaphores": [
+          {
+            "site": 536913032,
+            "symbol": "coap_client_recv_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536913488,
+            "symbol": "tx_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536913464,
+            "symbol": "tx_done_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536913224,
+            "symbol": "link",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536913368,
+            "symbol": "sem_cnec",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536913344,
+            "symbol": "sem_cgev",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536913128,
+            "symbol": "entered_rrc_idle",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536913104,
+            "symbol": "entered_psm_mode",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536913152,
+            "symbol": "entered_rrc_idle",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536913008,
+            "symbol": "client_id_sem",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536912960,
+            "symbol": "agnss_injection_active",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536913200,
+            "symbol": "fota_download_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536913080,
+            "symbol": "coap_transfer_sem",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536912984,
+            "symbol": "cb_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536913176,
+            "symbol": "ext_cc_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536913056,
+            "symbol": "coap_response",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536913320,
+            "symbol": "ncellmeas_idle_sem",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536913248,
+            "symbol": "location_core_sem",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536913272,
+            "symbol": "log_process_thread_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536913440,
+            "symbol": "trace_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536913296,
+            "symbol": "modem_trace_level_sem",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536913392,
+            "symbol": "trace_clear_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536913416,
+            "symbol": "trace_done_sem",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          }
+        ]
+      },
+      "initial_priority_histogram": {
+        "14": 8
+      },
+      "all_static_threads_same_priority": true,
+      "comparisons": {
+        "original": {
+          "tasks": {
+            "tp": 8,
+            "fp": 0,
+            "fn": 0,
+            "priority_correct": 8,
+            "entry_correct": 8
+          },
+          "semaphores": {
+            "tp": 23,
+            "fp": 0,
+            "fn": 0,
+            "initial_count_correct": 23,
+            "limit_correct": 23
+          }
+        },
+        "symbols": {
+          "tasks": {
+            "tp": 8,
+            "fp": 0,
+            "fn": 0,
+            "priority_correct": 8,
+            "entry_correct": 8
+          },
+          "semaphores": {
+            "tp": 23,
+            "fp": 0,
+            "fn": 0,
+            "initial_count_correct": 23,
+            "limit_correct": 23
+          }
+        },
+        "stripped": {
+          "tasks": {
+            "tp": 8,
+            "fp": 0,
+            "fn": 0,
+            "priority_correct": 8,
+            "entry_correct": 8
+          },
+          "semaphores": {
+            "tp": 23,
+            "fp": 0,
+            "fn": 0,
+            "initial_count_correct": 23,
+            "limit_correct": 23
+          }
+        },
+        "neutral": {
+          "tasks": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 8,
+            "priority_missing": 8,
+            "entry_missing": 8
+          },
+          "semaphores": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 23,
+            "initial_count_missing": 23,
+            "limit_missing": 23
+          }
+        }
+      }
+    },
+    {
+      "release": "asset-tracker-template-v1.6.1-mtrace-thingy91x-nrf91.elf",
+      "oracle": {
+        "tasks": [
+          {
+            "site": 634304,
+            "symbol": "_k_thread_data_fota_module_thread_id",
+            "size": 48,
+            "entry": 282968,
+            "priority": 14
+          },
+          {
+            "site": 634592,
+            "symbol": "_k_thread_data_trace_thread",
+            "size": 48,
+            "entry": 392972,
+            "priority": 14
+          },
+          {
+            "site": 634208,
+            "symbol": "_k_thread_data_coap_client_recv_thread",
+            "size": 48,
+            "entry": 307320,
+            "priority": 14
+          },
+          {
+            "site": 634544,
+            "symbol": "_k_thread_data_storage_thread_id",
+            "size": 48,
+            "entry": 285224,
+            "priority": 14
+          },
+          {
+            "site": 634640,
+            "symbol": "_k_thread_data_uart_power_control_thread_id",
+            "size": 48,
+            "entry": 292564,
+            "priority": 14
+          },
+          {
+            "site": 634400,
+            "symbol": "_k_thread_data_mflt_lte_coredump_thread_id",
+            "size": 48,
+            "entry": 468696,
+            "priority": 14
+          },
+          {
+            "site": 634448,
+            "symbol": "_k_thread_data_network_module_thread_id",
+            "size": 48,
+            "entry": 258140,
+            "priority": 14
+          },
+          {
+            "site": 634256,
+            "symbol": "_k_thread_data_environmental_module_thread_id",
+            "size": 48,
+            "entry": 265496,
+            "priority": 14
+          },
+          {
+            "site": 634496,
+            "symbol": "_k_thread_data_power_module_thread_id",
+            "size": 48,
+            "entry": 263716,
+            "priority": 14
+          },
+          {
+            "site": 634160,
+            "symbol": "_k_thread_data_cloud_module_thread_id",
+            "size": 48,
+            "entry": 271712,
+            "priority": 14
+          },
+          {
+            "site": 634352,
+            "symbol": "_k_thread_data_location_module_thread_id",
+            "size": 48,
+            "entry": 267864,
+            "priority": 14
+          }
+        ],
+        "semaphores": [
+          {
+            "site": 536914272,
+            "symbol": "coap_client_recv_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536914752,
+            "symbol": "tx_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536914728,
+            "symbol": "tx_done_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536914464,
+            "symbol": "link",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536914632,
+            "symbol": "sem_cnec",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536914608,
+            "symbol": "sem_cgev",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536914368,
+            "symbol": "entered_rrc_idle",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536914344,
+            "symbol": "entered_psm_mode",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536914776,
+            "symbol": "wifi_ready_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536914392,
+            "symbol": "entered_rrc_idle",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536914800,
+            "symbol": "wifi_scan_ready",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536914248,
+            "symbol": "client_id_sem",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536914200,
+            "symbol": "agnss_injection_active",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536914440,
+            "symbol": "fota_download_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536914320,
+            "symbol": "coap_transfer_sem",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536914224,
+            "symbol": "cb_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536914416,
+            "symbol": "ext_cc_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536914296,
+            "symbol": "coap_response",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536914656,
+            "symbol": "trace_clear_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536914488,
+            "symbol": "location_core_sem",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536914584,
+            "symbol": "ncellmeas_idle_sem",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536914512,
+            "symbol": "log_process_thread_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536914560,
+            "symbol": "modem_trace_level_sem",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536914536,
+            "symbol": "modem_init_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536914680,
+            "symbol": "trace_done_sem",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536914704,
+            "symbol": "trace_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          }
+        ]
+      },
+      "initial_priority_histogram": {
+        "14": 11
+      },
+      "all_static_threads_same_priority": true,
+      "comparisons": {
+        "original": {
+          "tasks": {
+            "tp": 11,
+            "fp": 0,
+            "fn": 0,
+            "priority_correct": 11,
+            "entry_correct": 11
+          },
+          "semaphores": {
+            "tp": 26,
+            "fp": 0,
+            "fn": 0,
+            "initial_count_correct": 26,
+            "limit_correct": 26
+          }
+        },
+        "symbols": {
+          "tasks": {
+            "tp": 11,
+            "fp": 0,
+            "fn": 0,
+            "priority_correct": 11,
+            "entry_correct": 11
+          },
+          "semaphores": {
+            "tp": 26,
+            "fp": 0,
+            "fn": 0,
+            "initial_count_correct": 26,
+            "limit_correct": 26
+          }
+        },
+        "stripped": {
+          "tasks": {
+            "tp": 11,
+            "fp": 0,
+            "fn": 0,
+            "priority_correct": 11,
+            "entry_correct": 11
+          },
+          "semaphores": {
+            "tp": 26,
+            "fp": 0,
+            "fn": 0,
+            "initial_count_correct": 26,
+            "limit_correct": 26
+          }
+        },
+        "neutral": {
+          "tasks": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 11,
+            "priority_missing": 11,
+            "entry_missing": 11
+          },
+          "semaphores": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 26,
+            "initial_count_missing": 26,
+            "limit_missing": 26
+          }
+        }
+      }
+    },
+    {
+      "release": "asset-tracker-template-v1.6.1-nrf9151dk-nrf91.elf",
+      "oracle": {
+        "tasks": [
+          {
+            "site": 552128,
+            "symbol": "_k_thread_data_location_module_thread_id",
+            "size": 48,
+            "entry": 247240,
+            "priority": 14
+          },
+          {
+            "site": 552032,
+            "symbol": "_k_thread_data_coap_client_recv_thread",
+            "size": 48,
+            "entry": 284776,
+            "priority": 14
+          },
+          {
+            "site": 552080,
+            "symbol": "_k_thread_data_fota_module_thread_id",
+            "size": 48,
+            "entry": 261420,
+            "priority": 14
+          },
+          {
+            "site": 552272,
+            "symbol": "_k_thread_data_storage_thread_id",
+            "size": 48,
+            "entry": 263676,
+            "priority": 14
+          },
+          {
+            "site": 551984,
+            "symbol": "_k_thread_data_cloud_module_thread_id",
+            "size": 48,
+            "entry": 250924,
+            "priority": 14
+          },
+          {
+            "site": 552224,
+            "symbol": "_k_thread_data_network_module_thread_id",
+            "size": 48,
+            "entry": 242156,
+            "priority": 14
+          },
+          {
+            "site": 552176,
+            "symbol": "_k_thread_data_mflt_lte_coredump_thread_id",
+            "size": 48,
+            "entry": 419604,
+            "priority": 14
+          }
+        ],
+        "semaphores": [
+          {
+            "site": 536896552,
+            "symbol": "coap_client_recv_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536896744,
+            "symbol": "link",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536896864,
+            "symbol": "sem_cnec",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536896840,
+            "symbol": "sem_cgev",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536896648,
+            "symbol": "entered_rrc_idle",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536896624,
+            "symbol": "entered_psm_mode",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536896672,
+            "symbol": "entered_rrc_idle",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536896528,
+            "symbol": "client_id_sem",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536896480,
+            "symbol": "agnss_injection_active",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536896720,
+            "symbol": "fota_download_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536896600,
+            "symbol": "coap_transfer_sem",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536896504,
+            "symbol": "cb_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536896696,
+            "symbol": "ext_cc_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536896576,
+            "symbol": "coap_response",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536896816,
+            "symbol": "ncellmeas_idle_sem",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536896768,
+            "symbol": "location_core_sem",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536896792,
+            "symbol": "log_process_thread_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          }
+        ]
+      },
+      "initial_priority_histogram": {
+        "14": 7
+      },
+      "all_static_threads_same_priority": true,
+      "comparisons": {
+        "original": {
+          "tasks": {
+            "tp": 7,
+            "fp": 0,
+            "fn": 0,
+            "priority_correct": 7,
+            "entry_correct": 7
+          },
+          "semaphores": {
+            "tp": 17,
+            "fp": 0,
+            "fn": 0,
+            "initial_count_correct": 17,
+            "limit_correct": 17
+          }
+        },
+        "symbols": {
+          "tasks": {
+            "tp": 7,
+            "fp": 0,
+            "fn": 0,
+            "priority_correct": 7,
+            "entry_correct": 7
+          },
+          "semaphores": {
+            "tp": 17,
+            "fp": 0,
+            "fn": 0,
+            "initial_count_correct": 17,
+            "limit_correct": 17
+          }
+        },
+        "stripped": {
+          "tasks": {
+            "tp": 7,
+            "fp": 0,
+            "fn": 0,
+            "priority_correct": 7,
+            "entry_correct": 7
+          },
+          "semaphores": {
+            "tp": 17,
+            "fp": 0,
+            "fn": 0,
+            "initial_count_correct": 17,
+            "limit_correct": 17
+          }
+        },
+        "neutral": {
+          "tasks": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 7,
+            "priority_missing": 7,
+            "entry_missing": 7
+          },
+          "semaphores": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 17,
+            "initial_count_missing": 17,
+            "limit_missing": 17
+          }
+        }
+      }
+    },
+    {
+      "release": "asset-tracker-template-v1.6.1-thingy91x-nrf91.elf",
+      "oracle": {
+        "tasks": [
+          {
+            "site": 629560,
+            "symbol": "_k_thread_data_fota_module_thread_id",
+            "size": 48,
+            "entry": 282960,
+            "priority": 14
+          },
+          {
+            "site": 629464,
+            "symbol": "_k_thread_data_coap_client_recv_thread",
+            "size": 48,
+            "entry": 307240,
+            "priority": 14
+          },
+          {
+            "site": 629800,
+            "symbol": "_k_thread_data_storage_thread_id",
+            "size": 48,
+            "entry": 285216,
+            "priority": 14
+          },
+          {
+            "site": 629848,
+            "symbol": "_k_thread_data_uart_power_control_thread_id",
+            "size": 48,
+            "entry": 292484,
+            "priority": 14
+          },
+          {
+            "site": 629656,
+            "symbol": "_k_thread_data_mflt_lte_coredump_thread_id",
+            "size": 48,
+            "entry": 465304,
+            "priority": 14
+          },
+          {
+            "site": 629704,
+            "symbol": "_k_thread_data_network_module_thread_id",
+            "size": 48,
+            "entry": 258140,
+            "priority": 14
+          },
+          {
+            "site": 629512,
+            "symbol": "_k_thread_data_environmental_module_thread_id",
+            "size": 48,
+            "entry": 265488,
+            "priority": 14
+          },
+          {
+            "site": 629752,
+            "symbol": "_k_thread_data_power_module_thread_id",
+            "size": 48,
+            "entry": 263708,
+            "priority": 14
+          },
+          {
+            "site": 629416,
+            "symbol": "_k_thread_data_cloud_module_thread_id",
+            "size": 48,
+            "entry": 271704,
+            "priority": 14
+          },
+          {
+            "site": 629608,
+            "symbol": "_k_thread_data_location_module_thread_id",
+            "size": 48,
+            "entry": 267856,
+            "priority": 14
+          }
+        ],
+        "semaphores": [
+          {
+            "site": 536897792,
+            "symbol": "coap_client_recv_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536897984,
+            "symbol": "link",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536898128,
+            "symbol": "sem_cnec",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536898104,
+            "symbol": "sem_cgev",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536897888,
+            "symbol": "entered_rrc_idle",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536897864,
+            "symbol": "entered_psm_mode",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536898152,
+            "symbol": "wifi_ready_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536897912,
+            "symbol": "entered_rrc_idle",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536898176,
+            "symbol": "wifi_scan_ready",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536897768,
+            "symbol": "client_id_sem",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536897720,
+            "symbol": "agnss_injection_active",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536897960,
+            "symbol": "fota_download_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536897840,
+            "symbol": "coap_transfer_sem",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536897744,
+            "symbol": "cb_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536897936,
+            "symbol": "ext_cc_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536897816,
+            "symbol": "coap_response",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536898008,
+            "symbol": "location_core_sem",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536898080,
+            "symbol": "ncellmeas_idle_sem",
+            "size": 24,
+            "initial_count": 1,
+            "limit": 1
+          },
+          {
+            "site": 536898032,
+            "symbol": "log_process_thread_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          },
+          {
+            "site": 536898056,
+            "symbol": "modem_init_sem",
+            "size": 24,
+            "initial_count": 0,
+            "limit": 1
+          }
+        ]
+      },
+      "initial_priority_histogram": {
+        "14": 10
+      },
+      "all_static_threads_same_priority": true,
+      "comparisons": {
+        "original": {
+          "tasks": {
+            "tp": 10,
+            "fp": 0,
+            "fn": 0,
+            "priority_correct": 10,
+            "entry_correct": 10
+          },
+          "semaphores": {
+            "tp": 20,
+            "fp": 0,
+            "fn": 0,
+            "initial_count_correct": 20,
+            "limit_correct": 20
+          }
+        },
+        "symbols": {
+          "tasks": {
+            "tp": 10,
+            "fp": 0,
+            "fn": 0,
+            "priority_correct": 10,
+            "entry_correct": 10
+          },
+          "semaphores": {
+            "tp": 20,
+            "fp": 0,
+            "fn": 0,
+            "initial_count_correct": 20,
+            "limit_correct": 20
+          }
+        },
+        "stripped": {
+          "tasks": {
+            "tp": 10,
+            "fp": 0,
+            "fn": 0,
+            "priority_correct": 10,
+            "entry_correct": 10
+          },
+          "semaphores": {
+            "tp": 20,
+            "fp": 0,
+            "fn": 0,
+            "initial_count_correct": 20,
+            "limit_correct": 20
+          }
+        },
+        "neutral": {
+          "tasks": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 10,
+            "priority_missing": 10,
+            "entry_missing": 10
+          },
+          "semaphores": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 20,
+            "initial_count_missing": 20,
+            "limit_missing": 20
+          }
+        }
+      }
+    }
+  ]
+}

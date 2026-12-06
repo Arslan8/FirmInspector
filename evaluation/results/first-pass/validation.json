@@ -1,0 +1,80 @@
+{
+  "image_has_signature_match/neutral": {
+    "no": 33,
+    "yes": 141
+  },
+  "image_has_signature_match/original": {
+    "no": 34,
+    "yes": 140
+  },
+  "image_has_signature_match/stripped": {
+    "no": 33,
+    "yes": 141
+  },
+  "image_has_signature_match/symbols": {
+    "no": 34,
+    "yes": 140
+  },
+  "linked_static_semaphore/neutral": {
+    "fn": 14
+  },
+  "linked_static_semaphore/original": {
+    "tp": 14
+  },
+  "linked_static_semaphore/stripped": {
+    "tp": 14
+  },
+  "linked_static_semaphore/symbols": {
+    "tp": 14
+  },
+  "linked_static_task/neutral": {
+    "fn": 68
+  },
+  "linked_static_task/original": {
+    "tp": 68
+  },
+  "linked_static_task/stripped": {
+    "tp": 68
+  },
+  "linked_static_task/symbols": {
+    "tp": 68
+  },
+  "reported_semaphore_target/neutral": {
+    "exact": 11
+  },
+  "reported_semaphore_target/original": {
+    "exact": 42
+  },
+  "reported_semaphore_target/stripped": {
+    "exact": 11
+  },
+  "reported_semaphore_target/symbols": {
+    "exact": 42
+  },
+  "reported_task_target/neutral": {
+    "exact": 152
+  },
+  "reported_task_target/original": {
+    "exact": 337
+  },
+  "reported_task_target/stripped": {
+    "exact": 152
+  },
+  "reported_task_target/symbols": {
+    "exact": 337
+  },
+  "signature_match/neutral": {
+    "different": 1,
+    "exact": 1877
+  },
+  "signature_match/original": {
+    "exact": 1876
+  },
+  "signature_match/stripped": {
+    "different": 1,
+    "exact": 1877
+  },
+  "signature_match/symbols": {
+    "exact": 1876
+  }
+}

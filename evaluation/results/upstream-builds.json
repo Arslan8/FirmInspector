@@ -1,0 +1,183 @@
+[
+  {
+    "family": "RIOT",
+    "app": "blinky",
+    "returncode": 0,
+    "elf": "RIOT/examples/blinky/bin/nucleo-f401re/blinky.elf",
+    "sha256": "80719734b0165b0a676197bbba34bee0c4ad5638f574278d5ea2e02443cf0c81"
+  },
+  {
+    "family": "RIOT",
+    "app": "hello-world",
+    "returncode": 0,
+    "elf": "RIOT/examples/hello-world/bin/nucleo-f401re/hello-world.elf",
+    "sha256": "a5b73af6655e93c76a88d835939ce0f45cbdb6f045293cfd0d9fcc9a11cd1419"
+  },
+  {
+    "family": "RIOT",
+    "app": "default",
+    "returncode": 0,
+    "elf": "RIOT/examples/default/bin/nucleo-f401re/default.elf",
+    "sha256": "c8d9ea38a42445e49e464bae3217a08d9928a903d79ea2baee0cc5ad863bb386"
+  },
+  {
+    "family": "RIOT",
+    "app": "ipc_pingpong",
+    "returncode": 0,
+    "elf": "RIOT/examples/ipc_pingpong/bin/nucleo-f401re/ipc_pingpong.elf",
+    "sha256": "0e747007c3855570502f27d2077266351f4758189c834c346f73c7ca832d821c"
+  },
+  {
+    "family": "RIOT",
+    "app": "thread_duel",
+    "returncode": 0,
+    "elf": "RIOT/examples/thread_duel/bin/nucleo-f401re/thread_duel.elf",
+    "sha256": "a0aa167f30d3449854fd117ea39e21514793fca8ddcb7e30c0e02b0460c33fbf"
+  },
+  {
+    "family": "RIOT",
+    "app": "timer_periodic_wakeup",
+    "returncode": 0,
+    "elf": "RIOT/examples/timer_periodic_wakeup/bin/nucleo-f401re/timer_periodic_wakeup.elf",
+    "sha256": "2582ead46d7ca78e4f251f57b22cb4ca029245e4b5396948c43bdddbeeffe681"
+  },
+  {
+    "family": "RIOT",
+    "app": "saul",
+    "returncode": 0,
+    "elf": "RIOT/examples/saul/bin/nucleo-f401re/saul_example.elf",
+    "sha256": "fa64514460da0f3753d75301cc6cdf0b724ef894b18fa1e46d26804686f76d97"
+  },
+  {
+    "family": "RIOT",
+    "app": "riot_and_cpp",
+    "returncode": 2
+  },
+  {
+    "family": "RIOT",
+    "app": "posix_select",
+    "returncode": 0,
+    "elf": "RIOT/examples/posix_select/bin/nucleo-f401re/posix_sockets_example.elf",
+    "sha256": "6820ae30f62340e355223ff6eb244e0d21e9e2b5ed1a379a4e70f3bffec5ae70"
+  },
+  {
+    "family": "RIOT",
+    "app": "posix_sockets",
+    "returncode": 0,
+    "elf": "RIOT/examples/posix_sockets/bin/nucleo-f401re/posix_sockets_example.elf",
+    "sha256": "896e38cbc4d09a0e5516a49b1fc80e3a725d80ab2bc27fbd7062262b27563f0d"
+  },
+  {
+    "family": "RIOT",
+    "app": "gnrc_minimal",
+    "returncode": 2
+  },
+  {
+    "family": "RIOT",
+    "app": "gnrc_networking",
+    "returncode": 0,
+    "elf": "RIOT/examples/gnrc_networking/bin/nucleo-f401re/gnrc_networking.elf",
+    "sha256": "8136ff82fa3513d06fa0853394afaefac122abefd2dd3f6a52d3880311f2c39d"
+  },
+  {
+    "family": "RIOT",
+    "app": "nanocoap_server",
+    "returncode": 0,
+    "elf": "RIOT/examples/nanocoap_server/bin/nucleo-f401re/nanocoap_server.elf",
+    "sha256": "7b909cb3a4842939fa92a83f56cb0631d24b26d9caeaaa77e619d0316b53f8a6"
+  },
+  {
+    "family": "RIOT",
+    "app": "gcoap",
+    "returncode": 0,
+    "elf": "RIOT/examples/gcoap/bin/nucleo-f401re/gcoap_example.elf",
+    "sha256": "9d2b5657ff263a689decb8dab96da92596de55de6ad91710240afbc1fee70b04"
+  },
+  {
+    "family": "RIOT",
+    "app": "filesystem",
+    "returncode": 0,
+    "elf": "RIOT/examples/filesystem/bin/nucleo-f401re/filesystem.elf",
+    "sha256": "777c78d8a35bd2aa90c9ed7b0322e30681f2a0256f5137ac6eaa3408b353f76c"
+  },
+  {
+    "family": "RIOT",
+    "app": "psa_crypto",
+    "returncode": 2
+  },
+  {
+    "family": "RIOT",
+    "app": "benchmark_udp",
+    "returncode": 0,
+    "elf": "RIOT/examples/benchmark_udp/bin/nucleo-f401re/benchmark_udp.elf",
+    "sha256": "e7ea8ba1e99cfa527d59b0e113b2038054dc74355dce3192d9a7dd842bd89086"
+  },
+  {
+    "family": "ChibiOS",
+    "app": "RT-STM32F407-DISCOVERY",
+    "returncode": 0,
+    "elf": "ChibiOS/demos/STM32/RT-STM32F407-DISCOVERY/build/ch.elf",
+    "sha256": "e8955ea49cf78905738248e06fc8cd284d7d9825608d54f04ebd4bf0b4bb138d"
+  },
+  {
+    "family": "ChibiOS",
+    "app": "RT-STM32F407-DISCOVERY-G++",
+    "returncode": 0,
+    "elf": "ChibiOS/demos/STM32/RT-STM32F407-DISCOVERY-G++/build/ch.elf",
+    "sha256": "85c99b37d97b46a2f50200d5204e78b56a1483da2a4bf7abbd2403366d04b50a"
+  },
+  {
+    "family": "ChibiOS",
+    "app": "NIL-STM32F303-DISCOVERY",
+    "returncode": 0,
+    "elf": "ChibiOS/demos/STM32/NIL-STM32F303-DISCOVERY/build/ch.elf",
+    "sha256": "624bfacaa0f57f6ce5e14639e0764c12c962d06f8070e00d3a4fcbc0abf80005"
+  },
+  {
+    "family": "ChibiOS",
+    "app": "CMSIS-STM32F407-DISCOVERY",
+    "returncode": 0,
+    "elf": "ChibiOS/demos/STM32/CMSIS-STM32F407-DISCOVERY/build/ch.elf",
+    "sha256": "ad92c1d9fdeec45e077a6c438f01d9b4b68153c10eb7be4a2ac73de47dc78c0c"
+  },
+  {
+    "family": "ChibiOS",
+    "app": "NASA-OSAL-STM32F407-DISCOVERY",
+    "returncode": 0,
+    "elf": "ChibiOS/demos/STM32/NASA-OSAL-STM32F407-DISCOVERY/build/ch.elf",
+    "sha256": "6d33dfd09429374fc0248458d42de8a897331e63b52eb8a2762ffd483d45b747"
+  },
+  {
+    "family": "ChibiOS",
+    "app": "RT-STM32F103-OLIMEX_STM32_P103-FATFS",
+    "returncode": 2
+  },
+  {
+    "family": "ChibiOS",
+    "app": "RT-STM32G474RE-NUCLEO64-SB_HOST_STATIC",
+    "returncode": 0,
+    "elf": "ChibiOS/demos/STM32/RT-STM32G474RE-NUCLEO64-SB_HOST_STATIC/build/ch.elf",
+    "sha256": "b7c4ead4636a1a741b5e5758587840e7b933ec48de20ec26c75dddc297f185c8"
+  },
+  {
+    "family": "ChibiOS",
+    "app": "RT-STM32G474RE-NUCLEO64-SB_HOST_DYNAMIC",
+    "returncode": 0,
+    "elf": "ChibiOS/demos/STM32/RT-STM32G474RE-NUCLEO64-SB_HOST_DYNAMIC/build/ch.elf",
+    "sha256": "a72693bb85bccd981e68d9581b5b2d366e2e6a25315e351e6728d370ef2ac541"
+  },
+  {
+    "family": "ChibiOS",
+    "app": "RT-STM32G474RE-DISCOVERY-DPOW1",
+    "returncode": 0,
+    "elf": "ChibiOS/demos/STM32/RT-STM32G474RE-DISCOVERY-DPOW1/build/ch.elf",
+    "sha256": "b7cef3d8090c335b3c521a1186401240c6dc44b757cd64f4c8fe1ba9ea2bee19"
+  },
+  {
+    "family": "ChibiOS",
+    "app": "RT-STM32F469I-EVAL-SDP-CK1Z",
+    "returncode": 0,
+    "elf": "ChibiOS/demos/STM32/RT-STM32F469I-EVAL-SDP-CK1Z/build/ch.elf",
+    "sha256": "61c74369f37d59641fcbee15d76adc102f034f1bc78f003f737930a7a5adeb95"
+  }
+]
