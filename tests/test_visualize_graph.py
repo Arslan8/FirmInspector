@@ -1,0 +1,93 @@
+"""Optional browser checks. Install Playwright and run `playwright install --with-deps chromium`."""
+import json
+import re
+
+import pytest
+
+from firminspector.cli import main
+
+playwright = pytest.importorskip("playwright.sync_api")
+
+
+@pytest.fixture(scope="module")
+def browser():
+    with playwright.sync_playwright() as driver:
+        with driver.chromium.launch() as instance:
+            yield instance
+
+
+@pytest.fixture
+def open_report(browser, tmp_path):
+    errors = []
+    with browser.new_context(offline=True) as context:
+        page = context.new_page()
+        page.on("pageerror", lambda error: errors.append(str(error)))
+
+        def check_request(request):
+            if request.url.startswith(("https:", "http:")):
+                errors.append(request.url)
+
+        page.on("request", check_request)
+
+        def open_html(report):
+            source = tmp_path / "report.json"
+            source.write_text(json.dumps(dict(schema_version=1, tool="FirmInspector", **report)))
+            assert main(["visualize", str(source)]) == 0
+            page.goto(source.with_suffix(".html").as_uri())
+            return page
+
+        yield open_html
+    assert errors == []
+
+
+def test_graph_keeps_shared_objects_and_notification_direction(open_report):
+    actors = [dict(kind="task", name="worker", tcb=200, generation=i) for i in (1, 2)]
+    sends = [dict(actor=actor, object=1, operation="send", role="object", entries=1) for actor in actors]
+    notifications = [dict(actor=actors[src], target_tcb=200, target_generation=dst + 1,
+                          operation="notify", origin="outermost_api", entries=1)
+                     for src, dst in [(0, 1), (1, 0), (0, 0)]]
+    page = open_report(dict(mode="observed_workload", status="completed_window", input_sha256="0" * 64,
+                            objects=[dict(id=1, kind="queue", handle=400)], operations=[],
+                            edges=sends, notification_edges=notifications))
+    assert page.locator("#graph-view").is_visible()
+    endpoints = page.locator(".graph-edge").evaluate_all(
+        "edges => edges.map(e => [e.dataset.source, e.dataset.target])")
+    assert sorted(map(tuple, endpoints)) == sorted([
+        ("t-200-1", "o-1"), ("t-200-2", "o-1"), ("t-200-1", "t-200-2"),
+        ("t-200-2", "t-200-1"), ("t-200-1", "t-200-1"),
+    ])
+    page.locator('.graph-node[data-node-id="o-1"]').press("Enter")
+    page.get_by_role("button", name="Open in workload").click()
+    assert page.locator("#workload-view").is_visible()
+    assert "Queue #1" in page.locator("#inspector").inner_text()
+
+
+def test_graph_preserves_uncertainty_and_does_not_merge_missing_endpoints(open_report):
+    name = 'sensor </script><i id="firmware-label">literal</i>'
+    task = dict(name=name, site=2, entry=100)
+    queue = dict(site=12, kind="queue", family="queue")
+    uses = [dict(task_site=2, operation="receive", operation_site=pc, object_site=12,
+                 object_resolution=why, evidence={})
+            for pc, why in [(40, "returned_handle"), (42, "mutable_handle_slot_candidate")]]
+    missing = [dict(task_site=2, operation="send", operation_site=pc, object_site=None,
+                    object_resolution="unknown_handle", evidence={}) for pc in (50, 52)]
+    page = open_report(dict(input={"sha256": "0" * 64}, rtos={"family": "FreeRTOS"},
+                            workload=dict(tasks=[task], object_graph=dict(objects=[queue],
+                                          operations=[], relationships=uses, unresolved=missing))))
+    assert page.locator("#firmware-label").count() == 0
+    mixed = page.locator('.graph-edge[data-category="mixed"]')
+    assert mixed.get_attribute("data-record-count") == "2"
+    mixed.press("Space")
+    for evidence, pc in [("direct", "0x28"), ("candidate", "0x2a")]:
+        page.locator("#graph-evidence").select_option(evidence)
+        edge = page.locator(".graph-edge")
+        assert edge.count() == 1
+        assert edge.get_attribute("data-source") == "t-2"
+        assert edge.get_attribute("data-target") == "o-12"
+        record = page.locator("#graph-details .link-record")
+        playwright.expect(record).to_have_count(1)
+        playwright.expect(record).to_contain_text(re.compile(evidence, re.IGNORECASE))
+        playwright.expect(record).to_contain_text(pc)
+    page.locator("#graph-evidence").select_option("unresolved")
+    targets = page.locator(".graph-edge").evaluate_all("edges => edges.map(e => e.dataset.target)")
+    assert len(targets) == len(set(targets)) == 2

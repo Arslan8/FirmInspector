@@ -37,8 +37,10 @@ def write_report(input_path, output_path):
 
     assets = files("firminspector").joinpath("visualizer")
     template = assets.joinpath("index.html").read_text(encoding="utf-8")
-    stylesheet = assets.joinpath("style.css").read_text(encoding="utf-8")
-    script = assets.joinpath("viewer.js").read_text(encoding="utf-8")
+    stylesheet = "\n".join(assets.joinpath(name).read_text(encoding="utf-8")
+                           for name in ("style.css", "graph.css"))
+    script = "\n".join(assets.joinpath(name).read_text(encoding="utf-8")
+                       for name in ("graph.js", "viewer.js"))
     digest = base64.b64encode(hashlib.sha256(script.encode("utf-8")).digest()).decode("ascii")
     policy = (f"default-src 'none'; script-src 'sha256-{digest}'; style-src 'unsafe-inline'; "
               "img-src data:; base-uri 'none'; form-action 'none'")

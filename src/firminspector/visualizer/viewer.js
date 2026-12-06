@@ -119,15 +119,24 @@
     kind: report.tasks.length || !report.objects.length ? "tasks" : "objects",
     selected: null, entityLimit: pageSize, linkLimit: pageSize
   };
-  function selectView(view) {
+  const views = ["workload", "graph", "relations", "details"];
+  const defaultView = report.links.length ? "graph" : "workload";
+  let graph;
+
+  function selectView(view, updateLocation = true) {
     state.view = view;
     for (const tab of byId("views").querySelectorAll("button")) {
       if (tab.dataset.view === view) tab.setAttribute("aria-current", "page");
       else tab.removeAttribute("aria-current");
     }
-    for (const name of ["workload", "relations", "details"]) byId(name + "-view").hidden = name !== view;
+    for (const name of views) byId(name + "-view").hidden = name !== view;
+    if (view === "graph") {
+      graph ??= createWorkloadGraph(report, byId("graph-view"), openNode, linkRecord);
+      graph.render();
+    }
     if (view === "relations") renderLinks();
     if (view === "details") renderFacts();
+    if (updateLocation && location.hash !== "#" + view) location.hash = view;
   }
   function openNode(id) {
     const node = nodes.get(id);
@@ -410,4 +419,13 @@
   }
   renderInventory();
   renderInspector();
+  function viewFromLocation() {
+    const requested = location.hash.slice(1);
+    return views.includes(requested) ? requested : defaultView;
+  }
+  selectView(viewFromLocation(), false);
+  window.addEventListener("hashchange", () => {
+    const view = location.hash.slice(1) || defaultView;
+    if (views.includes(view) && state.view !== view) selectView(view, false);
+  });
 })();

@@ -14,6 +14,7 @@
       <div class="brand"><span class="brand-mark" aria-hidden="true">fi</span>FirmInspector</div>
       <nav id="views" aria-label="Report views">
         <button type="button" data-view="workload" aria-current="page">Workload</button>
+        <button type="button" data-view="graph">Graph</button>
         <button type="button" data-view="relations">All relationships</button>
         <button type="button" data-view="details">Report details</button>
       </nav>
@@ -46,6 +47,40 @@
         <div id="entities" class="entity-list" aria-label="Inventory entries"></div>
       </aside>
       <div class="panel inspector" id="inspector" aria-label="Selected item"></div>
+    </section>
+    <section id="graph-view" class="panel full-panel" aria-labelledby="graph-title" hidden>
+      <header class="view-head graph-head">
+        <h2 id="graph-title">Relationship graph</h2>
+        <p id="graph-counts" class="subline" role="status"></p>
+      </header>
+      <div class="graph-toolbar">
+        <label class="searchbox"><span class="search-icon" aria-hidden="true"></span><input type="search" id="graph-search" aria-label="Search graph" placeholder="Find an actor, action or object" autocomplete="off"></label>
+        <label class="evidence-filter">Evidence <select id="graph-evidence">
+          <option value="">All evidence</option>
+          <option value="direct">Direct</option>
+          <option value="candidate">Candidate</option>
+          <option value="observed">Observed</option>
+          <option value="unresolved">Unresolved</option>
+        </select></label>
+        <div class="graph-zoom" role="group" aria-label="Graph zoom">
+          <button type="button" id="graph-zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
+          <button type="button" id="graph-zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+          <button type="button" id="graph-fit" title="Fit graph to viewport">Fit</button>
+        </div>
+      </div>
+      <div class="graph-layout">
+        <div class="graph-canvas">
+          <div id="graph-viewport" role="region" tabindex="0" aria-label="Interactive relationship graph"></div>
+          <ul class="graph-legend" aria-label="Relationship evidence">
+            <li data-category="direct" title="Static analysis linked this actor and target directly">Direct</li>
+            <li data-category="observed" title="This connection was observed during execution">Observed</li>
+            <li data-category="candidate" title="Static analysis identified a possible connection">Candidate</li>
+            <li data-category="unresolved" title="The report could not resolve the relationship">Unresolved</li>
+            <li data-category="mixed" title="The connection groups records with different evidence types">Mixed</li>
+          </ul>
+        </div>
+        <aside id="graph-details" aria-label="Graph selection"></aside>
+      </div>
     </section>
     <section id="relations-view" class="panel full-panel" aria-labelledby="relations-title" hidden>
       <div class="view-head"><h2 id="relations-title">All relationships</h2></div>

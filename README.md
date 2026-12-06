@@ -47,7 +47,9 @@ firminspector visualize profile.json -o profile.html
 firminspector visualize workload.json -o workload.html
 ```
 
-Select a task to see which objects it uses, then select an object to see the other tasks using it. For PollQ, selecting the application queue brings the producer's send and the consumer's receive into the same view. Inspect a relationship to see its evidence. Static reports distinguish direct links, mutable-handle candidates and unresolved uses. Execution reports show observed actors and outcomes within the recorded window. Task-dispatch reports show task contexts and dispatch evidence.
+Reports with relationships open in **Graph**. Each task or object has its own node. In FreeRTOS PollQ, the lines from `QProdNB` and `QConsNB` meet at the same queue. Select a connection to see the actions and evidence behind it, or select a node to explore its connections. Edges run from the actor performing the operation to its target, including when a task receives from a queue.
+
+Use **Workload** to drill into a single task or object, or **All relationships** for a searchable table. Static reports distinguish direct links, mutable-handle candidates and unresolved uses. Execution reports show observed actors and outcomes within the recorded window. Task-dispatch reports open on the recorded contexts. To add the Graph tab to an older HTML export, run `visualize` again on the saved JSON.
 
 The command also accepts a gzip-compressed report. Omitting `-o` writes the HTML beside the input, for example `profile.json.gz` becomes `profile.html`.
 
@@ -100,4 +102,11 @@ The original evaluation covered 284 distinct input artifacts, including rebuilds
 ```sh
 python -m pip install pytest
 python -m pytest -q
+```
+
+To include the offline graph interaction tests, install Playwright and its Chromium browser before running pytest.
+
+```sh
+python -m pip install playwright
+python -m playwright install --with-deps chromium
 ```
