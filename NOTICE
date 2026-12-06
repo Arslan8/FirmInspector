@@ -1,8 +1,0 @@
-FirmInspector provides policy-neutral static firmware analysis. The linked image,
-Thumb, service catalog, task, and workload analyses under firminspector/linked
-derive from FirmBOLT 7be4aa08016479dbab3bc96687adfaab5e3eb230 under Apache-2.0.
-The separately supplied integration patch is for the same FirmBOLT revision.
-Bundled function signatures are hashes and small anchors of independent builds
-of the upstream kernel sources. Each pack records its source revision. The
-corresponding notices and license texts are provided in licenses/. FirmInspector
-uses unmodified pyelftools and Capstone as separately installed dependencies.

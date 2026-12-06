@@ -25,7 +25,6 @@ class LinkedImage:
                     if s.name and isinstance(s["st_shndx"], int):
                         self.symbols.setdefault(s.name, set()).add((
                             s["st_value"], s["st_size"], s["st_info"]["type"]))
-        self.edits = ()
         self.use_dwarf = use_dwarf
 
     def read(self, address, size):

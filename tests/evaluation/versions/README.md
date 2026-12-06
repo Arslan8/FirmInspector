@@ -18,20 +18,20 @@ The diagnostic tags were V10.4.6, V10.5.1, V10.6.2, V11.1.0 and V11.2.0. These e
 After preparing the dependencies and pinned application sources in the main reproduction guide, run the commands below from the FirmInspector root. Set FREERTOS to the FreeRTOS umbrella checkout and FASTDYN to the FastDyn checkout.
 
 ```sh
-python evaluation/versions/build.py "$WORK/versions" "$FREERTOS" "$FASTDYN"
-python evaluation/versions/evaluate.py "$WORK/versions" --output "$WORK/versions.json"
-python evaluation/versions/build.py "$WORK/holdout" "$FREERTOS" "$FASTDYN" --holdout
-python evaluation/versions/evaluate.py "$WORK/holdout" --output "$WORK/holdout.json"
-python evaluation/versions/build.py "$WORK/transfer" "$FREERTOS" "$FASTDYN" --transfer
+python tests/evaluation/versions/build.py "$WORK/versions" "$FREERTOS" "$FASTDYN"
+python tests/evaluation/versions/evaluate.py "$WORK/versions" --output "$WORK/versions.json"
+python tests/evaluation/versions/build.py "$WORK/holdout" "$FREERTOS" "$FASTDYN" --holdout
+python tests/evaluation/versions/evaluate.py "$WORK/holdout" --output "$WORK/holdout.json"
+python tests/evaluation/versions/build.py "$WORK/transfer" "$FREERTOS" "$FASTDYN" --transfer
 for v in V10.4.6 V10.6.2; do
     python scripts/build_signatures.py "$WORK/versions/$v/kernel" -o "$WORK/$v.json"
     python scripts/build_signatures.py "$WORK/versions/$v/kernel" \
       --config "$WORK/transfer/V10.4.4/FreeRTOSConfig.h" -o "$WORK/$v-board.json"
 done
-python evaluation/versions/evaluate.py "$WORK/transfer" --output "$WORK/transfer.json" \
+python tests/evaluation/versions/evaluate.py "$WORK/transfer" --output "$WORK/transfer.json" \
     --signatures "$WORK/V10.4.6.json" --signatures "$WORK/V10.6.2.json"
-python evaluation/versions/evaluate.py "$WORK/transfer" --output "$WORK/transfer-board.json" \
+python tests/evaluation/versions/evaluate.py "$WORK/transfer" --output "$WORK/transfer-board.json" \
     --signatures "$WORK/V10.4.6-board.json" --signatures "$WORK/V10.6.2-board.json"
 ```
 
-The evidence is in `evaluation/results/{cross-versions,holdout-versions,transfer-versions,transfer-known-config}.json`. The initial diagnostic is in `evaluation/results/development/cross-versions-before.json`. The transfer experiment uses the published FastDyn MPS2 board configuration with its unused trace-recorder include removed.
+The evidence is in `tests/evaluation/results/{cross-versions,holdout-versions,transfer-versions,transfer-known-config}.json`. The initial diagnostic is in `tests/evaluation/results/development/cross-versions-before.json`. The transfer experiment uses the published FastDyn MPS2 board configuration with its unused trace-recorder include removed.

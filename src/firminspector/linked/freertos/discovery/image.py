@@ -9,12 +9,15 @@ import bisect
 import hashlib
 import io
 import os
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from capstone import Cs, CS_ARCH_ARM, CS_MODE_MCLASS, CS_MODE_THUMB
 from elftools.elf.elffile import ELFFile
 from elftools.elf.sections import SymbolTableSection
+
+from ...common.origins import FunctionOrigin
 
 
 def thumb_decoder() -> Cs:
@@ -41,7 +44,7 @@ class GuestFunc:
 
 @dataclass(frozen=True)
 class CopyOrigin:
-    """An RTOS-stage copy of ``original`` (writer ``.firmbolt.rtos.origins`` row).
+    """An executable copy of ``original`` with producer-supplied instruction provenance.
 
     ``instruction_map`` pairs each copied original PC with its copy PC.
     ``inlined`` holds ``(original site, callee, tail)`` for each call the copy
@@ -81,7 +84,7 @@ class GuestImage:
     little_endian: bool = True
     # Only entries whose local function aliases agree on one ELF STT_FILE.
     local_function_sources: tuple[tuple[int, str], ...] = ()
-    # Functions appended by the RTOS stage: (start, kind, original start or None).
+    # Functions with supplied provenance: (start, kind, original start or None).
     # A "copy" has its original's semantics. An "adapter" is new code that its
     # callers enter as they would its original (an API it stands for). Other
     # kinds are new code.
@@ -94,7 +97,7 @@ class GuestImage:
         self._origins.update((start, (kind, original)) for start, kind, original in self.origins)
 
     def origin(self, start: int) -> tuple[str, int | None] | None:
-        """(kind, original) for a function emitted by the RTOS stage, else None."""
+        """Return (kind, original) when the linked function has supplied provenance."""
         return self._origins.get(start)
 
     @property
@@ -136,7 +139,14 @@ class GuestImage:
         return [(a, b) for a, b in out if b > a]
 
 
-def load_guest_image(path: str | os.PathLike) -> GuestImage:
+def load_guest_image(
+    path: str | os.PathLike, *, origin_provider: Callable[[ELFFile], Iterable[FunctionOrigin]] | None = None,
+) -> GuestImage:
+    """Load a linked Thumb image and optionally annotate its functions.
+
+    The provider reads the same in-memory ELF used to load the program. A row
+    applies only when its function name still resolves to its recorded start.
+    """
     path = os.path.realpath(path)
 
     data = Path(path).read_bytes()
@@ -197,19 +207,11 @@ def load_guest_image(path: str | os.PathLike) -> GuestImage:
                     thumb_entries.add(entry & ~1)
                     if off >= 8:
                         exception_entries.add(entry & ~1)
-    from ...common.origins import read_origins
-    table = read_origins(elf)
-    # Honor a row only while its symbol still names that address: a later
-    # rewriter (BOLT) may move the copy and keep this section verbatim.
-    rows = [f for f in (table or {}).get("functions", ()) if (int(f["start"], 16), f["name"]) in funcs]
-    origins = tuple(sorted((int(f["start"], 16), f["kind"], int(f["original"], 16) if f["original"] else None)
-                           for f in rows))
-    copies = tuple(sorted((CopyOrigin(
-        int(f["start"], 16), int(f["original"], 16),
-        tuple(sorted((int(a, 16), int(b, 16)) for a, b in f.get("instruction_map", {}).items())),
-        tuple((int(i["site"], 16), int(i["callee"], 16), bool(i["tail"])) for i in f.get("inlined", ())),
-        tuple(int(e, 16) for e in f.get("entries", ())))
-        for f in rows if f["kind"] == "copy" and f["original"]), key=lambda c: c.start))
+    supplied = () if origin_provider is None else origin_provider(elf)
+    rows = sorted((row for row in supplied if (row.start, row.name) in funcs), key=lambda row: row.start)
+    origins = tuple((row.start, row.kind, row.original) for row in rows)
+    copies = tuple(CopyOrigin(row.start, row.original, tuple(sorted(row.instruction_map)), row.inlined, row.entries)
+                   for row in rows if row.kind == "copy" and row.original is not None)
     return GuestImage(path, sha, tuple(segs), tuple(sorted(exe)),
                       tuple(sorted(funcs.values(), key=lambda f: (f.start, -f.end, f.name))),
                       tuple(sorted(mapping.items())), readonly_ranges=tuple(readonly),

@@ -10,7 +10,6 @@ from collections import deque
 from capstone import arm as A
 
 from ..common.dwarf import guard_call_values
-from ..common.elf import decode_bl
 from ..common.thumb import is_single_pop_pc, iter_thumb_functions
 from .caller_entries import entry_points as _entry_points
 from .literals import read_linked_data
@@ -345,23 +344,6 @@ def _scan(image, *, immutable_literals=False, immutable_fields=False, aapcs_call
     return evidence, shapes
 
 
-def _private_redirect(image, span, shapes):
-    lo, hi = span
-    if lo not in shapes or hi - lo != 4:
-        return False
-    data = image.read(lo, 4)
-    if shapes[lo] == A.ARM_INS_B:
-        a, b = int.from_bytes(data[:2], "little"), int.from_bytes(data[2:], "little")
-        if a & 0xf800 != 0xf000 or b & 0xd000 != 0x9000:
-            return False
-        data = data[:2] + (b | 0x4000).to_bytes(2, "little")
-    try:
-        target = decode_bl(lo, data)
-    except ValueError:
-        return False
-    return image.flash[0] <= target < image.flash[0] + len(image.code)
-
-
 def call_arguments(image, pc, *, immutable_literals=False, immutable_fields=False, aapcs_calls=False, functions=None,
                    referenced_indirect_targets=False):
     """Return known unsigned register and outgoing stack words before a transfer.
@@ -376,17 +358,25 @@ def call_arguments(image, pc, *, immutable_literals=False, immutable_fields=Fals
     indirect call or jump lands on a referenced instruction start, see
     ``caller_entries``), an unresolved register transfer such as a timer
     callback no longer makes every instruction an entry with unknown facts.
+
+    Mutable images supply an append-only journal of edited (start, end) spans in
+    ``edits``. An edit invalidates cached arguments unless an optional
+    ``preserves_call_arguments(span, transfer_shapes)`` predicate proves that
+    the edit preserves them. transfer_shapes maps four-byte transfer PCs to
+    their Capstone instruction IDs before the edit.
     """
     if immutable_fields and not immutable_literals:
         raise ValueError("object-field folding requires immutable flash")
     policy = immutable_literals, immutable_fields, aapcs_calls, referenced_indirect_targets
     cached = getattr(image, "_service_caller_facts", None)
-    if (cached is None or cached[3] != policy
-            or not all(_private_redirect(image, span, cached[2]) for span in image.edits[cached[0]:])):
+    edits = getattr(image, "edits", ())
+    preserves = getattr(image, "preserves_call_arguments", None)
+    if (cached is None or cached[3] != policy or len(edits) < cached[0]
+            or not all(preserves and preserves(span, cached[2]) for span in edits[cached[0]:])):
         evidence, shapes = _scan(image, immutable_literals=immutable_literals, immutable_fields=immutable_fields,
                                  aapcs_calls=aapcs_calls, functions=functions,
                                  referenced_indirect_targets=referenced_indirect_targets)
     else:
         _, evidence, shapes, _ = cached
-    image._service_caller_facts = len(image.edits), evidence, shapes, policy
+    image._service_caller_facts = len(edits), evidence, shapes, policy
     return evidence.get(pc, {})

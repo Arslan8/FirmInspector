@@ -34,12 +34,12 @@ A named TimerDemo control also ran until an application timer callback executed.
 Build the [primary cohort](../reproduce.md) and the [kernel-version holdout](../versions/README.md). Run from the FirmInspector project root after installing the package.
 
 ```sh
-python evaluation/dispatch/evaluate.py "$WORK" --jobs 6 --max-dispatches 64 --timeout 6 \
+python tests/evaluation/dispatch/evaluate.py "$WORK" --jobs 6 --max-dispatches 64 --timeout 6 \
     --output results.json.gz
-python evaluation/dispatch/evaluate.py "$WORK/holdout" --manifest manifest.json --jobs 6 \
+python tests/evaluation/dispatch/evaluate.py "$WORK/holdout" --manifest manifest.json --jobs 6 \
     --max-dispatches 64 --timeout 6 --output version-results.json.gz
-python evaluation/versions/build.py "$WORK/new-tags" "$FREERTOS" "$FASTDYN" --accuracy-holdout
-python evaluation/dispatch/evaluate.py "$WORK/new-tags" --manifest manifest.json --jobs 6 \
+python tests/evaluation/versions/build.py "$WORK/new-tags" "$FREERTOS" "$FASTDYN" --accuracy-holdout
+python tests/evaluation/dispatch/evaluate.py "$WORK/new-tags" --manifest manifest.json --jobs 6 \
     --max-dispatches 64 --timeout 6 --output new-tag-results.json.gz
 ```
 

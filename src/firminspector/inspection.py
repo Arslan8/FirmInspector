@@ -63,5 +63,4 @@ def inspect(elf_path, *, use_dwarf=True, signature_packs=()):
                 "input": {"sha256": digest, "machine": im.machine, "elf_class":elf.elfclass,
                           "endianness":im.order}, "debug":debug_status,
                 "signature_matches":matches, "rtos":rtos, "configuration":config,
-                "workload":workload, "fact_scope":"linked-image static evidence",
-                "optimizer_contract":"Candidate selection only. Require independent ABI and rewrite-specific proofs."}
+                "workload":workload, "fact_scope":"linked-image static evidence"}

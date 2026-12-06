@@ -27,7 +27,7 @@ Install FirmInspector and Arm GNU binutils, then run from the package root.
 
 ```sh
 python -m pip install .
-python evaluation/field/evaluate.py --work /tmp/firminspector-releases --output /tmp/field-results.json
+python tests/evaluation/field/evaluate.py --work /tmp/firminspector-releases --output /tmp/field-results.json
 ```
 
 The checked-in results record the SHA-256 of the frozen Python sources, signature packs and linked catalogs. The manifest pins download checksums, zip members, releases and ground-truth sources. The release assets stay in the external working directory. All eight assets were retrieved successfully for the recorded run. The script supplies only an anonymous ELF and disables DWARF for every invocation. The analyzer receives no project name, expected family, source tree, upstream configuration or custom signature pack.

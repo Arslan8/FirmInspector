@@ -23,8 +23,8 @@ Use GNU Arm Embedded GCC 13.2.1, stock QEMU with `-M mps2-an385`, Python-enabled
 
 ```sh
 git clone --depth 1 --branch v6.4.2_rel https://github.com/eclipse-threadx/threadx.git /tmp/threadx-v642
-python evaluation/middleware/build.py /tmp/threadx-v642 /tmp/threadx-holdout
-python evaluation/middleware/score.py /tmp/threadx-holdout threadx-holdout.json
+python tests/evaluation/middleware/build.py /tmp/threadx-v642 /tmp/threadx-holdout
+python tests/evaluation/middleware/score.py /tmp/threadx-holdout threadx-holdout.json
 ```
 
-The GNU example supplies linker script, vector table, Cortex-M3 startup and low-level initialization. The regression harness uses 6,144-byte test stacks and newlib's nosys support. Build and score write to the selected external directory. The raw release, build outcomes, ELF hashes, evidence fields and task/object rows are included in `evaluation/results/threadx-holdout.json`.
+The GNU example supplies linker script, vector table, Cortex-M3 startup and low-level initialization. The regression harness uses 6,144-byte test stacks and newlib's nosys support. Build and score write to the selected external directory. The raw release, build outcomes, ELF hashes, evidence fields and task/object rows are included in `tests/evaluation/results/threadx-holdout.json`.

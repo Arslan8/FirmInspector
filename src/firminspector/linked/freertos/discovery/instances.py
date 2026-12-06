@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 PSecLab. Adapted from FastDyn for FirmBOLT.
+# Copyright 2026 PSecLab. Adapted from FastDyn.
 """Static FreeRTOS creation/use sites and Thumb argument flow.
 
 Facts describe a code location, never the number of dynamic allocations or a
@@ -148,7 +148,7 @@ def _store(state, key, value, width=4):
 
 
 class _InlinedCall:
-    """The BL an RTOS-stage copy replaced by an inlined body, at the body's first PC."""
+    """The BL a function copy replaced by an inlined body, at the body's first PC."""
     id, mnemonic, cc, size, operands = A.ARM_INS_BL, "bl", A.ARM_CC_AL, 4, ()
 
     def __init__(self, address):
@@ -280,7 +280,7 @@ def value_states(program, func, insns, edges, initial=None, inlined=None):
 
 
 def copy_entry_state(copy, original_insns, original_states):
-    """Entry state of an RTOS-stage copy entered behind its entry branch.
+    """Entry state of a function copy entered behind its entry branch.
 
     Such a copy starts with a branch to the instruction where its original left
     off, so its entry state is the join of the original's states at each branch
@@ -307,7 +307,7 @@ class Program:
             self.names[f.name].add(f.start)
         api_names = _TASK_CREATE | _OBJECT_CREATE.keys() | _USES | TERMINATE
         apis = {pc: name for name in sorted(api_names) for pc in self.names[name]}
-        # A call to an RTOS-stage copy of an API, or to an adapter that stands
+        # A call to a function copy of an API, or to an adapter that stands
         # for one (static-constructors), is a call to that API, with its arguments.
         names_at = {pc: name for name, pcs in self.names.items() for pc in pcs if len(pcs) == 1}
         for start, kind, original in image.origins:
@@ -319,7 +319,7 @@ class Program:
         # Kernel task initializers (also compiler clones such as .constprop.0).
         self.task_inits = {pc: _TASK_INIT[name.split(".", 1)[0]] for name, pcs in self.names.items()
                            if name.split(".", 1)[0] in _TASK_INIT for pc in pcs}
-        # RTOS-stage copies whose original is a function here: start -> CopyOrigin.
+        # Function copies whose original is a function here: start -> CopyOrigin.
         self.copies = {c.start: c for c in image.copies if c.start in self.funcs and c.original in self.funcs}
         self.copies_of = defaultdict(list)
         for c in self.copies.values():
@@ -400,7 +400,7 @@ def discover_instances(program):
     Each resolved wrapper call context is evidence of a possible task, not a
     claim that the wrapper has no other callers (including indirect callers).
 
-    An RTOS-stage copy has its original's semantics, and each original call
+    A function copy has its original's semantics, and each original call
     site counts once, where it runs. A copy entered at its start (direct
     callers or a task registration) supersedes its original. A copy entered
     from inside its original (cutpoint or reused branch) runs only what the

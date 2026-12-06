@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 PSecLab. Adapted from FastDyn for FirmBOLT.
+# Copyright 2026 PSecLab. Adapted from FastDyn.
 """Intraprocedural Thumb control flow shared by RTOS instance and loop analyses."""
 from collections import defaultdict
 

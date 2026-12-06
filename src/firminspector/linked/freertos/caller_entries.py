@@ -662,8 +662,9 @@ def entry_points(image, functions, *, global_arguments=False, immutable_literals
     instruction that is not a modelled edge, or the result names every
     instruction. ``referenced_indirect_targets`` (with ``immutable_literals``)
     admits an unresolved register transfer that visibly loads its target: the
-    contract puts the target among the roots already. ``image._entry_scan``
-    records the outcome.
+    contract puts the target among the roots already. If the image supplies
+    ``record_entry_scan(options, scan)``, it receives the completed global
+    scan's option values, scope, fallback reason and admitted targets.
     """
     from .caller_facts import _computed_jump, _it_members, _literals, _readonly_fields, _tables
 
@@ -715,21 +716,17 @@ def entry_points(image, functions, *, global_arguments=False, immutable_literals
         points.update(_relocated_values(image, functions) & inside.keys())
 
     scan = {"mode": "entries", "narrowing": None, "admitted": []}
-    if global_arguments:
-        image._entry_scan = scan
-        # Each distinct option set keeps its own outcome: passes scan with
-        # different contracts, and the receipt reports every one of them.
-        options = dict(immutable_literals=bool(immutable_literals), immutable_fields=bool(immutable_fields),
-                       referenced_indirect_targets=bool(referenced_indirect_targets), aapcs_calls=bool(aapcs_calls))
-        scans = getattr(image, "_entry_scans", None)
-        if scans is None:
-            scans = image._entry_scans = {}
-        scans.setdefault(tuple(sorted(options.items())), {"options": options, "first_pass": getattr(image, "current_pass", None),
-                                                          "scan": scan})
+    def finish(roots):
+        record = getattr(image, "record_entry_scan", None)
+        if global_arguments and record is not None:
+            options = dict(immutable_literals=bool(immutable_literals), immutable_fields=bool(immutable_fields),
+                           referenced_indirect_targets=bool(referenced_indirect_targets), aapcs_calls=bool(aapcs_calls))
+            record(options, scan)
+        return roots, mappings, branches
 
     def whole(reason):
         scan.update(mode="whole_image", reason=reason)
-        return possible | points, mappings, branches
+        return finish(possible | points)
 
     narrow = False
     if global_arguments:
@@ -995,4 +992,4 @@ def entry_points(image, functions, *, global_arguments=False, immutable_literals
             return whole(f"stack_transfer@{pc:#x}")
         admitted.add(pc)
     scan["admitted"] = sorted(admitted | unchecked)
-    return points, mappings, branches
+    return finish(points)

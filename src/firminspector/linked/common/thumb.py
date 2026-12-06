@@ -14,7 +14,7 @@ class ThumbFunctions:
             elf = ELFFile(source)
             table = elf.get_section_by_name(".symtab")
             if not table:
-                raise ValueError("binary rewrite requires Thumb mapping and function symbols")
+                raise ValueError("Thumb decoding requires mapping and function symbols")
             for sym in table.iter_symbols():
                 kind = sym.name.split(".")[0]
                 if kind in ("$t", "$d", "$a"):
@@ -100,40 +100,6 @@ def iter_thumb_functions(image):
         yield entry, size, insns
 
 
-def iter_emitted_thumb_functions(image, kinds=("copy", "specialized", "adapter")):
-    """Decode the appended functions of ``kinds`` that carry writer metadata, skipping
-    their data ranges: ``(entry, size, insns, function)``. A function with interior
-    entries is left out: code outside it enters more than its start."""
-    from capstone import Cs, CS_ARCH_ARM, CS_MODE_MCLASS, CS_MODE_THUMB
-
-    decoder = Cs(CS_ARCH_ARM, CS_MODE_THUMB | CS_MODE_MCLASS)
-    decoder.detail = True
-    for function in image.emitted_functions():
-        if function.kind not in kinds or function.entries or not image.in_code(function.start,
-                                                                                function.end - function.start):
-            continue
-        insns = {}
-        pc = function.start
-        for lo, hi in sorted(function.data) + [(function.end, function.end)]:
-            if lo > pc:
-                for ins in decoder.disasm(image.read(pc, lo - pc), pc):
-                    insns[ins.address] = ins
-            pc = max(pc, hi)
-        yield function.start, function.end - function.start, insns, function
-
-
 def is_single_pop_pc(ins):
     """LDR.W PC,[SP],#4 is the single-register Thumb POP return encoding."""
     return bytes(ins.bytes) == b"\x5d\xf8\x04\xfb"
-
-def copyable_carry_instruction(ins):
-    """GPR-only Cortex-M carry arithmetic has no PC-relative operands or fixups."""
-    from capstone import arm as A
-
-    if ins.id not in (A.ARM_INS_ADC, A.ARM_INS_SBC, A.ARM_INS_RRX):
-        return False
-    return all(op.type == A.ARM_OP_IMM or
-               (op.type == A.ARM_OP_REG and A.ARM_REG_R0 <= op.reg <= A.ARM_REG_R12
-                and op.shift.type in (A.ARM_SFT_INVALID, A.ARM_SFT_ASR, A.ARM_SFT_LSL,
-                                      A.ARM_SFT_LSR, A.ARM_SFT_ROR, A.ARM_SFT_RRX))
-               for op in ins.operands)

@@ -18,7 +18,7 @@ After stripping, all five PX4 images still identified NuttX but supplied no iden
 Starting from the [pinned campaign checkout](../reproduce.md), install FirmInspector, ARM GNU binutils and Python-enabled gdb-multiarch. Run from the project root.
 
 ```sh
-python evaluation/nuttx/verify.py --fastdyn "$FASTDYN" --output nuttx-workload.json
+python tests/evaluation/nuttx/verify.py --fastdyn "$FASTDYN" --output nuttx-workload.json
 ```
 
 The [six-image results](results.json) carry hashes, per-mode status, every task prediction, extra and missing site addresses, typed argument evidence and counts. The original firmware is distributed by the referenced FastDyn corpus.

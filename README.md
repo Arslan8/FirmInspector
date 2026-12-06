@@ -36,7 +36,7 @@ On a runnable FreeRTOS Cortex-M3 MPS2-AN385 ELF with kernel function symbols and
 firminspector observe-workload firmware.elf --max-events 256 --timeout 12 -o workload.json
 ```
 
-The FreeRTOS PollQ example creates a queue with ten two-byte entries. `QProdNB` sends to that queue, `QConsNB` receives from it, and the kernel timer queue has a separate identity. The evidence, measured coverage for FreeRTOS, ThreadX and Zephyr, and exact reproduction commands are available in the workload study. [Workload relationships and evaluation](evaluation/workload_graph/README.md)
+The FreeRTOS PollQ example creates a queue with ten two-byte entries. `QProdNB` sends to that queue, `QConsNB` receives from it, and the kernel timer queue has a separate identity. The evidence, measured coverage for FreeRTOS, ThreadX and Zephyr, and exact reproduction commands are available in the workload study. [Workload relationships and evaluation](tests/evaluation/workload_graph/README.md)
 
 ## Explore a JSON report in your browser
 
@@ -59,19 +59,19 @@ On a runnable FreeRTOS Cortex-M3 MPS2-AN385 ELF, the following command examines 
 firminspector observe-tasks firmware.elf --max-dispatches 64 --timeout 20 -o dispatch.json
 ```
 
-`startup_candidates` records initialized contexts found at first scheduler start. `observed_tasks` records entry PCs actually reached with the corresponding current task, stack pointer and processor mode. Several tasks can share one entry routine. Later selection of a context whose startup record was unavailable appears separately. The process exits with 0 for a completed observation window, 3 for a timeout with partial evidence, and 2 for unsupported inputs or observation errors. [Method, supported layouts and evaluation](evaluation/dispatch/README.md)
+`startup_candidates` records initialized contexts found at first scheduler start. `observed_tasks` records entry PCs actually reached with the corresponding current task, stack pointer and processor mode. Several tasks can share one entry routine. Later selection of a context whose startup record was unavailable appears separately. The process exits with 0 for a completed observation window, 3 for a timeout with partial evidence, and 2 for unsupported inputs or observation errors. [Method, supported layouts and evaluation](tests/evaluation/dispatch/README.md)
 
 ## What the report establishes
 
 - **Family.** The inspector uses kernel implementation names, SDK code matches, distinctive boot banners and, for Zephyr, combinations of linker-defined iterable sections. FreeRTOS SDK code matches can also be corroborated by vector-referenced SVC and PendSV handlers that restore through the same current-task pointer. It reports the evidence for each candidate. Conflicting qualified families produce an ambiguous result. Family recognition and detailed workload recovery have different coverage.
 - **Configuration.** For FreeRTOS, the inspector can recover `configMAX_PRIORITIES` from the ready-list array extent and the size of one list. It also recognizes linked tick width, heap storage extent and positively identified upstream feature-gated APIs. Optional DWARF can recover the task-name field size. Zephyr exposes selected numeric Kconfig values as absolute linker symbols in many builds. Missing fields are unknown. A linked heap array size measures that array. Tick width is expressed in bits.
 - **Workload.** Supported Cortex-M registration calls have a site PC and a target with ABI evidence. The inspector can recover constant arguments forwarded through known direct callers. A specialized FreeRTOS analysis also recognizes a dynamic constructor when it shares task initialization and ready-list insertion with an identified static constructor. The priority at a create call is the *requested initial priority*. The kernel can clamp it, and a task’s priority can change. Indirect calls and arguments computed at runtime can be missed. The inspector distinguishes semaphores, mutexes, ordinary queues and unclassified queue constructors. Supported Zephyr iterable tables supply linked declarations. When a linker section name is gone, the inspector can recognize a unique whole output section by its record layout and validated pointers. The report identifies this weaker source of type evidence as `unique_section_layout`. A raw flash image that has lost these boundaries may supply no table evidence.
-- **Counts and equality.** `task_site_count` counts identified direct dynamic creation sites. `static_tables.threads.count` counts the records in one decoded Zephyr table. `runtime_task_count` and `runtime_semaphore_count` stay null in a static inspection. `observed_same_initial_priority` describes the reported task rows, and remains null with fewer than two tasks or any unknown priority. A creation site can run repeatedly, never run, or fail. A separate, optional FreeRTOS debugger census enumerates actual task lists at a checkpoint. [Census method](evaluation/census/README.md)
-- **Machine coverage.** Family evidence from names and banners can be read on multiple ELF architectures. The shipped machine-code libraries, argument analysis and static initializer layouts target 32-bit little-endian Cortex-M Thumb. Exact signatures mask relocations. Additional FreeRTOS signatures also mask individual operand bits observed to vary in independently configured SDK builds and check the relationships between direct call targets. Inlining, cloning and differing kernel build settings can prevent a match. A specialized ChibiOS function matched the wrong source name in this evaluation. An optimizer needs independent ABI and rewrite-specific proofs. Flat deployment images require a known flash map and container format. The field study uses GNU binutils to wrap supported payloads at release addresses. [Deployment images](evaluation/field/README.md)
+- **Counts and equality.** `task_site_count` counts identified direct dynamic creation sites. `static_tables.threads.count` counts the records in one decoded Zephyr table. `runtime_task_count` and `runtime_semaphore_count` stay null in a static inspection. `observed_same_initial_priority` describes the reported task rows, and remains null with fewer than two tasks or any unknown priority. A creation site can run repeatedly, never run, or fail. A separate, optional FreeRTOS debugger census enumerates actual task lists at a checkpoint. [Census method](tests/evaluation/census/README.md)
+- **Machine coverage.** Family evidence from names and banners can be read on multiple ELF architectures. The shipped machine-code libraries, argument analysis and static initializer layouts target 32-bit little-endian Cortex-M Thumb. Exact signatures mask relocations. Additional FreeRTOS signatures also mask individual operand bits observed to vary in independently configured SDK builds and check the relationships between direct call targets. Inlining, cloning and differing kernel build settings can prevent a match. A specialized ChibiOS function matched the wrong source name in this evaluation. Flat deployment images require a known flash map and container format. The field study uses GNU binutils to wrap supported payloads at release addresses. [Deployment images](tests/evaluation/field/README.md)
 
 Removing DWARF leaves an ordinary symbol table in many ELFs. Full stripping can still leave semantic section names. The evaluation includes both conventional stripping and a separate condition that erases application-specific section names while checking the allocated bytes and addresses.
 
-## Reference libraries and integration
+## Reference libraries
 
 The package includes kernel fingerprints from independent builds of FreeRTOS, Zephyr, RIOT and ChibiOS. No evaluation application ELF contributed a signature. A known board configuration can improve matching even across adjacent kernel releases. Additional SDK libraries are optional.
 
@@ -81,19 +81,21 @@ python scripts/build_signatures.py /path/to/FreeRTOS-Kernel \
 firminspector inspect stripped.elf --no-dwarf --signatures freertos-sdk.json -o profile.json
 ```
 
-[Version-transfer measurements and reproduction](evaluation/versions/README.md) · [SDK licenses](licenses/)
+[Version-transfer measurements and reproduction](tests/evaluation/versions/README.md)
 
-FirmBOLT pins FirmInspector at `third_party/firminspector`. A plan may reference a saved static report with `"inspection": "profile.json"`. The consumer checks image identity and kernel compatibility and independently verifies registration sites before selecting roots. Reports describe evidence for candidate selection. [FirmBOLT integration](https://github.com/boardrunner2049/firmbolt/tree/main/third_party/firminspector) · [Original extraction and compatibility checks](integration/firmbolt/README.md)
+### Function origins for rewritten images
+
+The Cortex-M FreeRTOS discovery API accepts optional records describing copied functions. A caller that produces rewritten ELFs owns its metadata format and supplies a decoder to `load_guest_image(path, origin_provider=decoder)` in `firminspector.linked.freertos.discovery.image`. The decoder receives a pyelftools `ELFFile` and yields `FunctionOrigin` records from `firminspector.linked.common.origins`. The loader matches each record to a linked function by symbol name and start address. Ordinary ELF discovery uses the standard image information directly.
 
 ## Evaluation
 
-Version 0.3.0 evaluates task-to-object relationships separately from registration fields. [Workload graph study](evaluation/workload_graph/README.md)
+Version 0.3.0 evaluates task-to-object relationships separately from registration fields. [Workload graph study](tests/evaluation/workload_graph/README.md)
 
-Version 0.2.1 recovered all previously scored task and semaphore registration or declaration fields on the 63 FreeRTOS and 18 Zephyr primary builds with DWARF. The earlier evaluation also checks firmware that changes a task name before registration. [Dataflow results and reproduction](evaluation/accuracy/dataflow.md)
+Version 0.2.1 recovered all previously scored task and semaphore registration or declaration fields on the 63 FreeRTOS and 18 Zephyr primary builds with DWARF. The earlier evaluation also checks firmware that changes a task name before registration. [Dataflow results and reproduction](tests/evaluation/accuracy/dataflow.md)
 
-Version 0.2 measurements compare stripped task and semaphore recovery against the published 0.1 engine. [Accuracy report and reproduction](evaluation/accuracy/README.md)
+Version 0.2 measurements compare stripped task and semaphore recovery against the published 0.1 engine. [Accuracy report and reproduction](tests/evaluation/accuracy/README.md)
 
-The original evaluation covered 284 distinct input artifacts, including rebuilds of applications across boards, compiler levels, configurations and kernel versions. The main matrix, separate field holdout, kernel-version experiments and debugger censuses have individual denominators. [Evaluation report](EVALUATION.md) · [Main matrix reproduction](evaluation/reproduce.md) · [ThreadX holdout](evaluation/middleware/README.md)
+The original evaluation covered 284 distinct input artifacts, including rebuilds of applications across boards, compiler levels, configurations and kernel versions. The main matrix, separate field holdout, kernel-version experiments and debugger censuses have individual denominators. [Evaluation report](tests/evaluation/README.md) · [Main matrix reproduction](tests/evaluation/reproduce.md) · [ThreadX holdout](tests/evaluation/middleware/README.md)
 
 ```sh
 python -m pip install pytest

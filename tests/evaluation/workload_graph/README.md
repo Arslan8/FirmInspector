@@ -43,7 +43,7 @@ For task attribution we compare distinct observed combinations of task name, use
 | Total witnessed relationships matched | **764 / 899 (85.0%)** | **131 / 899 (14.6%)** |
 | Task/action/creator combinations matched by at least one use site, including candidates | 349 / 423 (82.5%) | 71 / 423 (16.8%) |
 
-Of the 135 outstanding intact-ELF witnesses, 64 involve the same EventGroupsDemo global being overwritten by two different creation sites. The static graph exposes both possible producers. Another 24 lack a direct task path, including indirect timer callbacks and a switch-dispatched helper. Twenty-two read slots without an identified writer, 21 have unknown handles, and four have ambiguous task names. QueueSet, for example, initializes an indexed array of handles and receives a handle back from the kernel's set selector. With stripping, 722 of 899 witnesses lack an identified operation site. These are limits of the graph supplied to the optimizer. Its evidence cannot establish exclusive task ownership.
+Of the 135 outstanding intact-ELF witnesses, 64 involve the same EventGroupsDemo global being overwritten by two different creation sites. The static graph exposes both possible producers. Another 24 lack a direct task path, including indirect timer callbacks and a switch-dispatched helper. Twenty-two read slots without an identified writer, 21 have unknown handles, and four have ambiguous task names. QueueSet, for example, initializes an indexed array of handles and receives a handle back from the kernel's set selector. With stripping, 722 of 899 witnesses lack an identified operation site. These gaps leave exclusive task ownership unproven.
 
 When BlockQ stores a handle inside a heap-allocated task parameter struct, the inspector follows the field back to its writer. The evidence identifies the allocation PC of the parameter block, its size, the field offset, and the writer. Repeated allocations from one site still share a static identity. In the independent manual source check, 38/38 selected uses across nine builds matched on actor registration, operation source line and direction, object kind, and control block or constructor identity. Of those, 28 had direct evidence and ten depended on a mutable handle. Fully stripped copies yielded two candidates out of 38. No extra uses appeared for the selected actors in either condition.
 
@@ -59,14 +59,14 @@ OUT=/tmp/firminspector-workload-study
 mkdir -p "$OUT"
 python -m pip install .
 git clone --depth 1 --branch v6.4.2_rel https://github.com/eclipse-threadx/threadx.git "$WORK/threadx-extra"
-python evaluation/middleware/build.py "$WORK/threadx-extra" "$WORK/threadx-holdout"
-python evaluation/workload_graph/static_sites.py "$WORK" "$OUT/static-sites.json.gz"
-python evaluation/workload_graph/threadx.py "$WORK/threadx-holdout" "$OUT/threadx-objects.json.gz"
-python evaluation/workload_graph/source_edges.py "$WORK" "$WORK/FreeRTOS" "$OUT/source-edges.json.gz"
-python evaluation/workload_graph/observe.py "$WORK" "$OUT/raw" --max-events 256 --timeout 12 --jobs 6
-python evaluation/workload_graph/tick_hook.py "$WORK" "$WORK/FreeRTOS" "$WORK/FastDyn" "$OUT/tick"
-python evaluation/workload_graph/archive_observations.py "$OUT/raw" "$OUT/observations.json.gz" --tick-hook "$OUT/tick/report.json"
-python evaluation/workload_graph/compare_edges.py "$WORK" "$OUT/observations.json.gz" "$OUT/edge-comparison.json.gz"
+python tests/evaluation/middleware/build.py "$WORK/threadx-extra" "$WORK/threadx-holdout"
+python tests/evaluation/workload_graph/static_sites.py "$WORK" "$OUT/static-sites.json.gz"
+python tests/evaluation/workload_graph/threadx.py "$WORK/threadx-holdout" "$OUT/threadx-objects.json.gz"
+python tests/evaluation/workload_graph/source_edges.py "$WORK" "$WORK/FreeRTOS" "$OUT/source-edges.json.gz"
+python tests/evaluation/workload_graph/observe.py "$WORK" "$OUT/raw" --max-events 256 --timeout 12 --jobs 6
+python tests/evaluation/workload_graph/tick_hook.py "$WORK" "$WORK/FreeRTOS" "$WORK/FastDyn" "$OUT/tick"
+python tests/evaluation/workload_graph/archive_observations.py "$OUT/raw" "$OUT/observations.json.gz" --tick-hook "$OUT/tick/report.json"
+python tests/evaluation/workload_graph/compare_edges.py "$WORK" "$OUT/observations.json.gz" "$OUT/edge-comparison.json.gz"
 ```
 
-Wall-clock cutoffs and guest scheduling can change the last observed operations. To reproduce the published static attribution score exactly on the original binaries, supply `evaluation/workload_graph/results/observations.json.gz` as the second argument to `compare_edges.py`. The script verifies each ELF's digest. Fresh builds with a different absolute debug-source path may have a different digest. Regenerate observations for those ELFs.
+Wall-clock cutoffs and guest scheduling can change the last observed operations. To reproduce the published static attribution score exactly on the original binaries, supply `tests/evaluation/workload_graph/results/observations.json.gz` as the second argument to `compare_edges.py`. The script verifies each ELF's digest. Fresh builds with a different absolute debug-source path may have a different digest. Regenerate observations for those ELFs.

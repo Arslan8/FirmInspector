@@ -30,10 +30,10 @@ python3 -m venv "$WORK/inspection-env"
 PY=$WORK/inspection-env/bin/python
 python3 -m venv "$WORK/z-env"
 "$WORK/z-env/bin/pip" install 'cmake==3.31.10' 'west==1.5.0' 'pyelftools==0.29' -r "$WORK/zephyr/scripts/requirements-base.txt"
-PATH="$WORK/z-env/bin:$PATH" python evaluation/build_zephyr.py "$WORK"
-python3 evaluation/build_examples.py "$WORK"
-python3 evaluation/build_freertos.py "$WORK" "$WORK/FreeRTOS" "$F"
-python3 evaluation/products/fetch.py "$WORK/products"
+PATH="$WORK/z-env/bin:$PATH" python tests/evaluation/build_zephyr.py "$WORK"
+python3 tests/evaluation/build_examples.py "$WORK"
+python3 tests/evaluation/build_freertos.py "$WORK" "$WORK/FreeRTOS" "$F"
+python3 tests/evaluation/products/fetch.py "$WORK/products"
 ```
 
 Build the five Trebuchet firmware inputs using FastDyn's pinned firmware fixture. These commands require FastDyn's normal build environment. An existing corpus from the six-stage campaign can be passed directly as `FRAMES`.
@@ -48,15 +48,15 @@ FRAMES=$WORK/frames
     TREBUCHET_WORKLOAD="$w" tools/trebuchet/trebuchet.sh fixture build
   done
 )
-python3 evaluation/init_oracle.py "$WORK" --treb "$FRAMES" --output "$WORK/init-truth.json"
-python3 evaluation/zephyr_truth.py "$WORK" "$WORK/zephyr-truth.json"
-"$PY" evaluation/campaign.py --work "$WORK" --fastdyn "$F" --treb "$FRAMES" \
-  --reference-corpus evaluation/results/corpus.json --out "$WORK/campaign" --jobs 12
-"$PY" evaluation/score.py --campaign "$WORK/campaign" --work "$WORK" \
+python3 tests/evaluation/init_oracle.py "$WORK" --treb "$FRAMES" --output "$WORK/init-truth.json"
+python3 tests/evaluation/zephyr_truth.py "$WORK" "$WORK/zephyr-truth.json"
+"$PY" tests/evaluation/campaign.py --work "$WORK" --fastdyn "$F" --treb "$FRAMES" \
+  --reference-corpus tests/evaluation/results/corpus.json --out "$WORK/campaign" --jobs 12
+"$PY" tests/evaluation/score.py --campaign "$WORK/campaign" --work "$WORK" \
   --freertos "$WORK/FreeRTOS" --out "$WORK/scored"
-"$PY" evaluation/verify_predictions.py "$WORK/campaign" "$WORK/scored"
-"$PY" evaluation/nordic_objects.py "$WORK/campaign" "$WORK/scored/nordic-objects.json"
-python3 evaluation/archive.py "$WORK/campaign" "$WORK/scored/reports.jsonl.gz"
+"$PY" tests/evaluation/verify_predictions.py "$WORK/campaign" "$WORK/scored"
+"$PY" tests/evaluation/nordic_objects.py "$WORK/campaign" "$WORK/scored/nordic-objects.json"
+python3 tests/evaluation/archive.py "$WORK/campaign" "$WORK/scored/reports.jsonl.gz"
 ```
 
 The build manifest records failures as well as successes. The primary sample suite attempted 62 Zephyr builds (31 apps on two Cortex-M3 boards), 58 FreeRTOS builds (26 upstream modules at two compiler settings plus six configuration controls), and 27 RIOT/ChibiOS demos. All 58 FreeRTOS builds succeeded. Fifty Zephyr and 23 RIOT/ChibiOS builds succeeded. Excluded Zephyr combinations encountered newlib header discovery, logging-dictionary DWARF-tool incompatibility or missing gperf for userspace. Excluded RIOT/ChibiOS examples encountered optional C++ or picolibc libraries, package download or board source/driver build errors. Select the released corpus by IDs to keep the denominator stable across environments. Freshly built ELF hashes can vary with GCC paths, linker output or DWARF data. All image hashes in a given campaign are captured before stripping and again after each transformation.

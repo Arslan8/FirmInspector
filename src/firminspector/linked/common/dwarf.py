@@ -1,8 +1,8 @@
 """Optional DWARF debug information, read as untrusted hints.
 
-The RTOS stage never requires debug information and never takes a fact from
-it. When the input (or its symbol companion) has ``.debug_info``, this module
-reads it once, eagerly and defensively, into plain tuples:
+The service analysis uses debug information to cross-check machine evidence.
+When the input or its symbol companion has ``.debug_info``, this module reads
+it once into plain tuples:
 
 - concrete subprograms with their address ranges, to cross-check the symbol
   table (a disagreement marks the debug information stale and disables every
@@ -20,13 +20,11 @@ its range is non-empty, inside an executable load segment and not at 0, and a
 call site only when its address lies in its enclosing valid subprogram. Units
 of other DWARF versions, skeleton or split units, and units that fail to
 parse are skipped and recorded. Any other failure leaves the information
-unloaded. ``PLO_NO_DWARF=1`` disables it (for A/B runs).
+unloaded. Callers can disable these checks with the image's ``use_dwarf`` setting.
 """
 from dataclasses import dataclass, field
-import os
 import time
 
-ENV_DISABLE = "PLO_NO_DWARF"
 MAX_DEBUG_INFO_BYTES = 64 << 20
 TIME_LIMIT_SECONDS = 60.0
 _TOMBSTONES = (0, 0xffffffff, 0xfffffffe)
@@ -324,9 +322,7 @@ def debug_info(image):
         return cached
     path = getattr(image, "symbol_path", None) or getattr(image, "path", None)
     if not getattr(image, "use_dwarf", True):
-        info = DebugInfo(False, "disabled_by_inspection")
-    elif os.environ.get(ENV_DISABLE) == "1":
-        info = DebugInfo(False, "disabled_by_environment")
+        info = DebugInfo(False, getattr(image, "dwarf_disabled_reason", "disabled_by_inspection"))
     elif getattr(image, "debug_info_stale", None):
         info = DebugInfo(False, image.debug_info_stale)
     elif path is None:

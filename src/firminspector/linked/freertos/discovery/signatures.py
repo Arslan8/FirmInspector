@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 PSecLab. Adapted from FastDyn for FirmBOLT.
+# Copyright 2026 PSecLab. Adapted from FastDyn.
 """Recover Thumb names and covered spans from a user-supplied symbolized ELF.
 
 A debug companion and a cross-build function fingerprint are distinct evidence.

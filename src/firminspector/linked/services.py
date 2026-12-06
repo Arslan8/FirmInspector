@@ -8,7 +8,7 @@ from .workload.inference import infer
 
 def inspect_services(path, *, use_dwarf=True, immutable_literals=False,
                      aapcs_calls=False, aapcs_stack_arguments=False):
-    """Report symbol-backed machine evidence for use by a reduction planner."""
+    """Report kernel services, caller contexts and arguments from the linked program."""
     image = LinkedImage(path, use_dwarf=use_dwarf)
     if not thumb2_m_profile(image):
         return {"status": "unsupported", "reason": "unsupported Thumb ABI"}

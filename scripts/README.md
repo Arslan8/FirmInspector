@@ -2,7 +2,7 @@
 
 FirmInspector uses short byte anchors followed by a hash over a whole function with its relocation fields masked. The scripts read relocatable kernel objects with pyelftools. Building the libraries is optional when installing the release wheel. GCC version, optimization flags and kernel configuration affect which signatures match. Each JSON library records its upstream source commit and the matched functions. The FreeRTOS reference includes GCC -O0, -Os and -O2 builds.
 
-Use Arm GNU GCC 13.2.1 and the source checkouts and dependencies in the [campaign build procedure](../evaluation/reproduce.md). Install FirmInspector in the Python environment that runs the scripts. Set WORK to the campaign directory. For Zephyr, put the campaign's CMake and west tool environment on PATH. The make-based RIOT and ChibiOS steps write their object files to the respective SDK checkouts. Use separate reference checkouts for independent application builds.
+Use Arm GNU GCC 13.2.1 and the source checkouts and dependencies in the [campaign build procedure](../tests/evaluation/reproduce.md). Install FirmInspector in the Python environment that runs the scripts. Set WORK to the campaign directory. For Zephyr, put the campaign's CMake and west tool environment on PATH. The make-based RIOT and ChibiOS steps write their object files to the respective SDK checkouts. Use separate reference checkouts for independent application builds.
 
 ```sh
 mkdir -p "$WORK/reference-packs"
@@ -22,6 +22,6 @@ python scripts/build_other_signatures.py ChibiOS "$WORK/ChibiOS" -o "$WORK/refer
 | RIOT | `1a418ccfedeb79dbce1d79f49e63a28906184794` | 19 |
 | ChibiOS | `88b84600b59d2f39c9d9137aacdc9f098b374b4a` | 43 |
 
-For optional FreeRTOS libraries built with a supplied board configuration, pass `--config path/to/FreeRTOSConfig.h`. The script records the supplied header's digest. [Controlled configuration experiment](../evaluation/versions/README.md)
+For optional FreeRTOS libraries built with a supplied board configuration, pass `--config path/to/FreeRTOSConfig.h`. The script records the supplied header's digest. [Controlled configuration experiment](../tests/evaluation/versions/README.md)
 
-The FreeRTOS constructor libraries add whole-function fingerprints that allow SDK-dependent structure layout operands. The reference headers, kernel commits and rebuild commands are in [constructor recovery](../evaluation/accuracy/constructors.md).
+The FreeRTOS constructor libraries add whole-function fingerprints that allow SDK-dependent structure layout operands. The reference headers, kernel commits and rebuild commands are in [constructor recovery](../tests/evaluation/accuracy/constructors.md).

@@ -1,16 +1,23 @@
-"""Read a FirmBOLT copy-origin section when present in a linked ELF."""
-import json
-
-ORIGINS_SECTION = ".firmbolt.rtos.origins"
-ORIGINS_SCHEMA = "firmbolt.rtos.origins.v1"
+"""Optional provenance supplied by a producer of transformed machine code."""
+from dataclasses import dataclass
 
 
-def read_origins(elf):
-    """The copy->original table of a specialized image, or None."""
-    section = elf.get_section_by_name(ORIGINS_SECTION)
-    if section is None:
-        return None
-    table = json.loads(section.data().decode("utf-8"))
-    if table.get("schema") != ORIGINS_SCHEMA:
-        raise ValueError("unsupported RTOS origins table")
-    return table
+@dataclass(frozen=True)
+class FunctionOrigin:
+    """Provenance of one linked function, identified by its ELF name and start.
+
+    Addresses are instruction addresses without the Thumb state bit. A "copy"
+    retains its original function's semantics; an "adapter" stands for the
+    original at its call boundary. Other kinds describe newly emitted code.
+    instruction_map pairs original PCs with copied PCs. inlined records the
+    original call site, callee PC, and tail-call flag. entries lists interior
+    entry PCs in the copy. Each producer decodes its own metadata into records.
+    """
+
+    name: str
+    start: int
+    kind: str
+    original: int | None = None
+    instruction_map: tuple[tuple[int, int], ...] = ()
+    inlined: tuple[tuple[int, int, bool], ...] = ()
+    entries: tuple[int, ...] = ()

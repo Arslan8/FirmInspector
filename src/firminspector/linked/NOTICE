@@ -1,6 +1,0 @@
-The linked-image analysis in this directory was extracted from FirmBOLT
-(https://github.com/boardrunner2049/firmbolt), commit
-7be4aa08016479dbab3bc96687adfaab5e3eb230, under Apache License 2.0.
-The read-only primitives were separated from firmware rewrite and allocation code.
-The optional inspector-supplied transfer hook and the external linked readers
-were introduced in FirmInspector. The original licensing terms are in LICENSE.

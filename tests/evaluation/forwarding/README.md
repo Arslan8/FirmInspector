@@ -14,7 +14,7 @@ The PollQ and integer wrappers both receive priority 2 from their callers. Regis
 Rebuild the inputs and inventory with the [primary campaign instructions](../reproduce.md), then run from the FirmInspector checkout with its Python dependencies and Arm GNU binutils.
 
 ```sh
-python evaluation/forwarding/evaluate.py "$WORK/campaign/inventory.json" /tmp/forwarding-sites.csv
+python tests/evaluation/forwarding/evaluate.py "$WORK/campaign/inventory.json" /tmp/forwarding-sites.csv
 ```
 
 [Archived per-site outcomes](sites.csv)

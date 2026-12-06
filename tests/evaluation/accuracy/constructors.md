@@ -39,10 +39,10 @@ python scripts/build_layout_signatures.py "$KERNEL" -o layout.json
 python scripts/build_layout_signatures.py "$KERNEL" --queue-options -o queue.json
 python scripts/build_layout_signatures.py "$KERNEL_V1011/FreeRTOS/Source" --queue-options -o queue-v10.1.1.json
 for cohort in accuracy queue legacy-queue; do
-  python evaluation/versions/build.py "$WORK/$cohort" "$FREERTOS" "$FASTDYN" "--$cohort-holdout"
-  python evaluation/versions/evaluate.py "$WORK/$cohort" --gdb "$GDB" --output "$WORK/$cohort.json"
+  python tests/evaluation/versions/build.py "$WORK/$cohort" "$FREERTOS" "$FASTDYN" "--$cohort-holdout"
+  python tests/evaluation/versions/evaluate.py "$WORK/$cohort" --gdb "$GDB" --output "$WORK/$cohort.json"
 done
-python evaluation/accuracy/verify_constructors.py --inventory "$WORK/campaign/inventory.json" \
+python tests/evaluation/accuracy/verify_constructors.py --inventory "$WORK/campaign/inventory.json" \
   --versions "$WORK/versions" "$WORK/holdout" "$WORK/transfer" "$WORK/accuracy" \
   "$WORK/queue" "$WORK/legacy-queue" --threadx "$THREADX_BUILD" --field "$FIELD_BUILD" \
   --output "$WORK/constructor-identities.json"

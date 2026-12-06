@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 PSecLab. Adapted from FastDyn for FirmBOLT.
+# Copyright 2026 PSecLab. Adapted from FastDyn.
 """Guest-call expansion boundaries for FreeRTOS task regions."""
 
 from collections import defaultdict
@@ -140,7 +140,7 @@ class TaskBoundaries:
     def _classify(self, owner, func, visible) -> ExpansionAction:
         origin = self.image.origin(func.start) if func else None
         if origin is not None and func.start not in visible:
-            # An RTOS-stage copy keeps its original's boundary (a SHARED kernel
+            # A function copy keeps its original's boundary (a SHARED kernel
             # routine stays SHARED), and so does an adapter that stands for an
             # API; other newly emitted bodies are ordinary code. The original
             # itself is classified without veneer resolution, since its first

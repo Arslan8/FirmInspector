@@ -1,1 +1,1 @@
-"""Verified linked-image inference shared with FirmBOLT. See NOTICE. """
+"""Machine-code analysis of linked firmware images."""

@@ -1,4 +1,4 @@
-"""Identify the named kernel ABIs that FirmBOLT can verify on linked Thumb images."""
+"""Identify kernel ABIs by their linked Thumb functions."""
 from .catalog import PROFILES
 from .common.registry import KernelMatch
 from .freertos.detection import detect as freertos_match

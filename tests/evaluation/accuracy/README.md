@@ -57,8 +57,8 @@ for tag in 2.7.26.54e0d8d 2.8.3.65961e2; do
   archive="debug-elfs-nrf52840-$tag.zip"
   curl -fLsS "https://github.com/meshtastic/firmware/releases/download/v$tag/$archive" -o "$WORK/radios/$archive"
 done
-python evaluation/accuracy/radio_releases.py "$WORK"/radios/*.zip --jobs 6 --output "$WORK/radio-new.json.gz"
+python tests/evaluation/accuracy/radio_releases.py "$WORK"/radios/*.zip --jobs 6 --output "$WORK/radio-new.json.gz"
 git worktree add --detach "$WORK/inspector-0.1" 629a74d85805d5bb41c4e85c0ad93ea3d2541ad6
-PYTHONPATH="$WORK/inspector-0.1/src" python evaluation/accuracy/radio_releases.py \
+PYTHONPATH="$WORK/inspector-0.1/src" python tests/evaluation/accuracy/radio_releases.py \
   "$WORK"/radios/*.zip --jobs 6 --output "$WORK/radio-old.json.gz"
 ```

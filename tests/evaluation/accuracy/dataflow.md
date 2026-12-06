@@ -24,13 +24,13 @@ Across all 696 primary inspections, the comparison paired 12,084 scored fields u
 Install the tested revision, build the pinned corpus, and collect the independent debugger observations as described in the [main reproduction guide](../reproduce.md). Run the primary campaign and scorer with the same input selection. The `complete_workloads` field in the score summary groups only images with reference workload fields, by RTOS, metadata mode and presence of .debug_info. The archived 0.2.0 comparison uses commit `783b051c1abd001a9471a2b6b36c7fdfafeedef1`.
 
 ```sh
-python evaluation/campaign.py --work "$WORK" --fastdyn "$FASTDYN" --treb "$TREB" \
-    --reference-corpus evaluation/results/corpus.json --out "$WORK/dataflow" --jobs 8
-python evaluation/score.py --campaign "$WORK/dataflow" --work "$WORK" --freertos "$FREERTOS" \
+python tests/evaluation/campaign.py --work "$WORK" --fastdyn "$FASTDYN" --treb "$TREB" \
+    --reference-corpus tests/evaluation/results/corpus.json --out "$WORK/dataflow" --jobs 8
+python tests/evaluation/score.py --campaign "$WORK/dataflow" --work "$WORK" --freertos "$FREERTOS" \
     --out "$WORK/dataflow-scores"
-python evaluation/verify_predictions.py "$WORK/dataflow" "$WORK/dataflow-scores"
-python evaluation/accuracy/mutable_names.py "$WORK" "$FREERTOS" "$FASTDYN" "$WORK/name-changes"
+python tests/evaluation/verify_predictions.py "$WORK/dataflow" "$WORK/dataflow-scores"
+python tests/evaluation/accuracy/mutable_names.py "$WORK" "$FREERTOS" "$FASTDYN" "$WORK/name-changes"
 python -m pytest -q
 ```
 
-The [kernel-version](../versions/README.md) and [additional kernel-tag](constructors.md) instructions build the six version cohorts. Run `python evaluation/versions/evaluate.py BUILD_DIRECTORY --output cohort.json` for each and use the `original` rows. Each run executes the matching firmware with GDB on stock QEMU and inspects the original and stripped images separately.
+The [kernel-version](../versions/README.md) and [additional kernel-tag](constructors.md) instructions build the six version cohorts. Run `python tests/evaluation/versions/evaluate.py BUILD_DIRECTORY --output cohort.json` for each and use the `original` rows. Each run executes the matching firmware with GDB on stock QEMU and inspects the original and stripped images separately.
