@@ -38,6 +38,19 @@ firminspector observe-workload firmware.elf --max-events 256 --timeout 12 -o wor
 
 The FreeRTOS PollQ example creates a queue with ten two-byte entries. `QProdNB` sends to that queue, `QConsNB` receives from it, and the kernel timer queue has a separate identity. The evidence, measured coverage for FreeRTOS, ThreadX and Zephyr, and exact reproduction commands are available in the workload study. [Workload relationships and evaluation](evaluation/workload_graph/README.md)
 
+## Explore a JSON report in your browser
+
+Run `visualize` on the output of `inspect`, `observe-workload`, or `observe-tasks`. It writes a single interactive HTML file that opens offline and can be shared as-is.
+
+```sh
+firminspector visualize profile.json -o profile.html
+firminspector visualize workload.json -o workload.html
+```
+
+Select a task to see which objects it uses, then select an object to see the other tasks using it. For PollQ, selecting the application queue brings the producer's send and the consumer's receive into the same view. Inspect a relationship to see its evidence. Static reports distinguish direct links, mutable-handle candidates and unresolved uses. Execution reports show observed actors and outcomes within the recorded window. Task-dispatch reports show task contexts and dispatch evidence.
+
+The command also accepts a gzip-compressed report. Omitting `-o` writes the HTML beside the input, for example `profile.json.gz` becomes `profile.html`.
+
 ## Observe task dispatch
 
 On a runnable FreeRTOS Cortex-M3 MPS2-AN385 ELF, the following command examines saved task-entry pointers and observes context restoration using stock QEMU and a Python-enabled GDB. It accepts a stripped ELF and launches GDB without firmware symbols or DWARF.

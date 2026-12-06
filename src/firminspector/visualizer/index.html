@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!--FI_POLICY-->
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FirmInspector · Workload explorer</title>
+  <!--FI_CSS-->
+</head>
+<body>
+  <a class="skip" href="#content">Skip to workload</a>
+  <header class="masthead">
+    <div class="mast-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">fi</span>FirmInspector</div>
+      <nav id="views" aria-label="Report views">
+        <button type="button" data-view="workload" aria-current="page">Workload</button>
+        <button type="button" data-view="relations">All relationships</button>
+        <button type="button" data-view="details">Report details</button>
+      </nav>
+    </div>
+  </header>
+  <main class="shell" id="content" tabindex="-1">
+    <header class="overview">
+      <div class="intro">
+        <div class="report-mode"><span id="family"></span><span id="mode"></span></div>
+        <h1>Workload explorer</h1>
+        <div class="source-line"><span id="source"></span><span id="status"></span></div>
+      </div>
+      <dl class="metrics" aria-label="Workload totals">
+        <div><dt id="actor-metric">Tasks</dt><dd id="task-count"></dd></div>
+        <div><dt>Objects</dt><dd id="object-count"></dd></div>
+        <div><dt>Relationships</dt><dd id="link-count"></dd></div>
+      </dl>
+    </header>
+    <div id="notice" hidden></div>
+    <section id="workload-view" aria-label="Workload">
+      <aside class="panel inventory" aria-label="Workload inventory">
+        <div class="inventory-head">
+          <h2>Inventory</h2>
+          <div class="segments" role="group" aria-label="Inventory type">
+            <button type="button" id="list-tasks" aria-pressed="true">Tasks</button>
+            <button type="button" id="list-objects" aria-pressed="false">Objects</button>
+          </div>
+          <label class="searchbox"><span class="search-icon" aria-hidden="true"></span><input type="search" id="entity-search" placeholder="Find a task" aria-label="Search inventory" autocomplete="off"></label>
+        </div>
+        <div id="entities" class="entity-list" aria-label="Inventory entries"></div>
+      </aside>
+      <div class="panel inspector" id="inspector" aria-label="Selected item"></div>
+    </section>
+    <section id="relations-view" class="panel full-panel" aria-labelledby="relations-title" hidden>
+      <div class="view-head"><h2 id="relations-title">All relationships</h2></div>
+      <div class="filters">
+        <label class="searchbox"><span class="search-icon" aria-hidden="true"></span><input type="search" id="link-search" aria-label="Search relationships" placeholder="Find an actor, action or object" autocomplete="off"></label>
+        <label class="evidence-filter">Evidence <select id="evidence-filter">
+          <option value="">All evidence</option>
+          <option value="direct">Direct</option>
+          <option value="candidate">Candidate</option>
+          <option value="observed">Observed</option>
+          <option value="unresolved">Unresolved</option>
+        </select></label>
+      </div>
+      <div id="all-links"></div>
+    </section>
+    <section id="details-view" class="panel full-panel" aria-labelledby="details-title" hidden>
+      <div class="view-head"><h2 id="details-title">Report details</h2></div>
+      <div id="facts"></div>
+    </section>
+    <noscript>Enable JavaScript to explore this report.</noscript>
+  </main>
+  <!--FI_DATA-->
+  <!--FI_JS-->
+</body>
+</html>

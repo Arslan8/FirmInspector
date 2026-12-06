@@ -1,4 +1,4 @@
-"""Inspect linked firmware and observe task dispatch on supported guest machines."""
+"""Inspect firmware, observe supported guests and visualize their JSON reports."""
 import argparse
 import json
 import sys
@@ -18,6 +18,9 @@ def main(argv=None):
     inspect.add_argument("--signatures", type=Path, action="append", default=[],
                          help="additional independently built kernel-object signature pack")
     inspect.add_argument("-o", "--output", type=Path)
+    visualize = commands.add_parser("visualize", help="turn an inspection or observation JSON report into offline HTML")
+    visualize.add_argument("report", type=Path, help="FirmInspector report (.json or .json.gz)")
+    visualize.add_argument("-o", "--output", type=Path, help="HTML output (default: beside the input, with .html suffix)")
     observe = commands.add_parser("observe-tasks", help="observe bounded task dispatch on QEMU MPS2-AN385")
     workload = commands.add_parser("observe-workload", help="observe FreeRTOS tasks using kernel objects on QEMU MPS2-AN385")
     observe.add_argument("--max-dispatches", type=int, default=64)
@@ -30,6 +33,10 @@ def main(argv=None):
         command.add_argument("-o", "--output", type=Path)
     args = parser.parse_args(argv)
     try:
+        if args.command == "visualize":
+            from .visualize import default_output, write_report
+            print(write_report(args.report, args.output or default_output(args.report)))
+            return 0
         if args.command == "observe-tasks":
             from .runtime_observation import observe_tasks
             report = observe_tasks(args.elf, qemu=args.qemu, gdb=args.gdb,

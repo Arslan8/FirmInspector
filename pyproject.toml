@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "firminspector"
-version = "0.3.0"
+version = "0.3.1"
 description = "Inspect linked firmware for RTOS configuration and workloads, and observe supported FreeRTOS tasks"
 requires-python = ">=3.11"
 dependencies = ["pyelftools>=0.31,<1", "capstone>=5,<6"]
@@ -19,7 +19,7 @@ firminspector = "firminspector.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-"firminspector" = ["data/*.json"]
+"firminspector" = ["data/*.json", "visualizer/*.html", "visualizer/*.css", "visualizer/*.js"]
 "firminspector.linked.catalog" = ["*.def"]
 "firminspector.linked" = ["LICENSE", "NOTICE"]
 
