@@ -28,7 +28,7 @@ _KERNEL_API = re.compile(
 _SCHEDULER = {"vTaskSwitchContext", "xTaskIncrementTick", "vTaskStartScheduler",
               "xPortStartScheduler", "prvPortStartFirstTask", "prvIdleTask", "prvTimerTask",
               "prvSelectHighestPriorityTask", "prvAddCurrentTaskToDelayedList"}
-_ISR = re.compile(r"(?:_Handler|IRQHandler|ISR|FromISR)$|^(?:xPortPendSVHandler|"
+ISR_NAME = re.compile(r"(?:_Handler|IRQHandler|ISR|FromISR)$|^(?:xPortPendSVHandler|"
                   r"xPortSysTickHandler|vPortSVCHandler)$")
 
 _KERNEL_SOURCES = {"tasks.c", "queue.c", "port.c", "portasm.c", "list.c", "timers.c",
@@ -57,7 +57,7 @@ class TaskBoundaries:
         # its entry public, but only propagate IRQ visibility from actual
         # vector entries or named handlers, not from the API's spelling.
         handlers = sorted((pc, names) for pc, names in self.names.items()
-                          if any(_ISR.search(n) and not n.endswith("FromISR") for n in names))
+                          if any(ISR_NAME.search(n) and not n.endswith("FromISR") for n in names))
         self._exception_visible = self._reached([*image.exception_entries, *(pc for pc, _ in handlers)])
         # For weighting, the reset handler is boot code, not an exception:
         # what only it reaches runs once, before the scheduler starts. It
@@ -156,7 +156,7 @@ class TaskBoundaries:
         if func:
             names = names | self.names[func.start]
         if (not func or func.start in visible or names & _SCHEDULER
-                or any(_ISR.search(n) for n in names)):
+                or any(ISR_NAME.search(n) for n in names)):
             return ExpansionAction.PUBLIC
         if (any(_KERNEL_API.match(n) for n in names)
                 or any(f and self._local_sources.get(f.start) in _KERNEL_SOURCES for f in (owner, func))):

@@ -82,7 +82,7 @@ def semihosting_call(insn):
             and insn.operands[0].type == A.ARM_OP_IMM and insn.operands[0].imm == SEMIHOSTING_BKPT)
 
 
-def _edges(insn, terminals, tables):
+def instruction_edges(insn, terminals, tables):
     pc = insn.address + insn.size
     target = direct_target(insn)
     if semihosting_call(insn):
@@ -166,7 +166,7 @@ def reachable(func, insns, terminals, tables):
         pc = pending.pop()
         if pc in edges or pc not in insns:
             continue
-        edges[pc] = _edges(insns[pc], terminals, tables)
+        edges[pc] = instruction_edges(insns[pc], terminals, tables)
         for dst in edges[pc]:
             if dst in insns:
                 pred[dst].add(pc)

@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from capstone import arm as A
 
 from .cfg import predicated, semihosting_call
-from .instances import Program, RtosInstances, TERMINATE, _Global, _Stack, _transfer, value_states
+from .instances import Program, RtosInstances, TERMINATE, GlobalValue, StackValue, transfer_state, value_states
 
 
 # Routines that start the scheduler. A call to one never returns to its
@@ -317,7 +317,7 @@ def _bound_value(image, value):
     A value inside a loaded segment is taken for an address (a pointer loop),
     and a count above 2**20 for something other than a trip count.
     """
-    if isinstance(value, _Global):
+    if isinstance(value, GlobalValue):
         raw = image.read(value.address, 4)
         value = int.from_bytes(raw, "little") if raw is not None else None
     if not isinstance(value, int) or not 2 <= value <= _MAX_BOUND:
@@ -343,7 +343,7 @@ def trip_bound(program, insns, edges, body, states):
     def slot(pc, mem):
         # A frame slot by its offset from the entry SP, whichever base names it.
         base = states.get(pc, {}).get(mem.base)
-        return base.offset + mem.disp if isinstance(base, _Stack) and not mem.index else None
+        return base.offset + mem.disp if isinstance(base, StackValue) and not mem.index else None
 
     # Frame slots whose address the function forms: a callee may write them.
     escaped = set()
@@ -362,8 +362,8 @@ def trip_bound(program, insns, edges, body, states):
         stores = [(p, i) for p, i in insns.items() if p in states and i.id == A.ARM_INS_STR
                   and i.operands[1].type == A.ARM_OP_MEM and slot(p, i.operands[1].mem) == offset]
         formed = [p for p in escaped if p in states and isinstance(
-            _transfer(image, insns[p], states[p], False).get(insns[p].operands[0].reg), _Stack)
-            and _transfer(image, insns[p], states[p], False)[insns[p].operands[0].reg].offset == offset]
+            transfer_state(image, insns[p], states[p], False).get(insns[p].operands[0].reg), StackValue)
+            and transfer_state(image, insns[p], states[p], False)[insns[p].operands[0].reg].offset == offset]
         if len(stores) != 1 or formed or stores[0][0] in body:
             return None
         p, i = stores[0]

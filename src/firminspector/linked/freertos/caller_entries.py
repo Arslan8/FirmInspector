@@ -666,7 +666,7 @@ def entry_points(image, functions, *, global_arguments=False, immutable_literals
     ``record_entry_scan(options, scan)``, it receives the completed global
     scan's option values, scope, fallback reason and admitted targets.
     """
-    from .caller_facts import _computed_jump, _it_members, _literals, _readonly_fields, _tables
+    from .caller_facts import computed_jump, it_members, literal_words, readonly_fields, call_jump_tables
 
     points = {image.elf["e_entry"] & ~1}
     mappings, branches = defaultdict(set), defaultdict(set)
@@ -788,7 +788,7 @@ def entry_points(image, functions, *, global_arguments=False, immutable_literals
     switches = []
     pc_loads = []
     cases = []
-    readonly_word = _readonly_fields(image) if immutable_fields else None
+    readonly_word = readonly_fields(image) if immutable_fields else None
     starts = sorted(mappings)
     for entry, _, body in functions:
         points.add(entry)
@@ -797,9 +797,9 @@ def entry_points(image, functions, *, global_arguments=False, immutable_literals
         for pc, ins in body.items():
             if _register_target(ins) is not None:
                 if literals is None:
-                    literals = _literals(image, body, mappings, starts) if immutable_literals else {}
+                    literals = literal_words(image, body, mappings, starts) if immutable_literals else {}
                 indirect.append((pc, body, literals))
-            elif global_arguments and _computed_jump(ins) and not ordinary_return(ins):
+            elif global_arguments and computed_jump(ins) and not ordinary_return(ins):
                 saved = _stacked_return(body, entry, pc, aapcs_calls)
                 if saved is not None:
                     # Pops the LR this function saved at its entry unless
@@ -832,12 +832,12 @@ def entry_points(image, functions, *, global_arguments=False, immutable_literals
                 points.add(after)
 
         if table_sites:
-            switches.append((table_sites, body, _it_members(body)))
+            switches.append((table_sites, body, it_members(body)))
         if loads:
-            pc_loads.append((loads, {i.address + i.size: i for i in body.values()}, _it_members(body)))
+            pc_loads.append((loads, {i.address + i.size: i for i in body.values()}, it_members(body)))
 
     def literals_of(body):
-        return _literals(image, body, mappings, starts) if immutable_literals else {}
+        return literal_words(image, body, mappings, starts) if immutable_literals else {}
 
     candidates = possible | inside.keys()
     roots_of = candidates.__contains__
@@ -849,7 +849,7 @@ def entry_points(image, functions, *, global_arguments=False, immutable_literals
         found, mixed = _code_arithmetic(
             [body for _, _, body in functions],
             {pc: value for _, _, body in functions
-             for pc, value in _literals(image, body, mappings, starts).items()},
+             for pc, value in literal_words(image, body, mappings, starts).items()},
             lambda value: roots_of(value & ~1), relocations, aapcs_calls)
         if mixed is not None:
             narrow = False
@@ -889,7 +889,7 @@ def entry_points(image, functions, *, global_arguments=False, immutable_literals
                 pending.extend(targets & fragments.keys())
                 continue
             if global_arguments and (_register_target(ins) is not None or
-                                     (_computed_jump(ins) and not ordinary_return(ins))):
+                                     (computed_jump(ins) and not ordinary_return(ins))):
                 if not (narrow and pc not in gaps and _register_target(ins) is not None):
                     # Unbounded entry in an assembly fragment with no reaching definitions.
                     return whole(f"{'mid_instruction' if pc in inside else 'gap'}_transfer@{pc:#x}")
@@ -914,7 +914,7 @@ def entry_points(image, functions, *, global_arguments=False, immutable_literals
         new = set()
         added_edges = False
         if narrow and decoded:
-            found, mixed = _code_arithmetic([decoded], _literals(image, decoded, mappings, starts),
+            found, mixed = _code_arithmetic([decoded], literal_words(image, decoded, mappings, starts),
                                             lambda value: roots_of(value & ~1), relocations, aapcs_calls)
             if mixed is not None:
                 narrow = False
@@ -940,7 +940,7 @@ def entry_points(image, functions, *, global_arguments=False, immutable_literals
                 return whole(f"switch_helper@{ins.address:#x}")
             new.update(targets)
         for table_sites, body, in_it in switches:
-            bounded = _tables(image, body, points, branches, mappings, starts, in_it) if immutable_literals else {}
+            bounded = call_jump_tables(image, body, points, branches, mappings, starts, in_it) if immutable_literals else {}
             for pc in table_sites:
                 if pc not in bounded:
                     new.update(table_range(body[pc]))

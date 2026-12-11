@@ -12,7 +12,7 @@ import struct
 from capstone import Cs, CS_ARCH_ARM, CS_MODE_MCLASS, CS_MODE_THUMB, arm as A
 from elftools.common.exceptions import DWARFError, ELFError
 
-from .linked.freertos.caller_facts import _incoming_states, _it_members
+from .linked.freertos.caller_facts import incoming_states, it_members
 
 
 def _spans(ranges):
@@ -168,7 +168,7 @@ def _read_then_dead(ins, body):
 def _check_accesses(image, body, slot, reads, literal_values, conditionals):
     """Veto another known address computation that reaches the object, including offsets."""
     start = min(body)
-    states = _incoming_states(body, {start}, {}, conditionals, {}, literal_values,
+    states = incoming_states(body, {start}, {}, conditionals, {}, literal_values,
                               immutable_word=image.word, aapcs_calls=True)
     for pc, (regs, _) in states.items():
         ins = body[pc]
@@ -208,7 +208,7 @@ def _reads(image, decoder, slot, functions, literals):
         body = {ins.address: ins for ins in _code(image, decoder, start, end)}
         if not body:
             return None
-        conditional = _it_members(body)
+        conditional = it_members(body)
         literal_values = {}
         for ins in body.values():
             # Refuse alternative absolute data-address materialization in this

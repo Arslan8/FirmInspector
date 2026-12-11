@@ -82,34 +82,34 @@ class RtosInstances:
 
 
 @dataclass(frozen=True)
-class _Arg:
+class ArgValue:
     index: int
 
 
 @dataclass(frozen=True)
-class _Stack:
+class StackValue:
     offset: int
 
 
 @dataclass(frozen=True)
-class _Handle:
+class HandleValue:
     creation_pc: int
 
 
 @dataclass(frozen=True)
-class _Global:
+class GlobalValue:
     address: int
 
 
 def _offset(value, disp):
     if isinstance(value, int):
         return (value + disp) & 0xffffffff
-    if isinstance(value, _Stack):
-        return _Stack(value.offset + disp)
+    if isinstance(value, StackValue):
+        return StackValue(value.offset + disp)
     return None
 
 
-def _address(insn, mem, state):
+def memory_address(insn, mem, state):
     if mem.index or insn.writeback:
         return None
     base = (insn.address + 4) & ~3 if mem.base == A.ARM_REG_PC else state.get(mem.base)
@@ -124,14 +124,14 @@ def _operand(op, state):
     return None
 
 
-def _join(a, b):
+def join_states(a, b):
     return {k: v for k, v in a.items() if b.get(k) == v}
 
 
 def _memory_key(address):
     if isinstance(address, int):
         return ('global', address)
-    if isinstance(address, _Stack):
+    if isinstance(address, StackValue):
         return ('stack', address.offset)
     return None
 
@@ -158,7 +158,7 @@ class _InlinedCall:
         return (), ()
 
 
-def _transfer(image, insn, before, create_pc, leaf=()):
+def transfer_state(image, insn, before, create_pc, leaf=()):
     st = before.copy()
     ops = insn.operands
     _, written = insn.regs_access()
@@ -175,7 +175,7 @@ def _transfer(image, insn, before, create_pc, leaf=()):
             # argument/stack addresses. Unknown stores still kill all aliases.
             memory = before
             for effect in leaf:
-                memory = _transfer(image, effect, memory, False)
+                memory = transfer_state(image, effect, memory, False)
             for key in tuple(st):
                 if isinstance(key, tuple):
                     del st[key]
@@ -183,7 +183,7 @@ def _transfer(image, insn, before, create_pc, leaf=()):
         else:
             _store(st, None, None)
         if create_pc:
-            st[A.ARM_REG_R0] = _Handle(insn.address)
+            st[A.ARM_REG_R0] = HandleValue(insn.address)
     elif semihosting_call(insn):
         # The debugger writes its result to r0 and may write the argument
         # block, which capstone reports as no write at all.
@@ -203,7 +203,7 @@ def _transfer(image, insn, before, create_pc, leaf=()):
         if isinstance(inc, int):
             value = _offset(base, inc if insn.id in (A.ARM_INS_ADD, A.ARM_INS_ADDW) else -inc)
     elif insn.id == A.ARM_INS_LDR and len(ops) == 2 and ops[1].type == A.ARM_OP_MEM:
-        addr = _address(insn, ops[1].mem, before)
+        addr = memory_address(insn, ops[1].mem, before)
         key = _memory_key(addr)
         if key in before:
             value = before[key]
@@ -213,13 +213,13 @@ def _transfer(image, insn, before, create_pc, leaf=()):
                 if raw is not None:
                     value = int.from_bytes(raw, 'little')
             else:
-                value = _Global(addr)
+                value = GlobalValue(addr)
     elif name in ('str', 'strb', 'strh') and len(ops) == 2 and ops[1].type == A.ARM_OP_MEM:
-        _store(st, _memory_key(_address(insn, ops[1].mem, before)), before.get(dst),
+        _store(st, _memory_key(memory_address(insn, ops[1].mem, before)), before.get(dst),
                {'str': 4, 'strb': 1, 'strh': 2}[name])
     elif insn.id in (A.ARM_INS_PUSH, A.ARM_INS_POP):
         sp = before.get(A.ARM_REG_SP)
-        if isinstance(sp, _Stack):
+        if isinstance(sp, StackValue):
             n = 4 * len(ops)
             new = sp.offset - n if insn.id == A.ARM_INS_PUSH else sp.offset + n
             for idx, op in enumerate(ops):
@@ -228,7 +228,7 @@ def _transfer(image, insn, before, create_pc, leaf=()):
                     _store(st, key, before.get(op.reg))
                 elif key in before:
                     st[op.reg] = before[key]
-            st[A.ARM_REG_SP] = _Stack(new)
+            st[A.ARM_REG_SP] = StackValue(new)
         elif insn.id == A.ARM_INS_PUSH:
             _store(st, None, None)
     elif (name.startswith(('str', 'stm', 'vst')) or
@@ -241,9 +241,9 @@ def _transfer(image, insn, before, create_pc, leaf=()):
     sp = st.get(A.ARM_REG_SP)
     for key in tuple(st):
         if (isinstance(key, tuple) and key[0] == "stack"
-                and (not isinstance(sp, _Stack) or key[1] < sp.offset)):
+                and (not isinstance(sp, StackValue) or key[1] < sp.offset)):
             del st[key]
-    return _join(before, st) if predicated(insn) else st
+    return join_states(before, st) if predicated(insn) else st
 
 
 def value_states(program, func, insns, edges, initial=None, inlined=None):
@@ -254,8 +254,8 @@ def value_states(program, func, insns, edges, initial=None, inlined=None):
     the caller gives that PC one edge, to the call's continuation.
     """
     if initial is None:
-        initial = {reg: _Arg(i) for i, reg in enumerate(_ARGS)}
-        initial[A.ARM_REG_SP] = _Stack(0)
+        initial = {reg: ArgValue(i) for i, reg in enumerate(_ARGS)}
+        initial[A.ARM_REG_SP] = StackValue(0)
     states = {func.start: initial}
     pending = deque([func.start] if func.start in edges else [])
     while pending:
@@ -263,16 +263,16 @@ def value_states(program, func, insns, edges, initial=None, inlined=None):
         if inlined and pc in inlined:
             callee, api = inlined[pc]
             leaf = program.leaf_body(callee) if api is None and callee in program.funcs else ()
-            after = _transfer(program.image, _InlinedCall(pc), states[pc], api in _OBJECT_CREATE, leaf)
+            after = transfer_state(program.image, _InlinedCall(pc), states[pc], api in _OBJECT_CREATE, leaf)
         else:
             callee = program.calls[func.start].get(pc)
             leaf = program.leaf_body(callee) if callee is not None and pc not in program.api else ()
-            after = _transfer(program.image, insns[pc], states[pc], pc in program.objects, leaf)
+            after = transfer_state(program.image, insns[pc], states[pc], pc in program.objects, leaf)
         for dst in edges[pc]:
             if dst not in edges:
                 continue
             old = states.get(dst)
-            merged = after if old is None else _join(old, after)
+            merged = after if old is None else join_states(old, after)
             if old != merged:
                 states[dst] = merged
                 pending.append(dst)
@@ -290,7 +290,7 @@ def copy_entry_state(copy, original_insns, original_states):
         return None
     entering = [original_states[pc] for pc, ins in original_insns.items() if pc in original_states
                 and ins.id in (A.ARM_INS_B, A.ARM_INS_CBZ, A.ARM_INS_CBNZ) and direct_target(ins) == copy.start]
-    return reduce(_join, entering) if entering else None
+    return reduce(join_states, entering) if entering else None
 
 
 class Program:
@@ -466,7 +466,7 @@ def discover_instances(program):
         pending = [(semantic(start), value, ())]
         while pending:
             owner, fact, context = pending.pop()
-            if not isinstance(fact, _Arg):
+            if not isinstance(fact, ArgValue):
                 yield fact, context
                 continue
             yield None, context  # other indirect/external callers remain unknown
@@ -535,7 +535,7 @@ def discover_instances(program):
                             and prev.operands[1].type == A.ARM_OP_MEM
                             and prev.operands[1].mem.base == A.ARM_REG_PC and not predicated(prev)
                             and isinstance(val, int)):
-                        literal = _address(prev, prev.operands[1].mem, {})
+                        literal = memory_address(prev, prev.operands[1].mem, {})
                         raw = image.read(literal, 4) if isinstance(literal, int) else None
                         if raw and int.from_bytes(raw, 'little') == val:
                             evidence["literal"] = hex(literal)
@@ -568,9 +568,9 @@ def discover_instances(program):
                     use = {**row, "api": api, "status": "unknown_handle"}
                     if ctx:
                         use["wrapper_calls"] = [hex(c) for c in reversed(ctx)]
-                    if isinstance(val, _Handle):
+                    if isinstance(val, HandleValue):
                         use.update(status="local_creation_flow", creation_pc=hex(val.creation_pc))
-                    elif isinstance(val, _Global):
+                    elif isinstance(val, GlobalValue):
                         use.update(status="global_storage", storage=hex(val.address))
                     uses.append(use)
         for pc, state in states.items():
@@ -581,8 +581,8 @@ def discover_instances(program):
             if mem.type != A.ARM_OP_MEM:
                 continue
             val = state.get(reg.reg)
-            addr = _address(insn, mem.mem, state)
-            if isinstance(addr, int) and isinstance(val, _Handle):
+            addr = memory_address(insn, mem.mem, state)
+            if isinstance(addr, int) and isinstance(val, HandleValue):
                 stores.append(dict(pc=hex(pc), storage=hex(addr), creation_pc=hex(val.creation_pc)))
     # An initializer call that a creation API makes for its own registration
     # adds nothing.

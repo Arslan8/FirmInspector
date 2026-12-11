@@ -18,7 +18,7 @@ from capstone import Cs, CS_ARCH_ARM, CS_MODE_MCLASS, CS_MODE_THUMB, arm as A
 from elftools.elf.elffile import ELFFile
 
 from .call_context import _private_frame, recover_forwarded
-from .linked.freertos.caller_facts import _computed_jump, _incoming_states, _it_members, _return, _step
+from .linked.freertos.caller_facts import computed_jump, incoming_states, it_members, _return, _step
 from .linked.freertos.switch import decode_tables
 
 
@@ -262,9 +262,9 @@ def _mapped_switches(image, decoder, start):
     branches = {ins.operands[-1].imm & 0xffffffff for ins in body.values()
                 if ins.id in (A.ARM_INS_BL, A.ARM_INS_B, A.ARM_INS_CBZ, A.ARM_INS_CBNZ)}
     entries = branches | image.roots.intersection(body)
-    tables, refused = decode_tables(body, entries, read_table, _it_members(body), stack_spills=True)
+    tables, refused = decode_tables(body, entries, read_table, it_members(body), stack_spills=True)
     # An unresolved register/table jump could bypass the bounds check.
-    if refused or any(_computed_jump(ins) and ins.address not in tables for ins in body.values()):
+    if refused or any(computed_jump(ins) and ins.address not in tables for ins in body.values()):
         return
     image.switch_tables.update(tables)
 
@@ -315,8 +315,8 @@ def decode_function(image, decoder, start, global_seen=None, *, limit=None):
                         unresolved = True
                     pc = end
                     break
-                elif _return(ins) or _computed_jump(ins):
-                    unresolved |= _computed_jump(ins)
+                elif _return(ins) or computed_jump(ins):
+                    unresolved |= computed_jump(ins)
                     if ins.cc in (A.ARM_CC_AL, A.ARM_CC_INVALID):
                         pc = end
                         break
@@ -427,7 +427,7 @@ def workload_states(image, start, insns, read_at=None, public_calls=()):
     private = bool(image.isolated_data_words) and _private_frame(insns)
     transfer = partial(workload_transfer, isolated_words=image.isolated_data_words, private_frame=private, read_at=read_at,
                        aligned_calls=_pre_call_stores(insns, public_calls))
-    return _incoming_states(insns, {start}, {}, _it_members(dict(sorted(insns.items()))),
+    return incoming_states(insns, {start}, {}, it_members(dict(sorted(insns.items()))),
                             image.switch_tables, literal, immutable_word=image.word, aapcs_calls=True,
                             r9_preserved=image.r9_preserved, transfer=transfer)
 
@@ -470,7 +470,7 @@ def find_calls(image, apis, requested, task_entries):
             continue
         # Stack alignment at a public ABI boundary only constrains a path
         # that must actually reach that boundary, not a predicated call.
-        conditional = _it_members(dict(sorted(insns.items())))
+        conditional = it_members(dict(sorted(insns.items())))
         public_calls = [pc for pc, _ in sites if insns[pc].id == A.ARM_INS_BL and pc not in conditional
                         and insns[pc].cc in (A.ARM_CC_AL, A.ARM_CC_INVALID)]
         states = workload_states(image, start, insns, public_calls=public_calls) if not unresolved_jump else {}

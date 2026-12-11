@@ -6,7 +6,7 @@ from capstone import arm as A
 from ..catalog import entry_operand, wait_operand
 from ..common.elf import decode_bl
 from ..common.thumb import iter_thumb_functions
-from ..freertos.caller_facts import _computed_jump
+from ..freertos.caller_facts import computed_jump
 from .arguments import argument_words, parameter_layouts, source_constants
 from .forwarding import add_forwarded
 from .context_flow import CallContexts
@@ -70,7 +70,7 @@ def infer(image, profile, options):
         for pc, ins in body.items():
             dest = _destination(owner, ins)
             if dest is None:
-                if (ins.id == A.ARM_INS_BLX or _computed_jump(ins)
+                if (ins.id == A.ARM_INS_BLX or computed_jump(ins)
                         or ins.id in (A.ARM_INS_B, A.ARM_INS_CBZ, A.ARM_INS_CBNZ)
                         and ins.operands[-1].imm & 0xffffffff not in body):
                     incomplete.add(owner)

@@ -14,7 +14,7 @@ from dataclasses import replace
 from capstone import arm as A
 
 from .image import GuestFunc, GuestImage, thumb_decoder
-from .cfg import _edges, decode_function, direct_target
+from .cfg import instruction_edges, decode_function, direct_target
 
 
 def _text(image):
@@ -67,7 +67,7 @@ def _entry_evidence(image):
             if dst is not None:
                 entries.add(dst)
                 todo.append(dst)
-        todo.extend(dst for dst in _edges(insn, (), {}) if dst is not None)
+        todo.extend(dst for dst in instruction_edges(insn, (), {}) if dst is not None)
     return entries
 
 

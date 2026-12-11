@@ -10,8 +10,8 @@ from struct import unpack_from
 
 from capstone import Cs, CS_ARCH_ARM, CS_MODE_MCLASS, CS_MODE_THUMB, arm as A
 
-from .call_context import _Arg, _Flash, _Stack, _formal_states, _word
-from .linked.freertos.discovery.cfg import _edges
+from .call_context import ArgValue, _Flash, StackValue, _formal_states, _word
+from .linked.freertos.discovery.cfg import instruction_edges
 from .linked.freertos.caller_facts import _return
 from .thumb_sites import candidate_sites, decode_function
 
@@ -35,7 +35,7 @@ def _body(image, decoder, start):
     if not body or unresolved:
         return {}
     for ins in body.values():
-        for dst in _edges(ins, (), {}):
+        for dst in instruction_edges(ins, (), {}):
             if dst not in body and not (dst is None and _return(ins)):
                 return {}
     return body
@@ -51,7 +51,7 @@ def _can_reach(body, start, target, avoid=None):
         if pc == target:
             return True
         seen.add(pc)
-        pending.extend(_edges(body[pc], (), {}))
+        pending.extend(instruction_edges(body[pc], (), {}))
     return False
 
 
@@ -72,7 +72,7 @@ def _stores(body, states, src, base):
 
 
 def _same_task_args(state):
-    return all(_word(state, i) == _Arg(i) for i in range(5))
+    return all(_word(state, i) == ArgValue(i) for i in range(5))
 
 
 def _tcb_write(ins, before, obj):
@@ -93,7 +93,7 @@ def _anchor(image, flash, decoder, start):
     def static_tcb(ins, before, after):
         # A caller-provided StaticTask_t occupies storage distinct from the
         # current constructor's AAPCS frame.
-        if _tcb_write(ins, before, _Arg(6)):
+        if _tcb_write(ins, before, ArgValue(6)):
             _retain_frame(before, after)
     states = _formal_states(image, flash, start, body, static_tcb)
     matches = set()
@@ -102,15 +102,15 @@ def _anchor(image, flash, decoder, start):
         # On this ABI the static constructor passes a local output slot, plus
         # the TCB supplied by its own caller, to the common initializer.
         output = _word(state, 5)
-        if not (_same_task_args(state) and isinstance(output, _Stack) and output.offset < 0
-                and _word(state, 6) == _Arg(6)):
+        if not (_same_task_args(state) and isinstance(output, StackValue) and output.offset < 0
+                and _word(state, 6) == ArgValue(6)):
             continue
         for other, ready in calls.items():
-            if init == ready or _word(states.get(other, {}), 0) != _Arg(6):
+            if init == ready or _word(states.get(other, {}), 0) != ArgValue(6):
                 continue
             if _can_reach(body, start, other, avoid=pc):
                 continue
-            for store, offset in _stores(body, states, _Arg(5), _Arg(6)):
+            for store, offset in _stores(body, states, ArgValue(5), ArgValue(6)):
                 if not _can_reach(body, start, pc, avoid=store):
                     matches.add((init, ready, offset))
     return matches.pop() if len(matches) == 1 else None
@@ -157,12 +157,12 @@ def _dynamic(image, flash, decoder, start, anchor):
             _retain_frame(before, after)
         if ins.id == A.ARM_INS_LSL and len(ins.operands) == 3:
             dst, src, shift = ins.operands
-            if (shift.type == A.ARM_OP_IMM and shift.imm == 2 and before.get(src.reg) == _Arg(2)):
+            if (shift.type == A.ARM_OP_IMM and shift.imm == 2 and before.get(src.reg) == ArgValue(2)):
                 after[dst.reg] = StackBytes()
 
     states = _formal_states(image, flash, start, body, track_alloc)
     state = states.get(init_site, {})
-    if not _same_task_args(state) or _word(state, 5) != _Arg(5):
+    if not _same_task_args(state) or _word(state, 5) != ArgValue(5):
         return None
     tcb = _word(state, 6)
     if not isinstance(tcb, Allocation) or _word(states.get(ready_site, {}), 0) != tcb:

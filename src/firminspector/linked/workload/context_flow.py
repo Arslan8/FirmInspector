@@ -5,7 +5,7 @@ from collections import defaultdict, deque
 from capstone import arm as A
 
 from ..freertos.caller_facts import (
-    _complete, _computed_jump, _entry_points, _incoming_states, _it_members, _literals, _meet, _tables,
+    thumb_region_complete, computed_jump, _entry_points, incoming_states, it_members, literal_words, _meet, call_jump_tables,
 )
 
 
@@ -34,11 +34,11 @@ class CallContexts:
         program = None
         if len(self.by_entry[owner]) == 1:
             size, body = self.by_entry[owner][0]
-            it = _it_members(body)
-            tables = _tables(self.image, body, points, branches, maps, starts, it) if self.immutable_literals else {}
-            if (owner in body and _complete(owner, size, body, maps, starts)
-                    and not any(_computed_jump(ins) and pc not in tables for pc, ins in body.items())):
-                literals = _literals(self.image, body, maps, starts) if self.immutable_literals else {}
+            it = it_members(body)
+            tables = call_jump_tables(self.image, body, points, branches, maps, starts, it) if self.immutable_literals else {}
+            if (owner in body and thumb_region_complete(owner, size, body, maps, starts)
+                    and not any(computed_jump(ins) and pc not in tables for pc, ins in body.items())):
+                literals = literal_words(self.image, body, maps, starts) if self.immutable_literals else {}
                 program = body, it, tables, literals
         self._programs[owner] = program
         return program
@@ -51,7 +51,7 @@ class CallContexts:
         body, it, tables, literals = program
         regs = {A.ARM_REG_R0 + i: value for i, value in inputs.items() if i < 4}
         stack = {(i - 4) * 4: value for i, value in inputs.items() if i >= 4}
-        states = _incoming_states(body, {owner}, {}, it, tables, literals, entry_binding=(owner, regs),
+        states = incoming_states(body, {owner}, {}, it, tables, literals, entry_binding=(owner, regs),
                                   entry_stack=stack, aapcs_calls=self.aapcs_calls)
         calls = {}
         for pc in sites:

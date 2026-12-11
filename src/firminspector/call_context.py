@@ -3,9 +3,9 @@ from collections import defaultdict, deque
 from functools import lru_cache
 
 from capstone import arm as A
-from .linked.freertos.caller_facts import _it_members
-from .linked.freertos.discovery.cfg import _edges
-from .linked.freertos.discovery.instances import _Arg, _Stack, _ARGS, _join, _store, _transfer
+from .linked.freertos.caller_facts import it_members
+from .linked.freertos.discovery.cfg import instruction_edges
+from .linked.freertos.discovery.instances import ArgValue, StackValue, _ARGS, join_states, _store, transfer_state
 
 
 # Number of stack argument bytes at ordinary calls in the validated Cortex-M
@@ -58,29 +58,29 @@ def _word(state, index):
     if index < len(_ARGS):
         return state.get(_ARGS[index])
     sp = state.get(A.ARM_REG_SP)
-    if isinstance(sp, _Stack):
+    if isinstance(sp, StackValue):
         return state.get(("stack", sp.offset + (index - len(_ARGS)) * 4))
 
 
 def _formal_states(image, flash, start, body, extend=None):
     """Track forwarded AAPCS words and their frame-relative spills across CFG joins."""
-    incoming = {reg: _Arg(n) for n, reg in enumerate(_ARGS)}
-    incoming[A.ARM_REG_SP] = _Stack(0)
-    incoming.update({("stack", i * 4): _Arg(i + 4) for i in range(7)})
+    incoming = {reg: ArgValue(n) for n, reg in enumerate(_ARGS)}
+    incoming[A.ARM_REG_SP] = StackValue(0)
+    incoming.update({("stack", i * 4): ArgValue(i + 4) for i in range(7)})
     states = {start: incoming}
     todo = deque([start])
     private = _private_frame(body)
-    conditional = _it_members(dict(sorted(body.items())))
+    conditional = it_members(dict(sorted(body.items())))
     table_edges = {pc: targets for pc, (_, targets) in image.switch_tables.items() if pc in body}
     while todo:
         pc = todo.popleft()
         ins, before = body[pc], states[pc]
-        after = _transfer(flash, ins, before, False)
+        after = transfer_state(flash, ins, before, False)
         sp = before.get(A.ARM_REG_SP)
-        if private and isinstance(sp, _Stack) and ins.id in (A.ARM_INS_STR, A.ARM_INS_STRH,
+        if private and isinstance(sp, StackValue) and ins.id in (A.ARM_INS_STR, A.ARM_INS_STRH,
                                                               A.ARM_INS_STRB, A.ARM_INS_STRD):
             mem = ins.operands[-1]
-            if mem.type == A.ARM_OP_MEM and not isinstance(before.get(mem.mem.base), _Stack):
+            if mem.type == A.ARM_OP_MEM and not isinstance(before.get(mem.mem.base), StackValue):
                 # No register that the function stored/passed can alias its own private frame.
                 # The shared transfer kills unknown memory conservatively; restore these locals.
                 for key, val in before.items():
@@ -89,7 +89,7 @@ def _formal_states(image, flash, start, body, extend=None):
         if ins.id == A.ARM_INS_LDRD and not ins.writeback:
             a, b, src = ins.operands
             base = before.get(src.mem.base) if src.type == A.ARM_OP_MEM and not src.mem.index else None
-            if isinstance(base, _Stack):
+            if isinstance(base, StackValue):
                 for i, dst in enumerate((a, b)):
                     value = before.get(("stack", base.offset + src.mem.disp + 4*i))
                     if value is not None:
@@ -97,7 +97,7 @@ def _formal_states(image, flash, start, body, extend=None):
         if ins.id == A.ARM_INS_STRD and not ins.writeback:
             a, b, dest = ins.operands
             base = before.get(dest.mem.base) if dest.type == A.ARM_OP_MEM and not dest.mem.index else None
-            if isinstance(base, _Stack):
+            if isinstance(base, StackValue):
                 # A store with a known frame address only affects the overlapped bytes.
                 after.update((k, v) for k, v in before.items() if isinstance(k, tuple))
                 for i, src in enumerate((a, b)):
@@ -106,7 +106,7 @@ def _formal_states(image, flash, start, body, extend=None):
         if private and ins.id == A.ARM_INS_BL:
             # Only the declared outgoing arguments are visible to this callee.
             nbytes = _STACK_BYTES.get(image.functions.get(ins.operands[0].imm & 0xffffffff))
-            if nbytes is not None and isinstance(sp, _Stack):
+            if nbytes is not None and isinstance(sp, StackValue):
                 for key, val in before.items():
                     if isinstance(key, tuple) and key[0] == "stack" and sp.offset + nbytes <= key[1] < 0:
                         after[key] = val
@@ -115,14 +115,14 @@ def _formal_states(image, flash, start, body, extend=None):
         if extend is not None:
             extend(ins, before, after)
         if pc in conditional:
-            after = _join(before, after)
+            after = join_states(before, after)
         if pc in table_edges:
             # TBB/TBH only read their index and table before transferring control.
             after = before
-        for target in _edges(ins, (), table_edges):
+        for target in instruction_edges(ins, (), table_edges):
             if target not in body:
                 continue
-            merged = after if target not in states else _join(states[target], after)
+            merged = after if target not in states else join_states(states[target], after)
             if states.get(target) != merged:
                 states[target] = merged
                 todo.append(target)
@@ -174,7 +174,7 @@ def recover_forwarded(image, rows, requested, visited, explored, decode, scan):
             if transfer is None or transfer[0] != owner:
                 return None
             value = _word(transfer[1], arg.index)
-            if isinstance(value, _Arg):
+            if isinstance(value, ArgValue):
                 resolved = resolve(caller, value, (*ancestors, owner))
                 if resolved is None:
                     return None
@@ -199,7 +199,7 @@ def recover_forwarded(image, rows, requested, visited, explored, decode, scan):
         at_site = transfer[1]
         for i in unknown:
             formal = _word(at_site, i)
-            if isinstance(formal, _Arg):
+            if isinstance(formal, ArgValue):
                 resolved = resolve(owner, formal, ())
                 if resolved is not None:
                     words[i], scope[i] = resolved

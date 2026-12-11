@@ -15,6 +15,19 @@ from .caller_entries import entry_points as _entry_points
 from .literals import read_linked_data
 from .switch import decode_tables
 
+_call_value_guard = guard_call_values
+
+
+def set_call_value_guard(guard=None):
+    """Use ``guard(image, pc, size, values)`` instead of the debug-information guard.
+
+    It sees every proven call argument before it is recorded and returns the
+    values to keep. ``None`` restores ``dwarf.guard_call_values``.
+    """
+    global _call_value_guard
+    _call_value_guard = guard or guard_call_values
+
+
 _MASK = 0xffffffff
 _DIRECT = {A.ARM_INS_B, A.ARM_INS_BL, A.ARM_INS_CBZ, A.ARM_INS_CBNZ}
 _CALLS = {A.ARM_INS_BL, A.ARM_INS_BLX}
@@ -36,7 +49,7 @@ def _is_tail(ins, body):
             and (ins.operands[-1].imm & _MASK) not in body)
 
 
-def _complete(entry, length, insns, maps, starts):
+def thumb_region_complete(entry, length, insns, maps, starts):
     pc, end = entry, entry + length
     while pc < end:
         i = bisect_right(starts, pc)
@@ -59,13 +72,13 @@ def _complete(entry, length, insns, maps, starts):
     return True
 
 
-def _tables(image, insns, points, branches, maps, starts, in_it):
+def call_jump_tables(image, insns, points, branches, maps, starts, in_it):
     decoded, _ = decode_tables(insns, points | set(branches),
                                lambda address, size: read_linked_data(image, address, size, maps, starts), in_it)
     return decoded
 
 
-def _literals(image, insns, maps, starts):
+def literal_words(image, insns, maps, starts):
     values = {}
     for pc, ins in insns.items():
         if ins.id != A.ARM_INS_LDR or len(ins.operands) != 2:
@@ -90,7 +103,7 @@ def _return(ins):
     return is_single_pop_pc(ins)
 
 
-def _computed_jump(ins):
+def computed_jump(ins):
     if ins.id in _DIRECT or ins.id in _CALLS or _return(ins):
         return False
     if ins.id == A.ARM_INS_BX:
@@ -188,7 +201,7 @@ def _meet(left, right):
     return {key: value for key, value in left.items() if right.get(key) == value}
 
 
-def _it_members(insns):
+def it_members(insns):
     members = set()
     remaining = 0
     last = None
@@ -211,7 +224,7 @@ _CALL_PRESERVED = frozenset((A.ARM_REG_R4, A.ARM_REG_R5, A.ARM_REG_R6, A.ARM_REG
                              A.ARM_REG_R8, A.ARM_REG_R10, A.ARM_REG_R11))
 
 
-def _incoming_states(insns, roots, branches, in_it, tables, literals, immutable_word=None, *,
+def incoming_states(insns, roots, branches, in_it, tables, literals, immutable_word=None, *,
                      entry_binding=None, entry_stack=None, aapcs_calls=False, r9_preserved=False, transfer=_step):
     # A local branch target has modeled predecessors. Symbols, address-taken
     # entries and branches from outside this function can supply arbitrary state.
@@ -284,7 +297,7 @@ def _incoming_states(insns, roots, branches, in_it, tables, literals, immutable_
     return states
 
 
-def _readonly_fields(image):
+def readonly_fields(image):
     objects = [(addr, addr + size) for rows in image.symbols.values()
                for addr, size, kind in rows if kind == "STT_OBJECT" and size >= 4]
     def read(address):
@@ -313,17 +326,17 @@ def _scan(image, *, immutable_literals=False, immutable_fields=False, aapcs_call
                                            aapcs_calls=aapcs_calls)
     starts = sorted(maps)
     evidence, shapes = {}, {}
-    immutable_word = _readonly_fields(image) if immutable_fields else None
+    immutable_word = readonly_fields(image) if immutable_fields else None
     for entry, length, insns in functions:
         calls = [(pc, ins) for pc, ins in insns.items() if ins.id == A.ARM_INS_BL or _is_tail(ins, insns)]
         if not calls:
             continue
-        in_it = _it_members(insns)
-        tables = _tables(image, insns, points, branches, maps, starts, in_it) if immutable_literals else {}
-        valid = (_complete(entry, length, insns, maps, starts)
-                 and not any(pc not in tables and _computed_jump(ins) for pc, ins in insns.items()))
-        states = (_incoming_states(insns, points, branches, in_it, tables,
-                                   _literals(image, insns, maps, starts) if immutable_literals else {},
+        in_it = it_members(insns)
+        tables = call_jump_tables(image, insns, points, branches, maps, starts, in_it) if immutable_literals else {}
+        valid = (thumb_region_complete(entry, length, insns, maps, starts)
+                 and not any(pc not in tables and computed_jump(ins) for pc, ins in insns.items()))
+        states = (incoming_states(insns, points, branches, in_it, tables,
+                                   literal_words(image, insns, maps, starts) if immutable_literals else {},
                                    immutable_word, aapcs_calls=aapcs_calls) if valid else {})
         for pc, ins in calls:
             values = {}
@@ -336,7 +349,7 @@ def _scan(image, *, immutable_literals=False, immutable_fields=False, aapcs_call
             if pc in evidence:  # overlapping function symbols must agree
                 values = _meet(evidence[pc], values)
             # Debug information can only withhold a fact it contradicts.
-            evidence[pc] = guard_call_values(image, pc, ins.size, values)
+            evidence[pc] = _call_value_guard(image, pc, ins.size, values)
             # Only a complete four-byte transfer can later become a private
             # redirect without invalidating the original argument analysis.
             if ins.size == 4:

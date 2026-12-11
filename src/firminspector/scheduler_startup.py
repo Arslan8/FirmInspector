@@ -3,8 +3,8 @@ from functools import lru_cache
 
 from capstone import Cs, CS_ARCH_ARM, CS_MODE_MCLASS, CS_MODE_THUMB, arm as A
 
-from .linked.freertos.caller_facts import _it_members
-from .linked.freertos.discovery.cfg import _edges, direct_target
+from .linked.freertos.caller_facts import it_members
+from .linked.freertos.discovery.cfg import instruction_edges, direct_target
 from .thumb_sites import decode_function
 
 
@@ -23,7 +23,7 @@ def blocked_scheduler_call(image, scheduler):
         if not 0 < image.sizes.get(entry, 0) <= 2048:
             return {}
         body, _, incomplete = decode_function(image, decoder, entry)
-        return {} if incomplete or _it_members(body) else body
+        return {} if incomplete or it_members(body) else body
 
     @lru_cache(None)
     def stop(entry, depth):
@@ -40,7 +40,7 @@ def blocked_scheduler_call(image, scheduler):
             if ins is None:
                 return None
             dst = direct_target(ins)
-            successors = _edges(ins, (), {})
+            successors = instruction_edges(ins, (), {})
             if ins.id == A.ARM_INS_BL:
                 blocked = stop(dst, depth - 1)
                 if blocked:
@@ -69,7 +69,7 @@ def blocked_scheduler_call(image, scheduler):
     pc, calls = main, []
     while pc != site:
         ins = body.get(pc)
-        if ins is None or pc > site or ins.id == A.ARM_INS_BLX or _edges(ins, (), {}) != (pc + ins.size,):
+        if ins is None or pc > site or ins.id == A.ARM_INS_BLX or instruction_edges(ins, (), {}) != (pc + ins.size,):
             return None
         if ins.id == A.ARM_INS_BL:
             calls.append((main, pc, direct_target(ins)))

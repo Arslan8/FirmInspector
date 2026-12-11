@@ -10,9 +10,9 @@ from functools import lru_cache
 from capstone import Cs, CS_ARCH_ARM, CS_MODE_MCLASS, CS_MODE_THUMB, arm as A
 
 from .call_context import _Flash, _formal_states, _word
-from .linked.freertos.caller_facts import _it_members
+from .linked.freertos.caller_facts import it_members
 from .linked.freertos.discovery.cfg import direct_target
-from .linked.freertos.discovery.instances import _Arg, _Global, _Handle, _Stack
+from .linked.freertos.discovery.instances import ArgValue, GlobalValue, HandleValue, StackValue
 from .thumb_sites import candidate_sites, decode_function
 
 
@@ -54,7 +54,7 @@ class _ReadSpill:
 
 @dataclass(frozen=True)
 class _StoredHandle:
-    handle: _Handle
+    handle: HandleValue
     slot: _FrameSlot
     store: int
 
@@ -76,16 +76,16 @@ def _dereference(base, offset, image):
         return _FrameSlot(base.owner, base.offset + offset)
     if isinstance(base, int) and 0 <= base + offset <= 0xfffffffc:
         word = image.word(base + offset)
-        return _Global(base + offset) if word is None else word
+        return GlobalValue(base + offset) if word is None else word
 
 
 def _substitute(value, arguments, image, owner):
-    if isinstance(value, _Arg):
+    if isinstance(value, ArgValue):
         return arguments[value.index] if value.index < len(arguments) else None
     if isinstance(value, _ReadArgument):
         base = arguments[value.index] if value.index < len(arguments) else None
         return _dereference(base, value.offset, image)
-    return _FrameAddress(owner, value.offset) if isinstance(value, _Stack) else value
+    return _FrameAddress(owner, value.offset) if isinstance(value, StackValue) else value
 
 
 # These AAPCS interfaces consume no stack arguments. The queue and stream
@@ -111,7 +111,7 @@ def _spill_ceiling(image, owner, body, states):
                 and ops[1].type == A.ARM_OP_REG and ops[1].reg == A.ARM_REG_SP):
             frame.add(ops[0].reg)
     limit = 0
-    conditional = _it_members(dict(sorted(body.items())))
+    conditional = it_members(dict(sorted(body.items())))
     for pc in states:
         ins, ops = body[pc], body[pc].operands
         if any(op.type == A.ARM_OP_MEM and op.mem.index in frame for op in ops):
@@ -125,7 +125,7 @@ def _spill_ceiling(image, owner, body, states):
             continue
         if not (ins.id in (A.ARM_INS_ADD, A.ARM_INS_ADDW) and len(ops) == 3 and
                 ops[0].reg == A.ARM_REG_R1 and ops[1].type == A.ARM_OP_REG and ops[1].reg in frame
-                and ops[2].type == A.ARM_OP_IMM and isinstance(states[pc].get(ops[1].reg), _Stack)):
+                and ops[2].type == A.ARM_OP_IMM and isinstance(states[pc].get(ops[1].reg), StackValue)):
             return None
         # The derived pointer must go exclusively to the buffer parameter (R1).
         # Any store, forwarding call, control transfer, or other use invalidates
@@ -171,7 +171,7 @@ def _checked_local_return(body, states, pc):
     """Require a returned value, optionally copied through registers or fresh frame words."""
     ins = body[pc]
     value = states[pc].get(ins.operands[0].reg)
-    if not isinstance(value, _Handle):
+    if not isinstance(value, HandleValue):
         return None
     cursor = value.creation_pc + body[value.creation_pc].size
     while cursor < pc:
@@ -185,7 +185,7 @@ def _checked_local_return(body, states, pc):
                 return None
             base = state.get(mem.mem.base)
             sp = state.get(A.ARM_REG_SP)
-            if (not isinstance(base, _Stack) or not isinstance(sp, _Stack) or
+            if (not isinstance(base, StackValue) or not isinstance(sp, StackValue) or
                     not sp.offset <= base.offset + mem.mem.disp <= -4):
                 return None
         elif step.id != A.ARM_INS_MOV or any(op.type != A.ARM_OP_REG for op in step.operands):
@@ -237,25 +237,25 @@ def object_relationships(image, calls, tasks, objects, operations):
             mem = ins.operands[-1] if writes and ins.operands else None
             base = before.get(mem.mem.base) if mem and mem.type == A.ARM_OP_MEM and not mem.mem.index and not ins.writeback else None
             width = _STORE_BYTES.get(ins.id)
-            lo = base.offset + mem.mem.disp if isinstance(base, _Stack) and width is not None else None
+            lo = base.offset + mem.mem.disp if isinstance(base, StackValue) and width is not None else None
             for key in before:
                 if not isinstance(key, _FrameSlot):
                     continue
-                if (not isinstance(sp, _Stack) or key.offset < sp.offset or writes and not isinstance(base, (int, _HeapBlock)) and
+                if (not isinstance(sp, StackValue) or key.offset < sp.offset or writes and not isinstance(base, (int, _HeapBlock)) and
                         (lo is None or lo < key.offset + 4 and key.offset < lo + width)):
                     after.pop(key, None)
             if lo is not None and lo < 0 and lo % 4 == 0 and ins.id == A.ARM_INS_STR:
                 value = before.get(ins.operands[0].reg)
-                if isinstance(value, _Handle):
+                if isinstance(value, HandleValue):
                     key = _FrameSlot(owner, lo)
                     after[key] = _StoredHandle(value, key, ins.address)
                 if isinstance(value, _HeapBlock):
                     after[_FrameSlot(owner, lo)] = value
         if ins.address in objects_at and ins.id == A.ARM_INS_BL:
             if objects_at[ins.address].get("handle_source") != "argument":
-                after[A.ARM_REG_R0] = _Handle(ins.address)
+                after[A.ARM_REG_R0] = HandleValue(ins.address)
         elif ins.address in returned_tasks and ins.id == A.ARM_INS_BL:
-            after[A.ARM_REG_R0] = _Handle(ins.address)
+            after[A.ARM_REG_R0] = HandleValue(ins.address)
         elif ins.id == A.ARM_INS_BL and image.functions.get(direct_target(ins)) == "pvPortMalloc":
             size = before.get(A.ARM_REG_R0)
             if isinstance(size, int) and 0 < size <= 0xffffffff:
@@ -266,7 +266,7 @@ def object_relationships(image, calls, tasks, objects, operations):
                 base = before.get(mem.mem.base)
                 for i, dst in enumerate(destinations):
                     offset = mem.mem.disp + 4*i
-                    if isinstance(base, _Arg):
+                    if isinstance(base, ArgValue):
                         after[dst.reg] = _ReadArgument(base.index, offset)
                     elif isinstance(base, _HeapBlock):
                         field = _dereference(base, offset, image)
@@ -274,7 +274,7 @@ def object_relationships(image, calls, tasks, objects, operations):
                             after[dst.reg] = field
                     elif isinstance(base, _FrameSlot):
                         after[dst.reg] = _ReadSpill(base, offset)
-                    elif isinstance(base, _Stack):
+                    elif isinstance(base, StackValue):
                         key = _FrameSlot(owner, base.offset + offset)
                         if key in frame_parameters or dst.reg not in after or isinstance(after[dst.reg], _FrameSlot):
                             after[dst.reg] = before.get(key, key)
@@ -295,7 +295,7 @@ def object_relationships(image, calls, tasks, objects, operations):
             def preserve_spills(ins, before, after):
                 local_transfer(ins, before, after)
                 if (ins.id == A.ARM_INS_BL and image.functions.get(direct_target(ins)) in _NO_STACK_ARGS
-                        and isinstance(sp := before.get(A.ARM_REG_SP), _Stack)):
+                        and isinstance(sp := before.get(A.ARM_REG_SP), StackValue)):
                     for key, val in before.items():
                         if isinstance(key, tuple) and key[0] == "stack" and sp.offset <= key[1] <= ceiling - 4:
                             after[key] = val
@@ -327,10 +327,10 @@ def object_relationships(image, calls, tasks, objects, operations):
                 dest = ins.operands[-1]
                 if dest.type == A.ARM_OP_MEM and not dest.mem.index and not ins.writeback:
                     base = state.get(dest.mem.base)
-                    if isinstance(base, _Stack):
+                    if isinstance(base, StackValue):
                         lo = base.offset + dest.mem.disp
                         source = state.get(ins.operands[0].reg)
-                        origin = source if isinstance(source, (_Arg, _FrameSlot)) and ins.id == A.ARM_INS_STR and lo % 4 == 0 else None
+                        origin = source if isinstance(source, (ArgValue, _FrameSlot)) and ins.id == A.ARM_INS_STR and lo % 4 == 0 else None
                         for off in range(lo & ~3, lo + _STORE_BYTES[ins.id], 4):
                             frame_words[off][origin].append(pc)
                     elif isinstance(base, _HeapBlock) and not incomplete:
@@ -341,7 +341,7 @@ def object_relationships(image, calls, tasks, objects, operations):
                                 value = None
                                 if lo % 4 == 0 and ins.id in (A.ARM_INS_STR, A.ARM_INS_STRD):
                                     value = state.get(ins.operands[(off-lo)//4].reg)
-                                if not isinstance(value, (_Handle, _HeapField, _StoredHandle)):
+                                if not isinstance(value, (HandleValue, _HeapField, _StoredHandle)):
                                     value = None
                                 heap_writers[_HeapField(base, off)][value].add(pc)
             if ins.id == A.ARM_INS_STR and len(ins.operands) == 2 and not ins.writeback:
@@ -349,11 +349,11 @@ def object_relationships(image, calls, tasks, objects, operations):
                 if mem.type != A.ARM_OP_MEM or mem.mem.index or mem.subtracted:
                     continue
                 base, value = state.get(mem.mem.base), state.get(src.reg)
-                if isinstance(base, int) and isinstance(value, _Handle):
+                if isinstance(base, int) and isinstance(value, HandleValue):
                     address = base + mem.mem.disp
                     if 0 <= address <= 0xfffffffc and address % 4 == 0 and writable(address):
                         stores.append((pc, address, value.creation_pc))
-                elif isinstance(base, _Stack) and isinstance(value, _Handle):
+                elif isinstance(base, StackValue) and isinstance(value, HandleValue):
                     offset = base.offset + mem.mem.disp
                     if offset < 0 and offset % 4 == 0:
                         stores.append((pc, _FrameSlot(owner, offset), value.creation_pc))
@@ -385,7 +385,7 @@ def object_relationships(image, calls, tasks, objects, operations):
             origin, pcs = frame_parameters[source]
             spills[source] = pcs
             source = origin
-        if spills and isinstance(source, _Arg) and source.index < len(args) and args[source.index] is not None:
+        if spills and isinstance(source, ArgValue) and source.index < len(args) and args[source.index] is not None:
             actual = args[source.index]
             steps = tuple((slot, source.index, pcs) for slot, pcs in reversed(spills.items()))
             if isinstance(actual, _SpilledParameter):
@@ -461,7 +461,7 @@ def object_relationships(image, calls, tasks, objects, operations):
                 chain.append(dict(allocation_site=value.block.site, requested_bytes=value.block.size,
                                   offset=value.offset, store_sites=sorted(pc for pcs in writers.values() for pc in pcs)))
                 if len(writers) != 1 or None in writers:
-                    known = sorted({w.creation_pc for w in writers if isinstance(w, _Handle)})
+                    known = sorted({w.creation_pc for w in writers if isinstance(w, HandleValue)})
                     return None, "ambiguous_or_unknown_heap_field", {"parameter_fields": chain, "candidate_object_sites": known}
                 value = next(iter(writers))
             if isinstance(value, _HeapField):
@@ -487,15 +487,15 @@ def object_relationships(image, calls, tasks, objects, operations):
                 return obj, "mutable_parameter_spill_candidate", evidence
             return obj, reason, evidence
         if role == "task":
-            if isinstance(value, _Handle) and value.creation_pc in returned_tasks:
+            if isinstance(value, HandleValue) and value.creation_pc in returned_tasks:
                 return None, "returned_task_handle", {"target_task_site": value.creation_pc}
-            if isinstance(value, _Global):
+            if isinstance(value, GlobalValue):
                 sites = sorted(task_slots.get(value.address, ()))
                 if len(sites) == 1 and not slots.get(value.address):
                     return None, "mutable_task_handle_slot_candidate", {"storage": value.address, "target_task_site": sites[0]}
                 return None, "unknown_target_task", {"storage": value.address, "candidate_task_sites": sites}
             return None, "unknown_target_task", {}
-        if isinstance(value, _Handle):
+        if isinstance(value, HandleValue):
             obj = objects_at.get(value.creation_pc)
             if obj and compatible(obj, use, role):
                 return value.creation_pc, "returned_handle", {}
@@ -506,8 +506,8 @@ def object_relationships(image, calls, tasks, objects, operations):
             if len(sites) == 1 and compatible(objects_at[sites[0]], use, role):
                 return sites[0], "control_block_address", evidence
             return None, "ambiguous_or_incompatible_control_block" if sites else "unmatched_control_block", evidence
-        if isinstance(value, (_Global, _FrameSlot)):
-            slot = value.address if isinstance(value, _Global) else value
+        if isinstance(value, (GlobalValue, _FrameSlot)):
+            slot = value.address if isinstance(value, GlobalValue) else value
             writers = slots.get(slot, {})
             sites = sorted(writers)
             evidence = dict(**storage_fields(slot), candidate_object_sites=sites)
