@@ -114,12 +114,45 @@ def computed_jump(ins):
             or A.ARM_REG_PC in ins.regs_access()[1])
 
 
+def _shift(kind, value, amount):
+    """``value`` shifted as the Arm ``kind`` does for a shift ``amount`` (unsigned 32-bit), or None."""
+    if amount is None or value is None:
+        return None
+    if kind == "lsl":
+        return (value << amount) & _MASK if amount < 32 else 0
+    if kind == "lsr":
+        return value >> amount if amount < 32 else 0
+    if kind == "asr":
+        signed = value - (1 << 32) if value & 0x80000000 else value
+        return (signed >> min(amount, 31)) & _MASK
+    return None
+
+
+_IMMEDIATE_SHIFTS = {A.ARM_SFT_LSL: "lsl", A.ARM_SFT_LSR: "lsr", A.ARM_SFT_ASR: "asr"}
+
+
 def _value(op, regs):
     if op.type == A.ARM_OP_IMM:
         return op.imm & _MASK
     if op.type == A.ARM_OP_REG and op.shift.type == A.ARM_SFT_INVALID:
         return regs.get(op.reg)
+    if op.type == A.ARM_OP_REG and op.shift.type in _IMMEDIATE_SHIFTS:
+        return _shift(_IMMEDIATE_SHIFTS[op.shift.type], regs.get(op.reg), op.shift.value)
     return None
+
+
+# Register results that are exact functions of their two source operands.
+_BINARY = {
+    A.ARM_INS_LSL: lambda a, b: _shift("lsl", a, b & 0xff),
+    A.ARM_INS_LSR: lambda a, b: _shift("lsr", a, b & 0xff),
+    A.ARM_INS_ASR: lambda a, b: _shift("asr", a, b & 0xff),
+    A.ARM_INS_MUL: lambda a, b: (a * b) & _MASK,
+    A.ARM_INS_AND: lambda a, b: a & b,
+    A.ARM_INS_ORR: lambda a, b: a | b,
+    A.ARM_INS_EOR: lambda a, b: a ^ b,
+    A.ARM_INS_BIC: lambda a, b: a & ~b & _MASK,
+    A.ARM_INS_RSB: lambda a, b: (b - a) & _MASK,
+}
 
 
 def _step(ins, regs, stack, literals, immutable_word=None):
@@ -165,6 +198,12 @@ def _step(ins, regs, stack, literals, immutable_word=None):
               and not ins.writeback and mem.mem.base in regs and not mem.subtracted):
             address = (regs[mem.mem.base] + mem.mem.disp) & _MASK
             result = immutable_word(address)
+    elif ins.id in _BINARY and len(args) in (2, 3):
+        # Two operands: Rd = Rd op Rm (Thumb's two-address form).
+        left = regs.get(args[0].reg) if len(args) == 2 else _value(args[1], regs)
+        right = _value(args[-1], regs)
+        if left is not None and right is not None:
+            result = _BINARY[ins.id](left, right)
     elif ins.id in (A.ARM_INS_ADD, A.ARM_INS_ADDW, A.ARM_INS_SUB, A.ARM_INS_SUBW):
         if len(args) in (2, 3):
             left = _value(args[-2], regs)
