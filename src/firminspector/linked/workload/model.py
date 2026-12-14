@@ -13,6 +13,7 @@ class ServiceCall:
     wait: str | None
     refusal: str | None
     service_site: int | None = None  # Tail of a forwarding helper, when this observation is at its caller.
+    hooks: tuple = ()  # Registered application hooks the call may run (workload.hooks): its effect is incomplete.
 
     def report(self):
         row = dict(site=hex(self.pc), caller=self.caller, subsystem=self.subsystem, service=self.service,
@@ -22,6 +23,9 @@ class ServiceCall:
             row["service_site"] = hex(self.service_site)
         if self.wait is not None:
             row["wait"] = self.wait
+        if self.hooks:
+            row["effect"] = "incomplete"
+            row["hooks"] = list(self.hooks)
         return row
 
 

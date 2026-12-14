@@ -9,6 +9,7 @@ from ..common.thumb import iter_thumb_functions
 from ..freertos.caller_facts import computed_jump
 from .arguments import argument_words, parameter_layouts, source_constants
 from .forwarding import add_forwarded
+from .hooks import HOOK_KERNELS, Hooks
 from .context_flow import CallContexts
 from .task_paths import describe_tasks, recover_forwarded_entries
 from .model import ServiceCall, Workload
@@ -59,6 +60,7 @@ def infer(image, profile, options):
         index = entry_operand(profile.name, name)
         if index is not None:
             registrations[addr] = index
+    hooks = Hooks(image, profile.name, functions, options) if profile.name in HOOK_KERNELS else None
     graph, roots, operations = defaultdict(dict), defaultdict(set), defaultdict(set)
     registration_sites = defaultdict(dict)
     unresolved, incomplete = set(), set()
@@ -116,8 +118,12 @@ def infer(image, profile, options):
             index = wait_operand(profile.name, service.name)
             if index is not None:
                 wait = "unknown" if index not in constants else "may_wait" if constants[index] else "no_wait"
+            # A registered hook runs inside the call, outside the task's walk.
+            ran = tuple(sorted(hooks.hooks_at(dest))) if hooks is not None and reason is None else ()
+            if ran:
+                incomplete.add(owner)
             calls[pc] = ServiceCall(pc, names.get(owner, hex(owner)), service.subsystem, service.name,
-                                    words, constants, wait, reason)
+                                    words, constants, wait, reason, hooks=ran)
             callers[pc] = owner, body
             targets[pc] = (*symbol, target_body)
     contexts = CallContexts(image, functions, options, graph)

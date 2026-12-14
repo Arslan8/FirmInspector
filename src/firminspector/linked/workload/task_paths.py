@@ -68,5 +68,7 @@ def describe_tasks(flow, roots, operations, names, incomplete, calls, layouts, k
         tasks.append({"entry": names[entry], "entry_address": hex(entry),
                       "registrations": [hex(pc) for pc in sorted(roots[entry])],
                       "services": sorted(indices[pc] for pc in values), "wait_observations": observations,
-                      "complete_call_walk": not bool(seen & incomplete)})
+                      # A registered hook runs inside a call, outside the walk (workload.hooks).
+                      "complete_call_walk": not bool(seen & incomplete) and not any(calls[pc].hooks
+                                                                                    for pc in values)})
     return tasks

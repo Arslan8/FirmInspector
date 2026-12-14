@@ -50,7 +50,7 @@ def add_forwarded(flow, calls, callers, targets, operations, layouts, kernel, na
             if index in constants:
                 wait = "may_wait" if constants[index] else "no_wait"
             calls[pc] = ServiceCall(pc, names[owner], inner.subsystem, inner.service,
-                                    words, constants, wait, None, service_site=tail)
+                                    words, constants, wait, None, service_site=tail, hooks=inner.hooks)
             callers[pc] = owner, body
             targets[pc] = targets[tail]
             operations[owner].add(pc)
