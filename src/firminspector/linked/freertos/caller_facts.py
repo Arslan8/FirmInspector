@@ -9,6 +9,7 @@ from collections import deque
 
 from capstone import arm as A
 
+from ..common.abi import _r9_is_callee_saved
 from ..common.dwarf import guard_call_values
 from ..common.thumb import is_single_pop_pc, iter_thumb_functions
 from .caller_entries import entry_points as _entry_points
@@ -38,7 +39,8 @@ _STORES = {A.ARM_INS_STR, A.ARM_INS_STRB, A.ARM_INS_STRH}
 _REG_ONLY = {getattr(A, "ARM_INS_" + name) for name in
              "ADD ADDW SUB SUBW ADR CMP CMN TST TEQ AND BIC EOR ORR LSL LSR ASR ROR "
              "RSB ADC SBC MUL MLS UMULL UBFX UXTB UXTH SXTB SXTH LDR LDRB LDRH LDRSB LDRSH "
-             "NOP".split()} | _MOVES
+             "NOP CLZ RBIT REV REV16 REVSH MLA SDIV UDIV BFI BFC SBFX SMULL UMLAL SMLAL ORN "
+             "UXTAB UXTAH SXTAB SXTAH".split()} | _MOVES
 _MULTI_LOADS = {A.ARM_INS_POP, A.ARM_INS_LDM, A.ARM_INS_LDMDB}
 _MULTI_STORES = {A.ARM_INS_PUSH, A.ARM_INS_STM, A.ARM_INS_STMDB}
 _MODELED = _REG_ONLY | _STORES | _MULTI_LOADS | _MULTI_STORES | {A.ARM_INS_LDRD, A.ARM_INS_STRD}
@@ -155,7 +157,24 @@ _BINARY = {
 }
 
 
+# Writes to an interrupt mask, CPSID/CPSIE and barriers change no core
+# register, no memory and not SP: an exception they let in restores all three.
+_MASK_SYSREGS = frozenset(getattr(A, "ARM_SYSREG_" + name) for name in
+                          ("PRIMASK", "BASEPRI", "BASEPRI_MAX", "FAULTMASK") if hasattr(A, "ARM_SYSREG_" + name))
+_NO_EFFECT = frozenset(getattr(A, "ARM_INS_" + name) for name in ("CPS", "ISB", "DSB", "DMB")
+                       if hasattr(A, "ARM_INS_" + name))
+
+
+def _no_effect(ins):
+    if ins.id in _NO_EFFECT:
+        return True
+    return (ins.id == A.ARM_INS_MSR and len(ins.operands) == 2 and ins.operands[0].type == A.ARM_OP_SYSREG
+            and ins.operands[0].reg in _MASK_SYSREGS)
+
+
 def _step(ins, regs, stack, literals, immutable_word=None):
+    if _no_effect(ins):
+        return
     if ins.id not in _MODELED:
         regs.clear()
         stack.clear()
@@ -175,6 +194,16 @@ def _step(ins, regs, stack, literals, immutable_word=None):
                 stack[slot] = value
         else:
             stack.clear()
+    elif ins.id == A.ARM_INS_STRD and _sp_doubleword(args, ins) is not None:
+        # STRD Rt, Rt2, [sp, #imm]: two outgoing words, as GCC stores an
+        # 8-byte argument (Zephyr's k_timeout_t) on the stack.
+        slot = _sp_doubleword(args, ins)
+        for offset, op in ((0, args[0]), (4, args[1])):
+            value = _value(op, regs)
+            if value is None:
+                stack.pop(slot + offset, None)
+            else:
+                stack[slot + offset] = value
     elif ins.id in _MULTI_STORES or ins.id == A.ARM_INS_STRD:
         # The write may overlap any tracked spill, even with a non-SP base.
         stack.clear()
@@ -211,6 +240,10 @@ def _step(ins, regs, stack, literals, immutable_word=None):
             if left is not None and right is not None:
                 result = (left - right if ins.id in (A.ARM_INS_SUB, A.ARM_INS_SUBW)
                           else left + right) & _MASK
+    loaded = {}
+    if ins.id == A.ARM_INS_LDRD and _sp_doubleword(args, ins) is not None:
+        slot = _sp_doubleword(args, ins)
+        loaded = {op.reg: stack.get(slot + offset) for offset, op in ((0, args[0]), (4, args[1]))}
     written = set(ins.regs_access()[1])
     if ins.id in _MULTI_LOADS:
         destinations = args if ins.id == A.ARM_INS_POP else args[1:]
@@ -233,6 +266,19 @@ def _step(ins, regs, stack, literals, immutable_word=None):
                     stack.clear()
     if result is not None and A.ARM_REG_R0 <= args[0].reg <= A.ARM_REG_R12:
         regs[args[0].reg] = result
+    for reg, value in loaded.items():
+        if value is not None and A.ARM_REG_R0 <= reg <= A.ARM_REG_R12:
+            regs[reg] = value
+
+
+def _sp_doubleword(args, ins):
+    """The SP offset of an LDRD/STRD ``Rt, Rt2, [sp, #imm]`` without writeback or index, or None."""
+    if len(args) != 3 or args[2].type != A.ARM_OP_MEM or ins.writeback:
+        return None
+    mem = args[2].mem
+    if mem.base != A.ARM_REG_SP or mem.index or mem.disp % 4 or args[2].subtracted:
+        return None
+    return mem.disp
 
 
 def _meet(left, right):
@@ -264,7 +310,8 @@ _CALL_PRESERVED = frozenset((A.ARM_REG_R4, A.ARM_REG_R5, A.ARM_REG_R6, A.ARM_REG
 
 
 def incoming_states(insns, roots, branches, in_it, tables, literals, immutable_word=None, *,
-                     entry_binding=None, entry_stack=None, aapcs_calls=False, r9_preserved=False, transfer=_step):
+                     entry_binding=None, entry_stack=None, aapcs_calls=False, r9_preserved=False, transfer=_step,
+                     call_clobbers=None):
     # A local branch target has modeled predecessors. Symbols, address-taken
     # entries and branches from outside this function can supply arbitrary state.
     states = {pc: ({}, {}) for pc in insns if pc in roots or any(src not in insns for src in branches.get(pc, ()))}
@@ -324,8 +371,9 @@ def incoming_states(insns, roots, branches, in_it, tables, literals, immutable_w
             continue
         new_regs, new_stack = regs.copy(), stack.copy()
         if aapcs_calls and ins.id == A.ARM_INS_BL:
+            kept = _SCRATCH - call_clobbers(ins.operands[-1].imm & _MASK) if call_clobbers else ()
             new_regs = {r: v for r, v in new_regs.items()
-                        if r in _CALL_PRESERVED or (r9_preserved and r == A.ARM_REG_R9)}
+                        if r in _CALL_PRESERVED or (r9_preserved and r == A.ARM_REG_R9) or r in kept}
             new_stack.clear()
         else:
             transfer(ins, new_regs, new_stack, literals, immutable_word)
@@ -334,6 +382,78 @@ def incoming_states(insns, roots, branches, in_it, tables, literals, immutable_w
             new_stack = _meet(stack, new_stack)
         propagate(after, new_regs, new_stack)
     return states
+
+
+_SCRATCH = frozenset((A.ARM_REG_R0, A.ARM_REG_R1, A.ARM_REG_R2, A.ARM_REG_R3, A.ARM_REG_R12))
+
+
+class CallClobbers:
+    """Which of R0-R3 and R12 a direct call may write, from the callee's whole body and its callees.
+
+    GCC's -fipa-ra keeps a value in R2 across a call to a static helper that
+    never writes R2 (``movs r2, #0; bl check; mov r1, r2``). A callee is
+    summarized only when its symbol's range decodes completely and every
+    way out of it is a return, a direct call or a direct tail branch to
+    another summarized function. Then the registers its instructions write,
+    with those of its callees, are the only ones the call can change: an
+    exception preserves them, and AAPCS returns to the instruction after the
+    call. ``SVC`` writes R0-R3 and R12 (a handler may change the stacked
+    frame). Anything else, a recursive cycle included, may write all five.
+    """
+
+    def __init__(self, functions, maps, starts):
+        self.functions = {entry: (length, insns) for entry, length, insns in functions}
+        self.maps, self.starts = maps, starts
+        self.cache = {}
+
+    def __call__(self, target):
+        if target in self.cache:
+            return self.cache[target]
+        self.cache[target] = _SCRATCH   # in progress: a cycle writes everything
+        result = self._summary(target)
+        self.cache[target] = result
+        return result
+
+    def _summary(self, entry):
+        found = self.functions.get(entry)
+        if found is None:
+            return _SCRATCH
+        length, insns = found
+        if entry not in insns or not thumb_region_complete(entry, length, insns, self.maps, self.starts):
+            return _SCRATCH
+        in_it = it_members(insns)
+        written, seen, pending = set(), set(), [entry]
+        while pending:
+            pc = pending.pop()
+            if pc in seen:
+                continue
+            seen.add(pc)
+            ins = insns.get(pc)
+            if ins is None:
+                return _SCRATCH   # falls or branches past the decoded body
+            if ins.id == A.ARM_INS_SVC or ins.id == A.ARM_INS_BLX or computed_jump(ins):
+                return _SCRATCH
+            regs = set(ins.regs_access()[1])
+            if ins.id in _MULTI_LOADS:
+                regs.update(op.reg for op in (ins.operands if ins.id == A.ARM_INS_POP else ins.operands[1:]))
+            if ins.id == A.ARM_INS_LDRD:
+                regs.update(op.reg for op in ins.operands[:2])
+            written |= regs & _SCRATCH
+            unconditional = ins.cc in (A.ARM_CC_AL, A.ARM_CC_INVALID) and pc not in in_it
+            if ins.id in (A.ARM_INS_B, A.ARM_INS_CBZ, A.ARM_INS_CBNZ, A.ARM_INS_BL):
+                target = ins.operands[-1].imm & _MASK
+                if ins.id == A.ARM_INS_BL or target not in insns:
+                    written |= self(target)   # a call, or a tail branch to another function
+                else:
+                    pending.append(target)
+                if ins.id == A.ARM_INS_B and unconditional:
+                    continue
+            elif _return(ins) and unconditional:
+                continue
+            pending.append(pc + ins.size)
+            if written == _SCRATCH:
+                return _SCRATCH
+        return frozenset(written)
 
 
 def readonly_fields(image):
@@ -366,6 +486,10 @@ def _scan(image, *, immutable_literals=False, immutable_fields=False, aapcs_call
     starts = sorted(maps)
     evidence, shapes = {}, {}
     immutable_word = readonly_fields(image) if immutable_fields else None
+    # R9 is callee-saved like R4-R8 when every object's build attributes say
+    # so (Tag_ABI_PCS_R9_use = V6): GCC -O2 keeps a timeout's high word there.
+    r9_preserved = aapcs_calls and _r9_is_callee_saved(image)
+    clobbers = CallClobbers(functions, maps, starts) if aapcs_calls else None
     for entry, length, insns in functions:
         calls = [(pc, ins) for pc, ins in insns.items() if ins.id == A.ARM_INS_BL or _is_tail(ins, insns)]
         if not calls:
@@ -376,7 +500,9 @@ def _scan(image, *, immutable_literals=False, immutable_fields=False, aapcs_call
                  and not any(pc not in tables and computed_jump(ins) for pc, ins in insns.items()))
         states = (incoming_states(insns, points, branches, in_it, tables,
                                    literal_words(image, insns, maps, starts) if immutable_literals else {},
-                                   immutable_word, aapcs_calls=aapcs_calls) if valid else {})
+                                   immutable_word, aapcs_calls=aapcs_calls, r9_preserved=r9_preserved,
+                                   call_clobbers=clobbers)
+                  if valid else {})
         for pc, ins in calls:
             values = {}
             if pc in states and pc not in in_it and ins.cc in (A.ARM_CC_AL, A.ARM_CC_INVALID):
@@ -403,7 +529,8 @@ def call_arguments(image, pc, *, immutable_literals=False, immutable_fields=Fals
     With ``aapcs_calls`` (every direct call follows the ordinary AAPCS), the
     callee-saved registers R4-R8, R10 and R11 keep their known values across an
     earlier BL in the caller, for example a constant hoisted out of a loop that
-    also makes calls. Argument registers, R12, LR and every stack word are
+    also makes calls; so does R9 when the build attributes make it callee-saved
+    (Tag_ABI_PCS_R9_use absent or V6 in every object). Argument registers, R12, LR and every stack word are
     still forgotten there: a callee may overwrite its own stacked arguments.
 
     With ``referenced_indirect_targets`` and ``immutable_literals`` (every

@@ -125,13 +125,18 @@ def parameter_layouts(image, profile, symbols):
                 for die in unit.iter_DIEs():
                     if die.tag != "DW_TAG_subprogram":
                         continue
-                    attr = die.attributes.get("DW_AT_name")
+                    # GCC -O2 describes an out-of-line copy of a function it also
+                    # inlines by a concrete DIE with the address, whose name,
+                    # prototype and parameter types are on its abstract origin.
+                    origin = (die.get_DIE_from_attribute("DW_AT_abstract_origin")
+                              if "DW_AT_abstract_origin" in die.attributes else die)
+                    attr = origin.attributes.get("DW_AT_name")
                     addr = die.attributes.get("DW_AT_low_pc")
                     if attr is None or addr is None:
                         continue
                     name = attr.value.decode(errors="replace")
                     if name in names and addr.value & ~1 == symbols[name][0]:
-                        definitions.setdefault(name, []).append(_parameters(die, names[name], profile.name))
+                        definitions.setdefault(name, []).append(_parameters(origin, names[name], profile.name))
     layouts = {name: rows[0] for name, rows in definitions.items() if len(rows) == 1}
     # Only the fixed one-word wait operands have a catalog ABI when debug types are unavailable.
     if profile.name not in _CONFIGURABLE:
