@@ -38,7 +38,8 @@ the plugin's if-chains read the first row and a Python dict the last. The
 parameter's AAPCS position is a separate question, answered by DWARF or by the
 ``API`` rows below.
 
-``apis.def`` (kernel facts; not included by the plugin's ``Catalog.cpp``)::
+``apis.def`` (kernel facts; included by ``Catalog.cpp`` once per row kind,
+with ``API``, ``TYPE`` and ``LAYER`` defined and the other two empty)::
 
     API(kernel, symbol, "name:class name:class ...")
     TYPE(kernel, type, bytes, "condition")
