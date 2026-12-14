@@ -22,6 +22,7 @@ NO_API_ROW = {
     ("nuttx", "nxmq_open"): "variadic", ("nuttx", "file_mq_open"): "variadic",
     ("nuttx", "nxevent_open"): "variadic", ("nuttx", "sigqueue"): "union sigval passed by value",
     ("nuttx", "nxsig_queue"): "union sigval passed by value", ("nuttx", "mallinfo"): "aggregate return",
+    ("nuttx", "kmm_mallinfo"): "aggregate return", ("nuttx", "mm_mallinfo"): "aggregate return",
     ("zephyr", "sys_timepoint_calc"): "aggregate return", ("zephyr", "sys_timepoint_timeout"): "aggregate return",
     ("chibios", "chDelegateCallVeneer"): "variadic",
 }
@@ -94,7 +95,7 @@ def test_subsystem_vocabulary():
     extras = {
         "threadx": {"trace"},
         "zephyr": {"condvar", "poll", "futex", "userspace", "fatal"},
-        "rtthread": {"critical", "condvar", "signal", "completion", "waitqueue"},
+        "rtthread": {"critical", "condvar", "signal", "completion", "waitqueue", "object"},
         "nuttx": {"rwlock", "spinlock", "condvar", "barrier", "signal", "io", "irq", "net"},
         "rtx5": {"kernel", "thread_flags", "safety"},
         "chibios": {"condvar", "message", "system", "registry", "delegate", "cache", "factory", "measurement",
@@ -173,10 +174,25 @@ def test_api_classes_and_type_rows():
     assert api("zephyr", "nonexistent") is None and api("freertos", "xQueueReceive") is None
 
 
-# A LAYER row resolves to at least one pair, and a call or trap passes its leading
-# parameters in the same positions, so the classes of those positions agree.
-def test_layers_resolve_and_agree():
-    total = 0
+def layer_evidence():
+    """``{(kernel, outer, inner): forwards}`` from the evidence document's LAYER tables."""
+    doc = (DOCS / "apis-evidence.md").read_text(encoding="utf-8")
+    rows = {}
+    for kernel, section in re.findall(r"^## (\w+)\n(.*?)(?=^## |\Z)", doc, re.M | re.S):
+        for outer, inner, forwards in re.findall(r"^\| `(?:call|trap) [^`]+` \| `(\w+)` → `(\w+)` \| (yes|no) \| .+ \|$",
+                                                 section, re.M):
+            assert (kernel, outer, inner) not in rows, (outer, inner)
+            rows[kernel, outer, inner] = forwards == "yes"
+    return rows
+
+
+# Design §1: a LAYER row has no direction of its own. A pair whose outer forwards
+# its leading parameters (evidence: "yes") may be followed outward, so the classes of
+# those positions agree. A pair that does not ("no") is inward only: it must never
+# lie on an outward path from a catalog service, and no % row may contain one.
+def test_layers_resolve_and_follow_their_direction():
+    evidence = layer_evidence()
+    resolved_all = set()
     for kernel in KERNELS:
         for layer in layers(kernel):
             resolved = pairs(kernel, layer)
@@ -184,15 +200,60 @@ def test_layers_resolve_and_agree():
             for outer, inner in resolved:
                 a, b = api(kernel, outer), api(kernel, inner)
                 assert a is not None and b is not None, (outer, inner)
-                n = min(len(a), len(b))
-                assert [p.cls for p in a[:n]] == [p.cls for p in b[:n]], (outer, inner)
+                forwards = evidence[kernel, outer, inner]
+                if "%" in layer.outer or layer.kind == "trap":
+                    assert forwards, (layer, outer)
+                if forwards:
+                    n = min(len(a), len(b))
+                    assert [p.cls for p in a[:n]] == [p.cls for p in b[:n]], (outer, inner)
                 if layer.kind == "trap":
                     assert a == b, (outer, inner)
-            total += len(resolved)
-    assert total == 277
+                resolved_all.add((kernel, outer, inner))
+    assert resolved_all == set(evidence)
+    assert len(resolved_all) == 299 and sum(not f for f in evidence.values()) == 7
+    # Walk outward from every service: wrappers of it, wrappers of those, and so on.
+    for kernel in KERNELS:
+        frontier, seen = set(services(kernel)), set()
+        while frontier:
+            name = frontier.pop()
+            for (k, outer, inner), forwards in evidence.items():
+                if k == kernel and inner == name and (outer, inner) not in seen:
+                    assert forwards, f"inward-only pair {outer} -> {inner} is reachable outward from a service"
+                    seen.add((outer, inner))
+                    frontier.add(outer)
+    # The design's inward examples (§1) are catalogued, and their callees are not services.
+    for kernel, outer, inner in [("zephyr", "z_impl_k_thread_create", "thread_schedule_new"),
+                                 ("rtthread", "rt_mq_recv", "_rt_mq_recv"),
+                                 ("rtthread", "rt_mq_send_wait", "_rt_mq_send_wait")]:
+        assert evidence[kernel, outer, inner] is False and inner not in services(kernel)
+    assert evidence["rtthread", "rt_mq_recv_prio", "_rt_mq_recv"] is True
+    assert [p.cls for p in api("rtthread", "rt_mq_recv")] == ["p", "p", "w", "w"]
+    assert [p.cls for p in api("rtthread", "_rt_mq_recv")] == ["p", "p", "w", "p", "w", "w"]
     assert layers("rtx5")[-1] == Layer("call", "os%", "isrRtx%") and layers("freertos") == ()
     assert ("osThreadTerminateZone", "svcRtxThreadTerminateZone") not in {
         (layer.outer, layer.inner) for layer in layers("rtx5")}
+
+
+# A wrapper's WAIT row stands on its callee's: across a forwarding pair whose inner is a
+# service, both have a WAIT row at the same index (for example _txe_semaphore_get and
+# _tx_semaphore_get, or chBSemWaitTimeout and chSemWaitTimeout).
+def test_wait_rows_agree_across_forwarding_layers():
+    checked = 0
+    for (kernel, outer, inner), forwards in layer_evidence().items():
+        index = catalog.wait_operand(kernel, outer)
+        if forwards and index is not None and inner in services(kernel):
+            assert catalog.wait_operand(kernel, inner) == index, (outer, inner)
+            checked += 1
+    assert checked == 32
+    # The ChibiOS inline timeout wrappers: WAIT at the timeout, which reaches a WAIT service unchanged.
+    for wrapper, inner, index in [("chBSemWaitTimeout", "chSemWaitTimeout", 1),
+                                  ("chFifoTakeObjectTimeout", "chGuardedPoolAllocTimeout", 1),
+                                  ("chFifoReceiveObjectTimeout", "chMBFetchTimeout", 2),
+                                  ("chJobGetTimeout", "chGuardedPoolAllocTimeout", 1)]:
+        for suffix in ("", "S"):
+            assert catalog.wait_operand("chibios", wrapper + suffix) == index
+            assert catalog.wait_operand("chibios", inner + suffix) == index
+            assert api("chibios", wrapper + suffix)[index] == Param("timeout", "sysinterval_t")
 
 
 def test_parse_facts():
@@ -206,9 +267,39 @@ def test_parse_facts():
     for bad in ['API(k, f, "a:p")\n\nAPI(k, g, "")', 'API(k, f, "a:p") // note', 'API(k, f, "a")',
                 'API(k, f, "a:p a:w")', 'API(k, f, "a:p")\nAPI(k, f, "b:p")', 'API(k, f, "a:p  b:w")',
                 'TYPE(k, t, 0, "x")', 'TYPE(k, t, 4)', 'TYPE(k, w, 4, "x")', 'LAYER(k, jump, "f g")',
-                'LAYER(k, call, "f% g")', 'LAYER(k, call, "f")', 'RULE(k, f, "x")', 'API(k, f, a:p)']:
+                'LAYER(k, call, "f% g")', 'LAYER(k, call, "f")', 'RULE(k, f, "x")', 'API(k, f, a:p)',
+                'LAYER(k, call, "f g")\nLAYER(k, call, "f g")',
+                'LAYER(threadx, call, "_txe_% _tx_%")\nLAYER(threadx, call, "_txe_% _tx_%")']:
         with pytest.raises(ValueError):
             parse_facts(bad)
+    # The same pair under the other kind, or in another kernel, is a different row.
+    assert len(parse_facts('LAYER(k, call, "f g")\nLAYER(k, trap, "f g")\nLAYER(j, call, "f g")')[2]) == 2
+
+
+# services.def and operands.def load only when every key is unique. The plugin's
+# if-chains return the first ENTRY/WAIT row while a dict keeps the last, and a
+# symbol in two SERVICES rows makes every call an ambiguous_service_alias.
+def test_profile_and_operand_loaders_reject_repeats():
+    profiles = catalog.parse_profiles('RTOS(k, a, b, c)\nSERVICES(k, one, "f g")\nSERVICES(k, two, "h")\n'
+                                      'SERVICES(j, one, "f")')
+    assert profiles == (catalog.Profile("k", ("a", "b", "c"), (catalog.Service("one", "f"), catalog.Service(
+        "one", "g"), catalog.Service("two", "h"))), catalog.Profile("j", (), (catalog.Service("one", "f"),)))
+    for bad in ['SERVICES(k, one, "f")\nSERVICES(k, two, "f")', 'SERVICES(k, one, "f f")',
+                'SERVICES(rtx5, semaphore, "osSemaphoreAcquire")\nSERVICES(rtx5, extra, "osSemaphoreAcquire")',
+                'RTOS(k, a, b, c)\nRTOS(k, a, b, d)', 'RTOS(k, a, b)', 'RTOS(k, a, b, c, d)',
+                'SERVICES(k, one, f)', 'SERVICES(k, one, "f  g")', 'SERVICES(k, one, "")', 'ENTRY(k, f, 0)']:
+        with pytest.raises(ValueError):
+            catalog.parse_profiles(bad)
+    assert catalog.parse_operands('ENTRY(k, f, 3)\nWAIT(k, f, 1)\nWAIT(j, f, 0)') == {
+        ("ENTRY", "k", "f"): 3, ("WAIT", "k", "f"): 1, ("WAIT", "j", "f"): 0}
+    for bad in ['WAIT(rtx5, osSemaphoreAcquire, 1)\nWAIT(rtx5, osSemaphoreAcquire, 0)',
+                'ENTRY(k, f, 0)\nENTRY(k, f, 0)', 'CALLBACK(k, f, 0)', 'WAIT(k, f, -1)', 'WAIT(k, f, 01)',
+                'WAIT(k, f, x)', 'WAIT(k, f, 1) ']:
+        with pytest.raises(ValueError):
+            catalog.parse_operands(bad)
+    # The shipped files are what the module loaded.
+    assert catalog.parse_profiles(text("services.def")) == catalog.PROFILES
+    assert catalog.parse_operands(text("operands.def")) == catalog._OPERANDS
 
 
 # Design §1 golden table: an oracle written down independently of the walk.
@@ -421,6 +512,80 @@ def test_evidence_dwarf_column_matches_vehicle_dwarf(vehicle_prototypes):
             declared = all(die[-1] for die in dies if die[0] in elfs)
             prefix = "declaration DIE in " if declared else ""
             assert cell == prefix + ", ".join(sorted(elfs)), symbol
+
+
+def not_services():
+    """``{(kernel, symbol): (reason, evidence)}`` from docs/catalog/not-services.md."""
+    doc = (DOCS / "not-services.md").read_text(encoding="utf-8")
+    reasons = dict(re.findall(r"^\| (\w+) \| ([A-Z][^|]+) \|$", doc, re.M))
+    rows = {}
+    for kernel, section in re.findall(r"^## (\w+)\n(.*?)(?=^## |\Z)", doc, re.M | re.S):
+        for symbol, reason, evidence in re.findall(r"^\| `(\w+)` \| (\w+) \| (.+) \|$", section, re.M):
+            assert (kernel, symbol) not in rows and reason in reasons, (kernel, symbol, reason)
+            rows[kernel, symbol] = reason, evidence
+    return reasons, rows
+
+
+# A name in not-services.md is not catalogued, has a defined reason, and cites a source line.
+def test_not_services_rows():
+    reasons, rows = not_services()
+    assert set(reasons) == {"macro", "inline", "callback", "helper", "driver", "internal", "anchor", "hook", "entry"}
+    for (kernel, symbol), (reason, evidence) in rows.items():
+        assert kernel in KERNELS and symbol not in services(kernel), (kernel, symbol)
+        assert catalog.entry_operand(kernel, symbol) is None and catalog.wait_operand(kernel, symbol) is None
+        assert re.search(r"\w[\w./-]*\.(c|h|S):\d+|services\.def", evidence), (symbol, evidence)
+        if reason == "anchor":
+            assert symbol in next(p.anchors for p in catalog.PROFILES if p.name == kernel)
+
+
+# Services whose job is to run application code stay out of SERVICES (the verified rule for
+# chEvtDispatch): a service call is not a walk edge, so the code would be hidden from the task.
+def test_callback_running_functions_are_not_services():
+    _, rows = not_services()
+    expected = {("nuttx", n) for n in ("pthread_once", "exit", "pthread_exit", "pthread_cancel", "pthread_testcancel",
+                                        "pthread_cleanup_pop")}
+    expected |= {("zephyr", n) for n in ("k_thread_foreach", "k_thread_foreach_unlocked", "k_work_queue_run")}
+    expected |= {("rtthread", "rt_object_for_each"), ("rtthread", "rt_custom_object_destroy")}
+    expected |= {("chibios", n) for n in ("chEvtDispatch", "chDelegateDispatch", "chDelegateDispatchTimeout",
+                                          "chCacheGetObject", "chCacheReadObject", "chCacheWriteObject",
+                                          "chJobDispatch", "chJobDispatchTimeout")}
+    assert {key for key, (reason, _) in rows.items() if reason == "callback"} == expected
+    # Optional notification hooks do not exclude a service (docs/catalog/README.md, open questions).
+    assert {"_tx_semaphore_put", "_tx_queue_send", "_tx_event_flags_set"} <= services("threadx")
+    assert "rt_data_queue_push" in services("rtthread") and "z_impl_k_timer_stop" in services("zephyr")
+
+
+VEHICLE_CALLS = VEHICLES / "research" / "vehicles.json"
+
+
+def vehicle_call_name(text):
+    """The symbol a vehicles.json services_called entry stands for: after '->' if present, else its first word."""
+    part = text.split("->")[-1]
+    return re.search(r"[A-Za-z_]\w*", part).group(0)
+
+
+# Every kernel call a test vehicle makes is a service, an ENTRY creator, or listed in
+# not-services.md with a reason (review of catalog train 1: nothing called goes unreviewed).
+def test_vehicle_calls_are_catalogued_or_listed():
+    if not VEHICLE_CALLS.is_file():
+        pytest.skip(f"{VEHICLE_CALLS} is absent (written by the RTOS vehicle research under {VEHICLES})")
+    import json
+    _, rows = not_services()
+    missing, called = [], set()
+    for vehicle in json.loads(VEHICLE_CALLS.read_text(encoding="utf-8")):
+        kernel = vehicle["kernel"]
+        for subsystem in vehicle["vehicle"]["subsystems"]:
+            for text in subsystem["services_called"]:
+                name = vehicle_call_name(text)
+                called.add((kernel, name))
+                if not (name in services(kernel) or catalog.entry_operand(kernel, name) is not None
+                        or (kernel, name) in rows):
+                    missing.append((kernel, subsystem["subsystem"], name))
+    assert not missing
+    assert set(rows) <= called, sorted(set(rows) - called)
+    assert vehicle_call_name("tx_thread_create -> _txe_thread_create (in tx_application_define)") == \
+        "_txe_thread_create"
+    assert vehicle_call_name("spin_lock (inline)") == "spin_lock"
 
 
 CXX = r'''

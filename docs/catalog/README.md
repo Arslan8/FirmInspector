@@ -4,7 +4,9 @@
 
 - `services.def`: the three anchors that identify each kernel, and its services by subsystem.
 - `operands.def`: the C parameter index of each task creator's entry function (`ENTRY`) and of each timeout that never blocks when it is zero (`WAIT`).
-- `apis.def`: parameter lists (`API`), the default widths of configurable types (`TYPE`), and wrapper layers (`LAYER`). The evidence for every row is in [apis-evidence.md](apis-evidence.md).
+- `apis.def`: parameter lists (`API`), the default widths of configurable types (`TYPE`), and wrapper and callee layers (`LAYER`). The evidence for every row is in [apis-evidence.md](apis-evidence.md).
+
+[not-services.md](not-services.md) lists every kernel call the test vehicles make that is not catalogued, with the reason.
 
 The LLVM plugin includes `services.def` and `operands.def` as X-macros. `apis.def` follows the same format, so the preprocessor can include it as well.
 
@@ -18,12 +20,26 @@ Subsystem names are labels for reports. No analysis in FirmInspector or FirmBOLT
 | --- | --- | --- |
 | threadx | byte and block pools → memory | trace |
 | zephyr | message queue, k_queue, stack, pipe, mailbox → queue; work queue, watchdog → timer; memory slab, heap → memory | condvar, poll, futex, userspace, fatal |
-| rtthread | mailbox, message queue, pipe → queue; work queue → timer; memory pool, heap → memory | critical, condvar, signal, completion, waitqueue |
+| rtthread | mailbox, message queue, pipe, data queue → queue; work queue → timer; memory pool, heap, memheap, small-mem, slab → memory | critical, condvar, signal, completion, waitqueue, object |
 | nuttx | task → thread; pipe → queue; clock and the sleep calls (usleep, sleep, nanosleep, clock_nanosleep, nxsig_usleep, nxsig_sleep, nxsig_nanosleep) → scheduler; work queue, watchdog → timer; heap, mempool → memory | rwlock, spinlock, condvar, barrier, signal, io, irq, net |
 | rtx5 | osDelay, osDelayUntil → scheduler; watchdog → timer; memory pool → memory | kernel, thread_flags, safety |
-| chibios | mailbox, pipe → queue; memory pools, heap, core allocator → memory | condvar, message, system, registry, delegate, cache, factory, measurement, fault, trace |
+| chibios | mailbox, pipe, objects FIFO, jobs queue → queue; binary semaphore → semaphore; virtual timers and time stamps → timer; memory pools, heap, core allocator → memory | condvar, message, system, registry, delegate, cache, factory, measurement, fault, trace |
 
-RTX5's `svcRtx*` and `isrRtx*` functions are services in the same row as the `os*` function that reaches them.
+RTX5's `svcRtx*` and `isrRtx*` functions are services in the same row as the `os*` function that reaches them. Hook installers (RT-Thread `rt_*_sethook`) are filed with the subsystem they hook; RT-Thread's object container (`rt_object_*`) has its own `object` group.
+
+## What is a service
+
+A service is a public function of the kernel, or of the OS library that NuttX ships with it, that acts on kernel state: threads, scheduling and time, synchronization objects, queues, events, timers, memory pools and heaps. Getters, initializers, hook installers and delete functions count, as in the verified rows. Every kernel call that a test vehicle makes (`services_called` in `/data/rtos-build/research/vehicles.json`) is a service, an `ENTRY` creator, or listed in [not-services.md](not-services.md) under one of these reasons:
+
+- **macro** or **inline**: no function exists, or it never has a symbol, even at -O0. The services it expands to are catalogued.
+- **callback**: running application code is part of the call's job. The code is passed to it (`chEvtDispatch`, `k_thread_foreach`, `pthread_once`), or registered for it to run (`exit` runs atexit functions, cleanup handlers and key destructors; `pthread_exit` and `pthread_cancel` run cleanup handlers; the delegate and job dispatchers run posted functions; the object cache calls its read and write functions on every miss). A service call is not a walk edge, so listing these would hide that code and still let a task report `complete_call_walk`. This is the verified rule for `chEvtDispatch`, applied to every kernel.
+- **helper**: it touches only its arguments or memory the caller owns: attribute objects (`pthread_attr_*`, `posix_spawnattr_*`), signal sets, ChibiOS time arithmetic, Zephyr atomics, RT-Thread ring buffers, or an address computation. The walk sees its whole body.
+- **driver**: NuttX file operations and RT-Thread `rt_device_*` dispatch through a driver's operation table.
+- **internal**, **anchor**, **hook** and **entry**: kernel-internal or port assembly; an RTOS anchor kept out so that versioning cannot remove it; an application function the kernel calls; and Zephyr's `k_thread_user_mode_enter`.
+
+A notification hook that a service calls only when the application has set one does not exclude the service: ThreadX `*_notify` callbacks (`tx_semaphore_put.c:133`, `tx_queue_send.c:177`, `tx_event_flags_set.c:608`), RT-Thread's data-queue `evt_notify` (`dataqueue.c:197-199`) and object hooks, and Zephyr timer stop functions (`timer.c:209-210`). These services exist to give, send, set or stop; the hook observes that, is usually unset, and can be compiled out (`TX_DISABLE_NOTIFY_CALLBACKS`). Signal handlers and cancellation cleanup that run at a cancellation point do not exclude a service either, or every NuttX blocking call would be excluded. Both are open questions below.
+
+**Static inline API.** The verified rows left out ChibiOS's static inline API (`chBSem*`, `chFifo*`, `chJob*`, `chVTSet*`, and more) because it has no global symbol. At -O0 each one is a local function, and a walk that enters it sees the inner service only with arguments loaded from its own parameters. `chBSemWaitTimeout(&s, TIME_IMMEDIATE)` was therefore `unknown` instead of `no_wait`. These functions, and the Zephyr and RT-Thread header-inline functions the vehicles call, are now services. FirmInspector's `function_symbol` matches a local function only when exactly one definition has the name, so where several translation units keep a copy, the walk enters it as before. At -O2 they are inlined and change nothing.
 
 ## Changes from the previous rows
 
@@ -36,13 +52,13 @@ RTX5's `svcRtx*` and `isrRtx*` functions are services in the same row as the `os
 | rtthread | `rt_thread_startup`, `rt_thread_init`, `rt_schedule` | `rt_schedule`, `rt_object_init`, `rt_object_detach` | 9 of 24 GCC 13.3 F429 builds (all LTO) keep `rt_thread_startup` only as `rt_thread_startup.isra.0`, and inline or rename `rt_thread_init`. |
 | rtx5 | `osKernelInitialize`, `osRtxThreadDispatch`, `osRtxThreadReadyPut` | `osRtxTick_Handler`, `osRtxPendSV_Handler`, `osRtxThreadDispatch` | Optimizing LTO inlines `osKernelInitialize`, and usually `osRtxThreadReadyPut`, so detection failed on 10 of 10 such builds. The CMSIS-RTOS2 wrappers of FreeRTOS, ThreadX and Zephyr also define `osKernelInitialize`. |
 
-**Services removed.** `nxsched_yield` does not exist in NuttX 12.8.0. Zephyr's `k_yield` is a static inline `__syscall` wrapper that has no symbol in optimized images. `LAYER(zephyr, call, "k_% z_impl_k_%")` now describes it, and `z_impl_k_yield` remains a service. No other existing service was removed.
+**Services removed.** `nxsched_yield` does not exist in NuttX 12.8.0. Zephyr's `k_yield` is a static inline `__syscall` wrapper that has no symbol in optimized images. `LAYER(zephyr, call, "k_% z_impl_k_%")` now describes it, and `z_impl_k_yield` remains a service. No other service of the previous rows was removed. Of the verified rows, NuttX `pthread_once`, `exit`, `pthread_exit` and `pthread_cancel` are left out by the callback rule above.
 
-**Services added.** Every service in the verified rows is included, except the task creators (see below). Among them are NuttX `nxsem_wait`, the ThreadX error-checking `_txe_*` layer, and the RTX5 `svcRtx*`/`isrRtx*` functions.
+**Services added.** Every service in the verified rows is included, except the task creators (see below) and the four NuttX callback functions. Among them are NuttX `nxsem_wait`, the ThreadX error-checking `_txe_*` layer, and the RTX5 `svcRtx*`/`isrRtx*` functions. The vehicles' remaining kernel calls were then reviewed one by one: 29 NuttX, 19 Zephyr, 56 RT-Thread and 134 ChibiOS functions joined `SERVICES`, and 176 names are listed in [not-services.md](not-services.md).
 
 **Task creators are not services.** A function with an `ENTRY` row is not listed in `SERVICES` for any kernel. This keeps the convention of FreeRTOS, ThreadX and ChibiOS. The verified NuttX, Zephyr, RT-Thread and RTX5 rows listed their creators as services, and 19 symbols are left out for that reason (for example `osThreadNew`, `rt_thread_init`, `task_create`, `z_setup_new_thread`). Task discovery uses `ENTRY` rows alone, in FirmInspector and in the LLVM plugin, so leaving them out loses no task. As services, they would become candidates for FirmBOLT's constant-argument versions. The plugin finds task entries by the creator's exact name, and those versions are renamed `<name>.<kernel>`. Creators can join `SERVICES` once both FirmBOLT planners skip `ENTRY` symbols. Their `API` rows remain.
 
-**Operands added.** The verified `WAIT` and `ENTRY` rows of each kernel are included, along with `ENTRY(rtx5, svcRtxThreadNew, 0)` and thirteen RTX5 `WAIT` rows for `svcRtx*`/`isrRtx*` functions. Each `svcRtx*` function waits only when its timeout is nonzero (for example `Source/rtx_semaphore.c:383`, and `svcRtxDelay` returns at `ticks == 0`, `Source/rtx_delay.c:36`). Each `isrRtx*` function rejects a nonzero timeout (`Source/rtx_semaphore.c:524`). The tests check every `WAIT` and `ENTRY` index against the symbol's `API` row.
+**Operands added.** The verified `WAIT` and `ENTRY` rows of each kernel are included, along with `ENTRY(rtx5, svcRtxThreadNew, 0)`, thirteen RTX5 `WAIT` rows for `svcRtx*`/`isrRtx*` functions, and eight ChibiOS `WAIT` rows for the inline timeout wrappers `chBSemWaitTimeout(S)` (1), `chFifoTakeObjectTimeout(S)` (1), `chFifoReceiveObjectTimeout(S)` (2) and `chJobGetTimeout(S)` (1). Each passes its timeout unchanged to a service with a `WAIT` row at the same index (`chbsem.h:214`, `chobjfifos.h:216`, `:423`, `chjobs.h:217`), and the tests check that index agreement for every forwarding layer. Each `svcRtx*` function waits only when its timeout is nonzero (for example `Source/rtx_semaphore.c:383`, and `svcRtxDelay` returns at `ticks == 0`, `Source/rtx_delay.c:36`). Each `isrRtx*` function rejects a nonzero timeout (`Source/rtx_semaphore.c:524`). The tests check every `WAIT` and `ENTRY` index against the symbol's `API` row.
 
 ## Wait operand positions
 
@@ -62,6 +78,8 @@ These remain open. Each one needs a decision or a capability beyond this catalog
 - **Assembly services.** RT-Thread's `rt_hw_interrupt_disable` and `rt_hw_interrupt_enable` are size-0 assembly symbols, and RTX5's `osFaultResume` is assembled only with `RTX_SAFETY_FEATURES`. FirmInspector's ELF side cannot match them; only IR call names can. They stay because they are documented API.
 - **NuttX and ChibiOS wait sites without constants.** On the vehicle images, every NuttX and ChibiOS `WAIT` site still comes out `unknown`, even `mov.w r1, #-1; bl chSemWaitTimeout`, because `call_arguments` recovers no word constants there. That is a separate caller-facts issue.
 - **NuttX evaluation.** `tests/evaluation/nuttx` was measured with the previous two NuttX rows and should be rerun.
+- **Task creators and rules on them (for the integrator).** Design §1's `RULE(zephyr, thread, create_now, z_impl_k_thread_create, "delay=K_NO_WAIT", ...)` names a creator. Design §4(e) requires a rule's symbol to be a catalog service with an `API` row, and creators are not services (see above), so that rule cannot pass validity. FirmInspector also builds DWARF parameter layouts only for services (`parameter_layouts`, `linked/workload/arguments.py:115`), so a creator call gets no `constants`, and in DWARF `verify` mode a rule on a creator has nothing to check its bound parameter against. One of these is needed: (1) list creators in `SERVICES` once both FirmBOLT planners leave `ENTRY` symbols unversioned, so the plugin's exact-name task discovery is not broken by `<name>.<kernel>`; (2) let §4(e) accept a symbol with an `ENTRY` and an `API` row, and give `ENTRY` symbols DWARF layouts in FirmInspector; or (3) drop `create_now`. The `z_impl_k_thread_create` `API` row and its inward `LAYER` to `thread_schedule_new` serve any of the three.
+- **Optional notification hooks.** The services listed above that call a hook only when the application has set one remain services. When the hook is set, its code runs inside the service call, which is not a walk edge, so the task's walk misses that code and can still report `complete_call_walk`. Excluding these services would remove `_tx_semaphore_put`, `_tx_queue_send`, `_tx_queue_front_send`, `_tx_event_flags_set` (which FirmBOLT's queue-flow analysis uses), `rt_data_queue_push` and, through `RT_OBJECT_HOOK_CALL`, most RT-Thread IPC services. The alternative is for FirmInspector to mark such a call incomplete when the image registers a hook (for example, when it links `_tx_semaphore_put_notify`). Signal handlers and cancellation cleanup that NuttX runs at cancellation points raise the same question for its blocking calls.
 
 These are settled:
 
@@ -69,4 +87,5 @@ These are settled:
 - **Thread creators as services.** Every kernel now keeps them as `ENTRY` only, as described above.
 - **ChibiOS without DWARF.** Settled by the `API`-row positions described above.
 - **Old anchors in FirmBOLT fixtures.** FirmBOLT updates these in the same change that moves its FirmInspector pin.
+- **LAYER direction.** A `LAYER` row has no direction column. The evidence marks each pair as forwarding or not, and the tests keep non-forwarding pairs off every outward path from a service (see the docstring of `firminspector.linked.catalog`).
 - **RT-Thread `_prio` waits.** Their timeout is C index 4, which is `[sp+0]` in both the `API` row and DWARF. Without DWARF, that slot is read only when stack arguments are enabled.

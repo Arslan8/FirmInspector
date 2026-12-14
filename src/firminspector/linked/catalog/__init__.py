@@ -1,8 +1,8 @@
 """Kernel identity, services, API operand positions and prototypes shared with the LLVM plugin.
 
 Three row files live beside this module. They share one strict format, so that
-the C preprocessor can include them as X-macros and :func:`_rows` can read
-them with one regular expression:
+the C preprocessor can include them as X-macros and Python can read them
+with one regular expression:
 
 - one row per line, with no comments and no blank lines;
 - every line is ``KIND(kernel, first, rest)`` and must match
@@ -17,11 +17,13 @@ them with one regular expression:
     SERVICES(kernel, subsystem, "symbol symbol ...")
 
 ``RTOS`` names exactly three linked functions that together identify the
-kernel. ``SERVICES`` lists the kernel services of one subsystem. A symbol
-appears in at most one ``SERVICES`` row of a kernel; a second row would make
-the call an ``ambiguous_service_alias``. A task creator with an ``ENTRY`` row
-is not a service. Subsystem names are labels, and no
-analysis branches on them.
+kernel, and a kernel has at most one ``RTOS`` row. ``SERVICES`` lists the
+kernel services of one subsystem. A symbol appears in at most one ``SERVICES``
+row of a kernel, and only once in it; a second row would make the call an
+``ambiguous_service_alias``, so loading refuses it. By convention (see
+``docs/catalog/README.md``) a task creator with an ``ENTRY`` row is not a
+service, and neither is a function that runs application code as its job.
+Subsystem names are labels, and no analysis branches on them.
 
 ``operands.def`` (included by ``Catalog.cpp`` with ``ENTRY`` and ``WAIT``
 defined)::
@@ -29,10 +31,12 @@ defined)::
     ENTRY(kernel, symbol, index)
     WAIT(kernel, symbol, index)
 
-``index`` is a 0-based C parameter index: the task entry function of a task
-creation call (``ENTRY``), or a timeout that never blocks when it is zero
-(``WAIT``). The parameter's AAPCS position is a separate question, answered by
-DWARF or by the ``API`` rows below.
+``index`` is a 0-based C parameter index, written in decimal: the task entry
+function of a task creation call (``ENTRY``), or a timeout that never blocks
+when it is zero (``WAIT``). A ``(kind, kernel, symbol)`` appears once, because
+the plugin's if-chains read the first row and a Python dict the last. The
+parameter's AAPCS position is a separate question, answered by DWARF or by the
+``API`` rows below.
 
 ``apis.def`` (kernel facts; not included by the plugin's ``Catalog.cpp``)::
 
@@ -47,12 +51,25 @@ of the same kernel. Variadic functions, functions that return an aggregate
 through a hidden pointer, and functions taking any other aggregate by value
 have no ``API`` row. ``TYPE`` gives the default size in bytes of a type whose
 width a kernel configuration selects, with the condition under which that
-size holds. ``LAYER`` says that ``outer`` reaches ``inner`` by a direct BL or
-B (``call``), or by ``svc 0`` with ``inner``'s address in r12 (r7 on v6-M)
-(``trap``), passing its leading parameters in the same positions. ``%`` stands
-for the same text on both sides, and a pattern resolves only to pairs whose
-symbols are both catalog services or both have an ``API`` row. Every row is
-true at the kernel version named in the evidence document,
+size holds.
+
+``LAYER`` says that ``outer`` reaches ``inner`` by a direct BL or B (``call``),
+or by ``svc 0`` with ``inner``'s address in r12 (r7 on v6-M) (``trap``). ``%``
+stands for the same text on both sides, and a pattern resolves only to pairs
+each of whose symbols is a catalog service or has an ``API`` row. A row has no
+direction of its own; a consumer picks one by where its starting symbol sits:
+
+- inward, from ``outer``: ``inner`` is a callee, keyed only on the words proven
+  at its call; nothing is promised about positions;
+- outward, from ``inner``: ``outer`` is a wrapper, which helps only if it passes
+  its leading parameters to ``inner`` in the same positions.
+
+The evidence document says, for every pair a row resolves to, whether ``outer``
+forwards its leading parameters that way. Every pair of a ``%`` row does, and
+no pair that does not lies on an outward path from a catalog service. Because a
+consumer proves ``inner``'s words again at the call, following a pair the wrong
+way can only miss. A ``(kernel, kind, outer, inner)`` row appears once. Every
+row is true at the kernel version named in the evidence document,
 ``docs/catalog/apis-evidence.md``.
 
 :func:`parse_facts` reads ``API``/``TYPE``/``LAYER`` text in the same format,
@@ -90,7 +107,10 @@ class Param:
 
 @dataclass(frozen=True)
 class Layer:
-    """One ``LAYER`` row: ``kind`` is ``call`` or ``trap``; ``outer`` and ``inner`` may hold one ``%``."""
+    """One ``LAYER`` row: ``kind`` is ``call`` or ``trap``; ``outer`` and ``inner`` may hold one ``%``.
+
+    It has no direction: see the module docstring for inward and outward use.
+    """
     kind: str
     outer: str
     inner: str
@@ -102,10 +122,6 @@ def _parse(text, filename):
         if not match:
             raise ValueError(f"Invalid {filename} row: {line}")
         yield match.groups()
-
-
-def _rows(filename):
-    yield from _parse(files(__package__).joinpath(filename).read_text(encoding="utf-8"), filename)
 
 
 def _quoted(text, line):
@@ -120,7 +136,8 @@ def parse_facts(text, filename="staged.def"):
     ``apis`` maps ``(kernel, symbol)`` to a tuple of :class:`Param`, ``types``
     maps ``(kernel, type)`` to its default size in bytes, and ``layers`` maps a
     kernel to its :class:`Layer` rows in row order. A row of another kind, a
-    malformed row or a repeated ``API``/``TYPE`` raises ``ValueError``.
+    malformed row or a repeated ``API``, ``TYPE`` or ``LAYER`` row raises
+    ``ValueError``.
     """
     apis, types, layers = {}, {}, {}
     for kind, kernel, first, rest in _parse(text, filename):
@@ -147,28 +164,66 @@ def parse_facts(text, filename="staged.def"):
                     or pair[0].count("%") != pair[1].count("%") or pair[0].count("%") > 1
                     or not all(re.fullmatch(r"[A-Za-z0-9_%]+", side) for side in pair)):
                 raise ValueError(f"Invalid LAYER row: {line}")
-            layers.setdefault(kernel, []).append(Layer(first, *pair))
+            layer = Layer(first, *pair)
+            if layer in layers.get(kernel, ()):
+                raise ValueError(f"Repeated LAYER row: {line}")
+            layers.setdefault(kernel, []).append(layer)
         else:
             raise ValueError(f"Invalid fact row kind {kind}: {line}")
     return apis, types, {kernel: tuple(rows) for kernel, rows in layers.items()}
 
 
-def _profiles():
-    anchors = {}
-    services = {}
-    for kind, kernel, first, rest in _rows("services.def"):
+def parse_profiles(text, filename="services.def"):
+    """The :class:`Profile` of each kernel in ``RTOS``/``SERVICES`` text, in first-row order.
+
+    A malformed row, a second ``RTOS`` row for a kernel, or a symbol in two
+    ``SERVICES`` rows (or twice in one) of a kernel raises ``ValueError``, so
+    Python and the plugin's X-macro expansion cannot read different tables.
+    """
+    anchors, services, seen = {}, {}, set()
+    for kind, kernel, first, rest in _parse(text, filename):
+        line = f"{kind}({kernel}, {first}, {rest})"
         if kind == "RTOS":
-            anchors[kernel] = (first, *rest.split(", "))
-        elif kind == "SERVICES" and rest.startswith('"') and rest.endswith('"'):
-            services.setdefault(kernel, []).extend(Service(first, name) for name in rest[1:-1].split())
+            names = (first, *rest.split(", "))
+            if kernel in anchors or len(names) != 3 or not all(re.fullmatch(r"\w+", name) for name in names):
+                raise ValueError(f"Invalid or repeated RTOS row: {line}")
+            anchors[kernel] = names
+        elif kind == "SERVICES":
+            names = _quoted(rest, line).split(" ")
+            for name in names:
+                if not _NAME.fullmatch(name) or (kernel, name) in seen:
+                    raise ValueError(f"Invalid or repeated service {name!r}: {line}")
+                seen.add((kernel, name))
+            services.setdefault(kernel, []).extend(Service(first, name) for name in names)
         else:
-            raise ValueError(f"Invalid catalog entry for {kernel}: {kind}")
+            raise ValueError(f"Invalid {filename} row kind {kind}: {line}")
     return tuple(Profile(kernel, anchors.get(kernel, ()), tuple(items)) for kernel, items in services.items())
 
 
+def parse_operands(text, filename="operands.def"):
+    """``{(kind, kernel, symbol): index}`` of ``ENTRY``/``WAIT`` text.
+
+    An unknown kind, an index that is not a decimal integer, or a repeated
+    ``(kind, kernel, symbol)`` raises ``ValueError``. The plugin's if-chains
+    return the first row and a dict keeps the last, so a repeat must never load.
+    """
+    operands = {}
+    for kind, kernel, symbol, index in _parse(text, filename):
+        line = f"{kind}({kernel}, {symbol}, {index})"
+        if kind not in ("ENTRY", "WAIT") or not re.fullmatch(r"0|[1-9][0-9]*", index):
+            raise ValueError(f"Invalid {filename} row: {line}")
+        if (kind, kernel, symbol) in operands:
+            raise ValueError(f"Repeated {filename} row: {line}")
+        operands[kind, kernel, symbol] = int(index)
+    return operands
+
+
+def _text(filename):
+    return files(__package__).joinpath(filename).read_text(encoding="utf-8")
+
+
 def _facts():
-    apis, types, layers = parse_facts(files(__package__).joinpath("apis.def").read_text(encoding="utf-8"),
-                                      "apis.def")
+    apis, types, layers = parse_facts(_text("apis.def"), "apis.def")
     for (kernel, symbol), params in apis.items():
         for param in params:
             if param.cls not in _FIXED and (kernel, param.cls) not in types:
@@ -176,8 +231,8 @@ def _facts():
     return apis, types, layers
 
 
-PROFILES = _profiles()
-_OPERANDS = {(kind, kernel, service): int(index) for kind, kernel, service, index in _rows("operands.def")}
+PROFILES = parse_profiles(_text("services.def"))
+_OPERANDS = parse_operands(_text("operands.def"))
 _APIS, _TYPES, _LAYERS = _facts()
 
 
