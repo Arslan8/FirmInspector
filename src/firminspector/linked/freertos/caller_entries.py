@@ -120,20 +120,6 @@ def _arithmetic_pc_write(ins):
             and _register_target(ins) is None and not any(op.type == A.ARM_OP_MEM for op in ins.operands))
 
 
-def _literal_addresses(ins):
-    """Addresses of the words a PC-relative LDR or LDRD loads (empty for any other instruction)."""
-    if ins.id not in (A.ARM_INS_LDR, A.ARM_INS_LDRD) or not ins.operands:
-        return ()
-    mem = ins.operands[-1]
-    if mem.type != A.ARM_OP_MEM or mem.mem.base != A.ARM_REG_PC or mem.mem.index:
-        return ()
-    base = (ins.address + 4) & ~3
-    addresses = {base + mem.mem.disp, base - mem.mem.disp if mem.subtracted else base + mem.mem.disp}
-    if ins.id == A.ARM_INS_LDRD:
-        addresses |= {address + 4 for address in addresses}
-    return {address & _MASK for address in addresses}
-
-
 def _fragment_destination(decoded, pc, landings, literals, readonly_word, predicated):
     """Prove an unsized register transfer's destination from its straight-line predecessors, or None.
 
@@ -424,9 +410,14 @@ def _def_kind(ins, reg):
         return "movt"
     if ins.id in (A.ARM_INS_MOV, A.ARM_INS_MVN) and len(ops) == 2 and ops[1].type == A.ARM_OP_IMM:
         return "constant"
+    # A copy of LR is followed like any other: LR from the entry is the
+    # active call's return address, a load gives a pointer (RT-Thread -O2
+    # tail-calls a device's read hook as ldr lr; mov ip, lr; pop {.., lr};
+    # bx ip), and LR written by a BL (a finished call's return address)
+    # refuses.
     if (ins.id == A.ARM_INS_MOV and len(ops) == 2 and ops[1].type == A.ARM_OP_REG
             and ops[1].shift.type == A.ARM_SFT_INVALID
-            and ops[1].reg not in (A.ARM_REG_PC, A.ARM_REG_SP, A.ARM_REG_LR)):
+            and ops[1].reg not in (A.ARM_REG_PC, A.ARM_REG_SP)):
         return ("copy", ops[1].reg)
     # Setting or clearing the Thumb bit (GCC's computed goto) keeps the address.
     if (ins.id in (A.ARM_INS_ORR, A.ARM_INS_BIC) and len(ops) == 3 and ops[1].type == A.ARM_OP_REG
@@ -835,8 +826,8 @@ def entry_points(image, functions, *, global_arguments=False, immutable_literals
     instruction. ``referenced_indirect_targets`` (with ``immutable_literals``)
     admits an unresolved register transfer that visibly loads its target: the
     contract puts the target among the roots already. Under that narrowing a
-    loaded word names code only when the link relocated it or code loads it
-    as a PC-relative literal; any other word equal to a code address is data.
+    loaded word or a MOVW/MOV immediate names code only when the link
+    relocated it; any other number equal to a code address is data.
     A register transfer in unsized code is resolved from its straight-line
     literal, or bounded by the contract like one in sized code. If the image
     supplies ``record_entry_scan(options, scan)``, it receives the completed
@@ -894,15 +885,16 @@ def entry_points(image, functions, *, global_arguments=False, immutable_literals
     # Packed literals and vector words can enter an instruction in a named
     # function or an unsized fragment, including the middle of that fragment.
     # Under the narrowing the link's relocations are complete, so a loaded word
-    # is a code reference only when it is relocated or code loads it as a
-    # literal (a numeric pointer). Any other word that equals a code address
-    # (a string, a baud rate) is data: ``deferred`` keeps what it names, and
-    # withdrawing the narrowing makes those addresses entries again.
+    # is a code reference only when it is relocated. Any other word that
+    # equals a code address (a string, a baud rate, a literal number) is data,
+    # and so is an unrelocated MOVW/MOV immediate (``transfers``): a program
+    # names code at an address with no symbol only through a symbol plus an
+    # offset, which the link relocates, and every symbol is an entry anyway.
+    # ``deferred`` keeps what such numbers name, and withdrawing the narrowing
+    # makes those addresses entries again.
     proven = None
     if narrow:
         proven = {address for address, types in _static_relocations(image)[0].items() if types & _WORD_RELOCATIONS}
-        proven.update(address for _, _, body in functions for ins in body.values()
-                      for address in _literal_addresses(ins))
     deferred = defaultdict(set)
     for load in image.loads:
         start, length, base = load["p_offset"], load["p_filesz"], load["p_vaddr"]
@@ -953,7 +945,13 @@ def entry_points(image, functions, *, global_arguments=False, immutable_literals
             # A numeric function pointer may have no relocation, symbol or
             # literal word. Its low half can be set well before MOVT or BX.
             # Keep every possible instruction address with those low bits.
-            return entries_by_low_word.get(ins.operands[-1].imm & 0xfffe, ())
+            named = entries_by_low_word.get(ins.operands[-1].imm & 0xfffe, ())
+            if narrow and named and not _static_relocations(image)[0].get(ins.address, set()) & _MOVW_RELOCATIONS:
+                # Under the narrowing an unrelocated immediate is a number (a
+                # ztest line number such as MOVW r1,#1301), as for data words.
+                deferred[("number", ins.address)].update(named)
+                return ()
+            return named
         return ()
 
     # TBB/TBH add an unsigned scaled table entry to PC+4 even when the
@@ -1089,11 +1087,6 @@ def entry_points(image, functions, *, global_arguments=False, immutable_literals
                 decoded[pc] = ins  # compiled or assembled code, unlike a stream inside an instruction
                 if guarded:
                     predicated.add(pc)
-            for address in _literal_addresses(ins):
-                # Code loads this word: a numeric code pointer stays possible.
-                named = deferred.pop(address, set())
-                points.update(named)
-                pending.extend(named & fragments.keys())
             if narrow and pc in gaps and _unresolved_pc_read(ins):
                 pending.extend(withdraw(f"pc_relative_arithmetic@{pc:#x}") & fragments.keys())
             if global_arguments and ins.id in (A.ARM_INS_TBB, A.ARM_INS_TBH):

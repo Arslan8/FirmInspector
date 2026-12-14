@@ -129,12 +129,27 @@ def test_unproven_word_at_an_instruction_start_is_data_until_the_narrowing_is_wi
     assert scan(image)["narrowing"].startswith("pc_relative_arithmetic@")
 
 
-def test_a_literal_that_code_loads_may_be_a_numeric_code_pointer(tmp_path):
+@pytest.mark.parametrize("load", ["ldr r3,={:#x}", "movw r3,#{:#x}"])
+def test_unrelocated_numbers_in_code_are_data_under_the_contract(tmp_path, load):
+    """A literal or immediate equal to an instruction start inside a function (a ztest line number) is a number."""
     (tmp_path / "probe").mkdir()
-    _, _, symbols = build(tmp_path / "probe", {"numeric": "ldr r3,=0\nbx lr"})
+    _, _, symbols = build(tmp_path / "probe", {"numeric": load.format(0) + "\nbx lr"})
     middle = symbols["constant"] + 8
-    image, sites, _ = build(tmp_path, {"numeric": f"ldr r3,={middle + 1:#x}\nbx lr", "dispatch": CALLBACK})
-    # The literal names mov r2,r1: an entry there supplies an unknown r1.
+    functions = {"numeric": load.format(middle + 1) + "\nbx lr", "dispatch": CALLBACK}
+    image, sites, _ = build(tmp_path, functions)
+    assert facts(image, sites["constant"][0], **CONTRACT) == CONSTANT
+    assert scan(image)["mode"] == "entries"
+    # Without the contract the number may be a code pointer, and the callback names everything.
+    assert facts(image, sites["constant"][0], **LOCAL) == {}
+
+
+def test_relocated_movw_pair_still_names_code(tmp_path):
+    """A symbol plus an offset (mov r2,r1 inside ``constant``) is relocated: it names code with no symbol."""
+    functions = {"numeric": "movw r3,#:lower16:(constant+9)\nmovt r3,#:upper16:(constant+9)\nbx r3",
+                 "dispatch": CALLBACK}
+    image, sites, symbols = build(tmp_path, functions)
+    assert not any(address & ~1 == symbols["constant"] + 8 for rows in image.symbols.values()
+                   for address, _, _ in rows)
     assert facts(image, sites["constant"][0], **CONTRACT) == {}
     assert scan(image)["mode"] == "entries"
 
@@ -223,3 +238,18 @@ def test_code_address_difference_only_compared_with_zero(tmp_path, use, narrow):
     else:
         assert facts(image, sites["constant"][0], **CONTRACT) == {}
         assert scan(image)["narrowing"].startswith("code_address_arithmetic@")
+
+
+@pytest.mark.parametrize("body, narrow", [
+    # RT-Thread -O2 tail-calls a device hook: the pointer is loaded into LR, copied, LR restored.
+    ("push {r4, lr}\nldr.w lr, [r0, #52]\nmov ip, lr\npop {r4, lr}\nbx ip", True),
+    # LR from the entry is the active call's return address.
+    ("mov ip, lr\nbx ip", True),
+    # After a BL, LR is a finished call's return address: jumping there is no referenced target.
+    ("push {r4, lr}\nbl sink\nmov ip, lr\npop {r4, lr}\nbx ip", False),
+])
+def test_register_transfer_through_a_copy_of_lr(tmp_path, body, narrow):
+    image, sites, _ = build(tmp_path, {"hook": body})
+    assert facts(image, sites["constant"][0], **CONTRACT) == (CONSTANT if narrow else {})
+    if not narrow:
+        assert scan(image)["mode"] == "whole_image" and scan(image)["reason"].startswith("register_transfer@")
