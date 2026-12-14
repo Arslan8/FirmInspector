@@ -1,0 +1,225 @@
+"""The global entry scan on linked Thumb fixtures: what enters code, and when it falls back to the whole image.
+
+``call_arguments`` proves a call's words only when the entry scan bounds
+every arrival at the caller. Each fixture links a constant call beside the
+construct under test and checks whether the scan stays narrow
+(``entries``) and the call keeps its words, or falls back to
+``whole_image`` with a named reason. Data that merely equals a code address
+(a baud rate, a string) must not abort the scan, and nothing it cannot
+resolve may make a word wrong.
+"""
+import shutil
+import subprocess
+
+import pytest
+
+from firminspector.linked.freertos.caller_facts import call_arguments
+from firminspector.linked.freertos.literals import read_linked_data
+from firminspector.linked.image import LinkedImage
+
+CONTRACT = {"immutable_literals": True, "aapcs_calls": True, "referenced_indirect_targets": True}
+LOCAL = {"immutable_literals": True, "aapcs_calls": True}
+CONSTANT = {"r1": 0x1234abcd, "r2": 0x1234abcd}
+# An unresolved register transfer: only the contract bounds it.
+CALLBACK = "ldr r3,[r0,#12]\nblx r3"
+
+
+def build(tmp_path, functions, raw="", *, script=None, cfi=False):
+    """Link sized functions (name: body) beside a constant call; return (image, {name: BL sites}, symbols)."""
+    if not all(shutil.which(tool) for tool in ("arm-none-eabi-as", "arm-none-eabi-ld")):
+        pytest.skip("requires Arm binutils")
+    bodies = {"constant": "movw r1,#0xabcd\nmovt r1,#0x1234\nmov r2,r1\nbl sink", **functions, "sink": ""}
+    source = [".syntax unified", ".thumb", ".cpu cortex-m3", ".text"]
+    if cfi:
+        source.append(".cfi_sections .eh_frame")
+    for name, body in bodies.items():
+        source += [f".global {name}", ".thumb_func", f".type {name},%function", f"{name}:",
+                   *([".cfi_startproc"] if cfi else []), body, "bx lr", *([".cfi_endproc"] if cfi else []),
+                   f".size {name},.-{name}", ".ltorg"]
+    source.append(raw)
+    (tmp_path / "fixture.s").write_text("\n".join(source) + "\n")
+    subprocess.run(["arm-none-eabi-as", "fixture.s", "-o", "fixture.o"], cwd=tmp_path, check=True)
+    link = ["arm-none-eabi-ld", "--emit-relocs", "-e", "constant"]
+    if script:
+        (tmp_path / "link.ld").write_text(script)
+        link += ["-T", "link.ld"]
+    else:
+        link += ["-Ttext=0x8000"]
+    subprocess.run([*link, "fixture.o", "-o", "fixture.elf"], cwd=tmp_path, check=True)
+    image = LinkedImage(tmp_path / "fixture.elf")
+    image.scans = []
+    image.record_entry_scan = lambda options, scan: image.scans.append(scan)
+    symbols = {name: min(row[0] for row in rows) & ~1 for name, rows in image.symbols.items()}
+    sites = {}
+    from capstone import Cs, CS_ARCH_ARM, CS_MODE_MCLASS, CS_MODE_THUMB
+    decoder = Cs(CS_ARCH_ARM, CS_MODE_MCLASS | CS_MODE_THUMB)
+    for name in bodies:
+        address, size = image.symbol(name)
+        address &= ~1
+        sites[name] = [ins.address for ins in decoder.disasm(image.read(address, size), address)
+                       if ins.mnemonic == "bl"]
+    return image, sites, symbols
+
+
+def facts(image, pc, **options):
+    image._service_caller_facts = None
+    return call_arguments(image, pc, **options)
+
+
+def scan(image):
+    return image.scans[-1]
+
+
+# movw r4,#0x487 has the second halfword 0x4487, ADD PC,R0: an arithmetic
+# write to PC in the stream that starts inside the instruction.
+TARGET = {"target": "movw r4,#0x487\nmovs r1,#7\nbl sink"}
+
+
+def _inside_target(tmp_path, word):
+    """Link TARGET with a .rodata word naming target+2; ``word`` formats the address as source."""
+    first, _, symbols = build(tmp_path / "probe", TARGET)
+    address = symbols["target"] + 2
+    raw = f".pushsection .rodata\n.balign 4\n.word {word(address)}\n.popsection"
+    return build(tmp_path, TARGET, raw)
+
+
+@pytest.fixture
+def probe_dir(tmp_path):
+    (tmp_path / "probe").mkdir()
+    return tmp_path
+
+
+def test_unrelocated_data_word_inside_an_instruction_is_data_under_the_contract(probe_dir):
+    """NuttX's g_baud_table holds 38400 = 0x9600, inside an LDR.W PC: a number, not a code reference."""
+    image, sites, _ = _inside_target(probe_dir, lambda address: hex(address + 1))
+    # Without the contract the word may be a numeric code pointer: the stream
+    # inside the MOVW writes PC by arithmetic, so the scan names everything.
+    assert facts(image, sites["constant"][0], **LOCAL) == {}
+    assert scan(image)["mode"] == "whole_image"
+    assert scan(image)["reason"].startswith("mid_instruction_transfer@")
+    # Under it the link's relocations are complete; the unrelocated word is data.
+    assert facts(image, sites["constant"][0], **CONTRACT) == CONSTANT
+    assert scan(image)["mode"] == "entries" and scan(image)["narrowing"] == "allowed"
+
+
+def test_relocated_word_inside_an_instruction_still_enters_it(probe_dir):
+    """A relocated reference is a code pointer: its stream is followed, and its PC arithmetic is bounded."""
+    image, sites, symbols = _inside_target(probe_dir, lambda address: "target+3")
+    assert facts(image, sites["constant"][0], **CONTRACT) == CONSTANT
+    assert scan(image)["mode"] == "entries"
+    # ADD PC,R0 would form a code address by arithmetic, which the contract rules out.
+    assert symbols["target"] + 2 in scan(image)["admitted"]
+    # Without the contract that stream may jump anywhere.
+    assert facts(image, sites["constant"][0], **LOCAL) == {}
+    assert scan(image)["reason"].startswith("mid_instruction_transfer@")
+
+
+def test_unproven_word_at_an_instruction_start_is_data_until_the_narrowing_is_withdrawn(tmp_path):
+    """A string or number equal to an instruction start enters it only when the narrowing does not hold."""
+    (tmp_path / "probe").mkdir()
+    _, _, symbols = build(tmp_path / "probe", {})
+    middle = symbols["constant"] + 8  # mov r2,r1 after the MOVW/MOVT pair
+    raw = f".pushsection .rodata\n.balign 4\n.word {middle + 1:#x}\n.popsection"
+    image, sites, _ = build(tmp_path, {"dispatch": CALLBACK}, raw)
+    assert facts(image, sites["constant"][0], **CONTRACT) == CONSTANT
+    # PC-relative arithmetic withdraws the narrowing: the word becomes an entry again.
+    (tmp_path / "pic").mkdir()
+    image, sites, _ = build(tmp_path / "pic", {"dispatch": CALLBACK, "pic": "add r2,pc"}, raw)
+    assert facts(image, sites["constant"][0], **CONTRACT) == {}
+    assert scan(image)["narrowing"].startswith("pc_relative_arithmetic@")
+
+
+def test_a_literal_that_code_loads_may_be_a_numeric_code_pointer(tmp_path):
+    (tmp_path / "probe").mkdir()
+    _, _, symbols = build(tmp_path / "probe", {"numeric": "ldr r3,=0\nbx lr"})
+    middle = symbols["constant"] + 8
+    image, sites, _ = build(tmp_path, {"numeric": f"ldr r3,={middle + 1:#x}\nbx lr", "dispatch": CALLBACK})
+    # The literal names mov r2,r1: an entry there supplies an unknown r1.
+    assert facts(image, sites["constant"][0], **CONTRACT) == {}
+    assert scan(image)["mode"] == "entries"
+
+
+WRITABLE_BESIDE_CODE = """
+SECTIONS {
+  .text 0x8000 : { *(.text) }
+  .wtab : { *(.wtab) }
+  .rodata : { *(.rodata) }
+}
+"""
+
+
+def test_literal_in_a_read_only_section_of_a_writable_code_segment(tmp_path):
+    """Zephyr links a writable table into its flash segment, which ld then marks RWE."""
+    raw = '.pushsection .wtab,"aw"\n.balign 4\nwritable: .word 1\n.popsection'
+    image, sites, symbols = build(tmp_path, {"literal": "ldr r1,=0x5a5a0001\nmov r2,r1\nbl sink"}, raw,
+                                  script=WRITABLE_BESIDE_CODE)
+    segment, = [p for p in image.loads if p["p_vaddr"] <= symbols["literal"] < p["p_vaddr"] + p["p_memsz"]]
+    assert segment["p_flags"] & 7 == 7
+    assert facts(image, sites["literal"][0], **LOCAL) == {"r1": 0x5a5a0001, "r2": 0x5a5a0001}
+    # A word in the writable section stays unread, whatever its mapping symbol says.
+    assert read_linked_data(image, symbols["writable"], 4, {symbols["writable"]: {"$d"}},
+                            [symbols["writable"]]) is None
+
+
+# Unsized assembly (a C runtime start-up) calls hooks through registers.
+def test_unsized_register_transfer_with_a_literal_destination_is_resolved(tmp_path):
+    raw = ".thumb_func\nbare:\nldr r3,=hook\ncmp r3,#0\nbeq 1f\nblx r3\n1: b bare\n.ltorg\n"
+    image, sites, _ = build(tmp_path, {"hook": "movs r1,#1", "start": "b.w bare"}, raw)
+    # No contract needed: the destination is a proven literal.
+    assert facts(image, sites["constant"][0], **LOCAL) == CONSTANT
+    assert scan(image)["mode"] == "entries"
+
+
+@pytest.mark.parametrize("body, narrow", [
+    ("ldr r3,[r0]\nbx r3", True),            # a loaded target: bounded by the contract
+    ("ldr r3,[r0]\nadds r3,#2\nbx r3", False),  # visible arithmetic: refused
+    ("ldr r3,[r0]\ncmp r1,#0\nit eq\naddeq r3,#2\nbx r3", False),  # predicated arithmetic: refused
+])
+def test_unsized_register_transfer_under_the_contract(tmp_path, body, narrow):
+    image, sites, _ = build(tmp_path, {"dispatch": CALLBACK, "to_gap": "b.w bare"}, f"bare:\n{body}\n")
+    if narrow:
+        assert facts(image, sites["constant"][0], **CONTRACT) == CONSTANT
+        assert scan(image)["mode"] == "entries"
+    else:
+        assert facts(image, sites["constant"][0], **CONTRACT) == {}
+        assert scan(image)["reason"].startswith("gap_transfer@")
+    assert facts(image, sites["constant"][0], **LOCAL) == {}
+
+
+def test_eh_frame_rel32_is_admitted_without_a_dwarf_unwinder(tmp_path):
+    """Call-frame information beside EHABI tables (ChibiOS's start-up) carries REL32 words nobody reads."""
+    image, sites, _ = build(tmp_path, {"dispatch": CALLBACK}, cfi=True)
+    assert any(section.name == ".eh_frame" for section in image.elf.iter_sections())
+    assert facts(image, sites["constant"][0], **CONTRACT) == CONSTANT
+    (tmp_path / "unwinder").mkdir()
+    image, sites, _ = build(tmp_path / "unwinder", {"dispatch": CALLBACK, "__register_frame_info": "nop"},
+                            cfi=True)
+    assert facts(image, sites["constant"][0], **CONTRACT) == {}
+    assert scan(image)["narrowing"].startswith("relocation_type:3@")
+
+
+def test_number_naming_the_inside_of_an_unsized_instruction_is_no_entry(tmp_path):
+    """A MOVW constant equal to the second halfword of unsized code decoded from its $t mark (RTX5's crt0)."""
+    raw = "bare:\nmovw r4,#0x487\nbx lr\n"
+    (tmp_path / "probe").mkdir()
+    _, _, symbols = build(tmp_path / "probe", {"numbers": "movw r0,#0\nbx lr"}, raw)
+    inside = symbols["bare"] + 2
+    image, sites, _ = build(tmp_path, {"numbers": f"movw r0,#{inside & 0xffff:#x}\nbx lr"}, raw)
+    assert symbols["bare"] == min(row[0] for row in image.symbols["bare"])
+    assert facts(image, sites["constant"][0], **LOCAL) == CONSTANT
+    assert scan(image)["mode"] == "entries"
+
+
+@pytest.mark.parametrize("use, narrow", [
+    ("clz r6,r6\nlsrs r6,r6,#5\nstr r6,[r4]", True),  # gcc's a == b: a zero test
+    ("str r6,[r4]", False),                            # the difference itself is kept
+])
+def test_code_address_difference_only_compared_with_zero(tmp_path, use, narrow):
+    """RT-Thread compares a handler with rt_signal_install's result as SUBS; CLZ; LSRS #5."""
+    body = f"ldr r6,=sink+1\nbl sink\nsubs r6,r6,r0\n{use}"
+    image, sites, _ = build(tmp_path, {"dispatch": CALLBACK, "compare": body})
+    if narrow:
+        assert facts(image, sites["constant"][0], **CONTRACT) == CONSTANT
+    else:
+        assert facts(image, sites["constant"][0], **CONTRACT) == {}
+        assert scan(image)["narrowing"].startswith("code_address_arithmetic@")
