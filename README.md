@@ -91,6 +91,10 @@ firminspector inspect stripped.elf --no-dwarf --signatures freertos-sdk.json -o 
 
 [Version-transfer measurements and reproduction](tests/evaluation/versions/README.md)
 
+### Kernel catalog
+
+Kernel identities, services, task-entry and timeout operands, parameter lists and wrapper layers are row files in `src/firminspector/linked/catalog`. FirmBOLT's LLVM plugin reads the same files. [Catalog notes](docs/catalog/README.md) · [Evidence for each row](docs/catalog/apis-evidence.md)
+
 ### Function origins for rewritten images
 
 The Cortex-M FreeRTOS discovery API accepts optional records describing copied functions. A caller that produces rewritten ELFs owns its metadata format and supplies a decoder to `load_guest_image(path, origin_provider=decoder)` in `firminspector.linked.freertos.discovery.image`. The decoder receives a pyelftools `ELFFile` and yields `FunctionOrigin` records from `firminspector.linked.common.origins`. The loader matches each record to a linked function by symbol name and start address. Ordinary ELF discovery uses the standard image information directly.

@@ -1,7 +1,7 @@
 """Map linked AAPCS word positions to source formals of address-matched C definitions."""
 from elftools.elf.elffile import ELFFile
 
-from ..catalog import wait_operand
+from ..catalog import api, type_bytes, wait_operand
 from ..freertos.caller_facts import call_arguments
 
 
@@ -41,24 +41,24 @@ def _type_layout(die, *, allow_wrapper=False):
     return size.value, alignment.value if alignment else size.value
 
 
-def _parameters(die, wait_index, kernel):
-    # An aggregate return can consume r0 as a hidden result pointer.
-    if "DW_AT_type" in die.attributes and _type_layout(die.get_DIE_from_attribute("DW_AT_type")) is None:
-        return {}
-    convention = die.attributes.get("DW_AT_calling_convention")
-    if convention and convention.value != 1:
-        return {}
+def word_layout(parameters):
+    """``{C parameter index: (first AAPCS word, bytes)}`` for parameters given in C order.
+
+    Each item is ``(bytes, alignment)``, a bare size (aligned to itself, as the
+    catalog's 4- and 8-byte classes are), or None for a parameter whose type
+    cannot be placed. The walk stops there, and at an unsupported alignment,
+    because every later position depends on it. An 8-byte-aligned parameter
+    starts on an even word. Word w < 4 is ``r<w>``; any other is
+    ``[sp+4*(w-4)]``. For integer, pointer and one-member wrapper types this is
+    AAPCS C.3-C.5: doublewords never split, and nothing back-fills a register
+    once the stack is in use.
+    """
     layouts = {}
     word = 0
-    params = (child for child in die.iter_children() if child.tag == "DW_TAG_formal_parameter")
-    for index, param in enumerate(params):
-        if "DW_AT_type" not in param.attributes or "DW_AT_artificial" in param.attributes:
-            break
-        is_timeout = index == wait_index and kernel == "zephyr"
-        layout = _type_layout(param.get_DIE_from_attribute("DW_AT_type"), allow_wrapper=is_timeout)
+    for index, layout in enumerate(parameters):
         if layout is None:
-            break  # The placement of subsequent arguments now depends on an unknown type.
-        size, alignment = layout
+            break
+        size, alignment = layout if isinstance(layout, tuple) else (layout, layout)
         if alignment not in (1, 2, 4, 8):
             break
         if alignment == 8 and word % 2:
@@ -66,6 +66,50 @@ def _parameters(die, wait_index, kernel):
         layouts[index] = word, size
         word += (size + 3) // 4
     return layouts
+
+
+def _type_names(die):
+    names = set()
+    while die is not None and die.tag in _QUALIFIERS:
+        if die.tag == "DW_TAG_typedef" and "DW_AT_name" in die.attributes:
+            names.add(die.attributes["DW_AT_name"].value.decode(errors="replace"))
+        die = die.get_DIE_from_attribute("DW_AT_type") if "DW_AT_type" in die.attributes else None
+    return names
+
+
+def _parameters(die, wait_index, kernel):
+    # An aggregate return can consume r0 as a hidden result pointer.
+    if "DW_AT_type" in die.attributes and _type_layout(die.get_DIE_from_attribute("DW_AT_type")) is None:
+        return {}
+    convention = die.attributes.get("DW_AT_calling_convention")
+    if convention and convention.value != 1:
+        return {}
+
+    def layouts():
+        params = (child for child in die.iter_children() if child.tag == "DW_TAG_formal_parameter")
+        for index, param in enumerate(params):
+            if "DW_AT_type" not in param.attributes or "DW_AT_artificial" in param.attributes:
+                break
+            kind = param.get_DIE_from_attribute("DW_AT_type")
+            # A one-member wrapper is placed like its member when a TYPE row names it (k_timeout_t).
+            wrapper = (index == wait_index and kernel == "zephyr"
+                       or any(type_bytes(kernel, name) is not None for name in _type_names(kind)))
+            layout = _type_layout(kind, allow_wrapper=wrapper)
+            yield layout  # None stops the walk: later positions depend on an unknown type.
+            if layout is None:
+                break
+
+    return word_layout(layouts())
+
+
+def _fallback(kernel, name, index):
+    """The wait operand's catalog position without debug types, or None when a width is configurable."""
+    params = api(kernel, name)
+    if params is None:
+        return index, 4
+    if index >= len(params) or any(param.cls not in ("p", "w") for param in params[:index + 1]):
+        return None
+    return index, 4
 
 
 def parameter_layouts(image, profile, symbols):
@@ -92,8 +136,8 @@ def parameter_layouts(image, profile, symbols):
     # Only the fixed one-word wait operands have a catalog ABI when debug types are unavailable.
     if profile.name not in _CONFIGURABLE:
         for name, index in names.items():
-            if index is not None and name not in definitions:
-                layouts[name] = {index: (index, 4)}
+            if index is not None and name not in definitions and (slot := _fallback(profile.name, name, index)):
+                layouts[name] = {index: slot}
     return layouts
 
 
