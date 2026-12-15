@@ -387,6 +387,10 @@ def incoming_states(insns, roots, branches, in_it, tables, literals, immutable_w
 _SCRATCH = frozenset((A.ARM_REG_R0, A.ARM_REG_R1, A.ARM_REG_R2, A.ARM_REG_R3, A.ARM_REG_R12))
 
 
+# Instructions whose exception handler may write the stacked R0-R3 and R12.
+_TRAPS = frozenset((A.ARM_INS_SVC, A.ARM_INS_BKPT, A.ARM_INS_UDF))
+
+
 class CallClobbers:
     """Which of R0-R3 and R12 a direct call may write, from the callee's whole body and its callees.
 
@@ -397,8 +401,10 @@ class CallClobbers:
     another summarized function. Then the registers its instructions write,
     with those of its callees, are the only ones the call can change: an
     exception preserves them, and AAPCS returns to the instruction after the
-    call. ``SVC`` writes R0-R3 and R12 (a handler may change the stacked
-    frame). Anything else, a recursive cycle included, may write all five.
+    call. A trap writes R0-R3 and R12: an ``SVC`` handler may change the
+    stacked frame, a semihosting ``BKPT`` returns its result in R0 (Zephyr's
+    and picolibc's ``bkpt 0xab; bx lr``), and a handler may emulate a
+    ``UDF``. Anything else, a recursive cycle included, may write all five.
     """
 
     def __init__(self, functions, maps, starts):
@@ -431,7 +437,7 @@ class CallClobbers:
             ins = insns.get(pc)
             if ins is None:
                 return _SCRATCH   # falls or branches past the decoded body
-            if ins.id == A.ARM_INS_SVC or ins.id == A.ARM_INS_BLX or computed_jump(ins):
+            if ins.id in _TRAPS or ins.id == A.ARM_INS_BLX or computed_jump(ins):
                 return _SCRATCH
             regs = set(ins.regs_access()[1])
             if ins.id in _MULTI_LOADS:

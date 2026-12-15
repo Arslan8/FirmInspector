@@ -55,6 +55,10 @@ def test_r9_survives_a_call_when_the_attributes_make_it_callee_saved(tmp_path, r
 CHECK = "push {r4, lr}\nldr r4, =0x20000000\nadds r3, r0, r1\nstr r3, [r4]\npop {r4, pc}"
 
 
+# A function whose symbol covers its first instruction only.
+CUT = (".global cut\n.thumb_func\n.type cut,%function\ncut:\nmovs r3, #1\n.size cut, 2\nmovs r2, #1\nbx lr")
+
+
 @pytest.mark.parametrize("helper, kept", [
     (CHECK, True),
     ("push {r4, lr}\nbl leaf\npop {r4, pc}", True),     # through a callee that writes only R3
@@ -62,6 +66,11 @@ CHECK = "push {r4, lr}\nldr r4, =0x20000000\nadds r3, r0, r1\nstr r3, [r4]\npop 
     ("movs r2, #1\nbx lr", False),                      # writes R2
     ("push {r4, lr}\nbl writes_r2\npop {r4, pc}", False),
     ("svc #0\nbx lr", False),                           # a handler may change the stacked R2
+    ("bkpt 0xab\nbx lr", False),                        # semihosting: the debugger writes the result
+    ("udf #1\nbx lr", False),                           # a handler may emulate it
+    ("cmp r0, #0\nit eq\nbxeq lr\nmovs r2, #1", False),  # the skipped return reaches the write
+    ("push {r4, lr}\nbl cut\npop {r4, pc}", False),    # its callee falls past its symbol's end
+    ("bx lr\n$a.x:\nnop\nnop", False),                  # part of its range is not Thumb code
     ("push {r4, lr}\nblx r3\npop {r4, pc}", False),     # an indirect call
     ("push {r4, lr}\ncbz r0, 1f\nbl helper\n1: pop {r4, pc}", False),  # recursion
     ("cbz r0, 1f\nbx lr\n1: b.w writes_r2", False),     # a conditional path to a writer
@@ -69,11 +78,21 @@ CHECK = "push {r4, lr}\nldr r4, =0x20000000\nadds r3, r0, r1\nstr r3, [r4]\npop 
 def test_call_preserves_registers_its_callee_never_writes(tmp_path, helper, kept):
     functions = {"helper": helper, "leaf": "movs r3, #1", "writes_r2": "movs r2, #1"}
     body = "push {r4, lr}\nmovs r2, #0\nbl helper\nmov r1, r2\nbl sink\npop {r4, pc}"
-    image, sites, _ = build(tmp_path, {"caller": body, **functions})
+    image, sites, _ = build(tmp_path, {"caller": body, **functions}, CUT)
     found = facts(image, sites["caller"][-1], immutable_literals=True, aapcs_calls=True)
     assert (found.get("r1") == 0) == kept
     # Without aapcs_calls no call returns a known register.
     assert "r1" not in facts(image, sites["caller"][-1], immutable_literals=True)
+
+
+# Semihosting (Zephyr's semihost_exec): the call returns the debugger's
+# result in R0, not the operation number it passed.
+@pytest.mark.parametrize("trap", ["bkpt 0xab", "udf #0", "svc #0"])
+def test_trap_result_is_not_the_argument(tmp_path, trap):
+    functions = {"semihost": f"{trap}"}
+    body = "push {r4, lr}\nmovs r0, #1\nbl semihost\nmovs r1, #0\nbl sink\npop {r4, pc}"
+    image, sites, _ = build(tmp_path, {"caller": body, **functions})
+    assert facts(image, sites["caller"][-1], **LOCAL) == {"r1": 0}
 
 
 @pytest.mark.parametrize("between, kept", [
