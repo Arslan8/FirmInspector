@@ -550,7 +550,8 @@ def test_callback_running_functions_are_not_services():
                                           "chCacheGetObject", "chCacheReadObject", "chCacheWriteObject",
                                           "chJobDispatch", "chJobDispatchTimeout")}
     assert {key for key, (reason, _) in rows.items() if reason == "callback"} == expected
-    # Optional notification hooks do not exclude a service (docs/catalog/README.md, open questions).
+    # Optional notification hooks do not exclude a service; workload.hooks marks a call to one incomplete
+    # when the image registers the hook (docs/catalog/README.md, "Notification hooks").
     assert {"_tx_semaphore_put", "_tx_queue_send", "_tx_event_flags_set"} <= services("threadx")
     assert "rt_data_queue_push" in services("rtthread") and "z_impl_k_timer_stop" in services("zephyr")
 

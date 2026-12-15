@@ -3,24 +3,44 @@
 A notification hook runs inside the service call when the application has
 set one: ThreadX's ``*_notify`` callbacks, RT-Thread's data-queue
 ``evt_notify`` and its object, scheduler, memory and interrupt hooks
-(``RT_OBJECT_HOOK_CALL``). The hook's code is no edge of a task's call walk,
-so a walk through such a call cannot be complete. These services stay
+(``RT_OBJECT_HOOK_CALL``), and Zephyr's timer ``stop_fn``. The hook's code
+is no edge of a task's call walk, so a walk through such a call cannot be
+complete. These services stay
 services (docs/catalog/README.md, "Notification hooks"); instead a call
 whose service reaches a hook site through direct calls is marked
 incomplete when the image registers that hook.
 
 The image registers a hook unless it provably does not:
 
-- ThreadX and the data queue keep the callback in the object, set only
-  through the kernel API (the control block is opaque to the application):
-  ``tx_*_notify``, and the fourth argument of ``rt_data_queue_init``. Such a
-  setter registers a hook when the image calls it with a callback that is
-  not proven null, or when it may be called indirectly.
-- RT-Thread keeps each object, scheduler and memory hook in a static word
-  ``rt_<name>_hook`` that only ``rt_<name>_sethook`` writes. The hook is
-  registered when the setter may be called, or when the word's initial
-  value is not null. The functions that load the word's address are its
-  hook sites.
+- ThreadX, the data queue and Zephyr timers keep the callback in the
+  object, set only through the kernel API (the rule assumes the
+  application does not write the control block): ``tx_*_notify``, the
+  fourth argument of ``rt_data_queue_init``, and the third argument of
+  ``k_timer_init``. Such a setter registers a hook when the image calls it
+  with a callback that is not proven null, or when it may be called
+  indirectly. A Zephyr timer defined with ``K_TIMER_DEFINE`` (the
+  ``_k_timer_list`` area) registers its ``stop_fn`` when that word starts
+  non-null; without a DWARF layout of ``struct k_timer`` any such timer
+  does.
+- RT-Thread keeps each object, scheduler, memory and other kernel hook in a
+  static word ``rt_<name>_hook``. The hook is registered when its setter
+  ``rt_<name>_sethook`` may be called, when a function other than that
+  setter may store to the word (an inlined setter under LTO, or a setter
+  with another name, such as ``rt_assert_set_hook``), or when the word's
+  initial value is not null. The functions that may load or store the
+  word are its hook sites.
+
+A function is a hook site of a word when an address it materializes (a
+literal, or any MOVW/MOVT pair on one register) plus an immediate offset it
+uses (a load or store offset, or an ADD or SUB immediate) gives the word.
+This over-approximates GCC's section anchors and Clang's merged globals. A
+function stores to the word when a store's base register may hold an
+address that, with the store's offset, gives the word (``_stored_words``).
+Both may find more than the code has. They find every access that reaches
+the word through its own address or a base plus constant offsets; an
+address loaded from memory or passed in a register is not followed, and a
+store through a pointer that a loop moves or an unknown index offsets is
+assumed to stay inside the C object it started from.
 
 Without ``referenced_indirect_targets`` any linked setter may be called
 through a computed address. Under that contract, a setter is called only
@@ -45,7 +65,16 @@ _OBJECT_HOOKS = {
     "rtthread": (
         (("rt_data_queue_init",), 3, ("rt_data_queue_push", "rt_data_queue_pop")),
     ),
+    "zephyr": (
+        (("k_timer_init",), 2, ("z_impl_k_timer_stop",)),
+    ),
 }
+# Statically defined objects whose callback word registers a hook:
+# (kernel, area start, area end, struct, member, setters, hook sites).
+_STATIC_OBJECTS = (
+    ("zephyr", "_k_timer_list_start", "_k_timer_list_end", "k_timer", "stop_fn", "k_timer_init",
+     ("z_impl_k_timer_stop",)),
+)
 _WORD_HOOK_KERNELS = {"rtthread"}
 HOOK_KERNELS = frozenset(_OBJECT_HOOKS) | _WORD_HOOK_KERNELS
 
@@ -53,6 +82,187 @@ HOOK_KERNELS = frozenset(_OBJECT_HOOKS) | _WORD_HOOK_KERNELS
 def _entry(image, name):
     rows = [row for row in image.symbols.get(name, ()) if row[2] == "STT_FUNC"]
     return rows[0][0] & ~1 if len(rows) == 1 else None
+
+
+def _symbol_value(image, name):
+    rows = list(image.symbols.get(name, ()))
+    return rows[0][0] if len(rows) == 1 else None
+
+
+def _movw_movt_values(body):
+    """Every value a MOVW and a MOVT on the same register may combine to (an over-approximation)."""
+    low, high = defaultdict(set), defaultdict(set)
+    for ins in body.values():
+        if not ins.operands or ins.operands[-1].type != A.ARM_OP_IMM:
+            continue
+        # Capstone reports MOVW as MOV with the "movw" mnemonic.
+        if ins.id == A.ARM_INS_MOVT:
+            high[ins.operands[0].reg].add(ins.operands[-1].imm & 0xffff)
+        elif ins.id == A.ARM_INS_MOVW or ins.mnemonic.startswith("movw"):
+            low[ins.operands[0].reg].add(ins.operands[-1].imm & 0xffff)
+    return {top << 16 | bottom for reg in high for top in high[reg] for bottom in low.get(reg, ())}
+
+
+_TOP = None          # a register value set that may hold any value
+_SET_LIMIT = 16
+# A Thumb load or store reaches at most 4095 bytes from its base.
+_WINDOW = 0x1000
+_CALL_KILLED = (A.ARM_REG_R0, A.ARM_REG_R1, A.ARM_REG_R2, A.ARM_REG_R3, A.ARM_REG_R12, A.ARM_REG_LR)
+
+
+def _bounded(values, near):
+    """``values``, or only those near a word when there are too many, or _TOP when those are still too many."""
+    if values is _TOP or len(values) <= _SET_LIMIT:
+        return values
+    values = frozenset(value for value in values if near(value))
+    return _TOP if len(values) > _SET_LIMIT else values
+
+
+def _stored_words(image, body, maps, starts, words):
+    """The words of ``words`` that a store in ``body`` may write with a value not proven null.
+
+    A flow-sensitive analysis of the values each register may hold that
+    come from constants: literal loads, MOV, MOVW and MOVT immediates,
+    register copies and ADD/SUB immediates. A set larger than
+    ``_SET_LIMIT`` keeps only the values within ``_WINDOW`` of a word (a
+    loop counter drops out), and may be anything when those are still too
+    many; other arithmetic on a value near a word may give anything. A
+    value loaded from memory or passed in a register holds no constant
+    address (it is not followed), nor does other arithmetic on constants
+    far from every word. Every instruction is also a root with no
+    known values, so code the walk does not reach (behind a table branch)
+    is still checked. A store whose data registers all hold only zero
+    registers nothing.
+
+    A store through a base that may hold anything (a loop's moving
+    pointer, an array index, other arithmetic) is assumed to stay inside
+    the C object its address came from, so it writes no hook word: each
+    hook word is a scalar of its own, which C code writes through its own
+    address, or, after GCC or Clang place it, through a section anchor or
+    merged-globals base plus a constant offset. The start-up copy and
+    clear loops write the initial value that ``_initial`` reads.
+    """
+    from ..freertos.caller_facts import it_members
+
+    low, high = min(words) - _WINDOW, max(words) + _WINDOW
+    near = lambda value: low <= value <= high
+    union = lambda left, right: _TOP if left is _TOP or right is _TOP else _bounded(left | right, near)
+    literals = literal_words(image, body, maps, starts)
+    in_it = it_members(body)
+    states = {pc: {} for pc in body}
+    pending = sorted(body, reverse=True)
+    found = set()
+
+    def get(state, reg):
+        return state.get(reg, frozenset())
+
+    while pending:
+        pc = pending.pop()
+        ins, state = body[pc], states[pc]
+        after = dict(state)
+        ops = ins.operands
+        reads, writes = ins.regs_access()
+        imm = ops[-1].imm & _MASK if ops and ops[-1].type == A.ARM_OP_IMM else None
+        dest = ops[0].reg if ops and ops[0].type == A.ARM_OP_REG else None
+        shifted = any(op.shift.type for op in ops)
+        if ins.mnemonic.startswith("str"):
+            data = [op.reg for op in ops if op.type == A.ARM_OP_REG]
+            zero = all(get(state, reg) == frozenset((0,)) for reg in data)
+            for op in ops:
+                if op.type != A.ARM_OP_MEM or zero:
+                    continue
+                bases = get(state, op.mem.base)
+                if op.mem.index:
+                    indices = get(state, op.mem.index)
+                    if bases is _TOP or indices is _TOP:
+                        continue   # an unknown index stays inside the object (see above)
+                    shift = op.shift.value if op.shift.type else 0
+                    found.update(base + (index << shift) & _MASK for base in bases for index in indices)
+                elif bases is not _TOP:
+                    found.update(base + op.mem.disp & _MASK for base in bases)
+        if ins.id in (A.ARM_INS_BL, A.ARM_INS_BLX):
+            for reg in _CALL_KILLED:
+                after.pop(reg, None)
+        elif pc in literals and dest is not None:
+            after[dest] = frozenset((literals[pc],))
+        elif ins.id == A.ARM_INS_MOVT and dest is not None and imm is not None:
+            old = get(state, dest)
+            after[dest] = _TOP if old is _TOP else frozenset((value & 0xffff) | imm << 16 for value in old)
+        elif ins.id == A.ARM_INS_MOV and dest is not None and len(ops) == 2 and not shifted:
+            after[dest] = frozenset((imm,)) if imm is not None else get(state, ops[1].reg)
+        elif (ins.id in (A.ARM_INS_ADD, A.ARM_INS_ADDW, A.ARM_INS_SUB, A.ARM_INS_SUBW) and dest is not None
+              and imm is not None and len(ops) in (2, 3) and ops[-2].type == A.ARM_OP_REG and not shifted
+              and ops[-2].reg not in (A.ARM_REG_PC, A.ARM_REG_SP)):
+            old = get(state, ops[-2].reg)
+            delta = -imm if ins.id in (A.ARM_INS_SUB, A.ARM_INS_SUBW) else imm
+            after[dest] = _TOP if old is _TOP else frozenset(value + delta & _MASK for value in old)
+        elif ins.mnemonic.startswith(("ldr", "ldm", "pop")):
+            for reg in writes:
+                after.pop(reg, None)   # a value from memory is not followed
+        else:
+            derived = any((values := get(state, reg)) is _TOP or any(map(near, values))
+                          for reg in reads if reg not in (A.ARM_REG_PC, A.ARM_REG_SP))
+            for reg in writes:
+                if derived:
+                    after[reg] = _TOP   # other arithmetic on a constant
+                else:
+                    after.pop(reg, None)
+        if ins.writeback:
+            # A pre- or post-indexed transfer moves its base.
+            for op in ops:
+                if op.type == A.ARM_OP_MEM:
+                    after[op.mem.base] = _TOP if get(state, op.mem.base) else frozenset()
+        if pc in in_it:
+            after = {reg: union(get(state, reg), get(after, reg)) for reg in state.keys() | after.keys()}
+        after = {reg: _bounded(values, near) for reg, values in after.items() if values is _TOP or values}
+        conditional = ins.cc not in (A.ARM_CC_AL, A.ARM_CC_INVALID) or pc in in_it
+        successors = []
+        if ins.id in (A.ARM_INS_B, A.ARM_INS_CBZ, A.ARM_INS_CBNZ):
+            successors.append(ops[-1].imm & _MASK)
+            if ins.id != A.ARM_INS_B or conditional:
+                successors.append(pc + ins.size)
+        elif not ((ins.id == A.ARM_INS_BX and ops[0].reg == A.ARM_REG_LR or A.ARM_REG_PC in writes
+                   or ins.id in (A.ARM_INS_TBB, A.ARM_INS_TBH)) and not conditional):
+            successors.append(pc + ins.size)
+        for succ in successors:
+            if succ not in states:
+                continue
+            old = states[succ]
+            merged = {reg: union(get(old, reg), get(after, reg)) for reg in old.keys() | after.keys()}
+            if merged != old:
+                states[succ] = merged
+                pending.append(succ)
+    return {word for word in found if word in words}
+
+
+def _member_offset(image, struct, member):
+    """The byte offset of ``member`` in ``struct <struct>`` from DWARF, or None (no DWARF or no single answer).
+
+    Only types at a compilation unit's top level are read, as for the
+    kernel object structs this is used for.
+    """
+    from elftools.elf.elffile import ELFFile
+
+    if not getattr(image, "use_dwarf", True):
+        return None
+    found = set()
+    with image.symbol_path.open("rb") as source:
+        elf = ELFFile(source)
+        if not elf.has_dwarf_info(strict=True):
+            return None
+        for unit in elf.get_dwarf_info(relocate_dwarf_sections=False).iter_CUs():
+            for die in unit.get_top_DIE().iter_children():
+                name = die.attributes.get("DW_AT_name")
+                if (die.tag != "DW_TAG_structure_type" or "DW_AT_declaration" in die.attributes
+                        or name is None or name.value != struct.encode()):
+                    continue
+                for child in die.iter_children():
+                    field = child.attributes.get("DW_AT_name")
+                    location = child.attributes.get("DW_AT_data_member_location")
+                    if child.tag == "DW_TAG_member" and field is not None and field.value == member.encode():
+                        found.add(location.value if location is not None and isinstance(location.value, int)
+                                  else None)
+    return found.pop() if len(found) == 1 else None
 
 
 def _transfers(functions):
@@ -82,6 +292,11 @@ class Hooks:
                 for name in callers:
                     if (site := _entry(image, name)) is not None:
                         self.sites[site].add(setters[0])
+        for owner, start, end, struct, member, setter, callers in _STATIC_OBJECTS:
+            if owner == kernel and self._static_callback(start, end, struct, member):
+                for name in callers:
+                    if (site := _entry(image, name)) is not None:
+                        self.sites[site].add(setter)
         if kernel in _WORD_HOOK_KERNELS:
             self._word_hooks()
         self.cache = {}
@@ -122,15 +337,24 @@ class Hooks:
                 return True
         return False
 
+    def _static_callback(self, start, end, struct, member):
+        """Whether a statically defined object in [start, end) may start with a non-null callback ``member``."""
+        low, high = _symbol_value(self.image, start), _symbol_value(self.image, end)
+        if low is None or high is None or low >= high:
+            return False
+        objects = sorted({address for rows in self.image.symbols.values() for address, size, kind in rows
+                          if kind == "STT_OBJECT" and size and low <= address < high})
+        offset = _member_offset(self.image, struct, member)
+        if offset is None or not objects or objects[0] != low:
+            return True   # no layout, or bytes before the first known object
+        return any(self._initial(address + offset) != 0 for address in objects)
+
     def _word_hooks(self):
         words = {}
         for name, rows in self.image.symbols.items():
-            if not (name.startswith("rt_") and name.endswith("_hook")):
-                continue
-            setter = _entry(self.image, name[:-len("_hook")] + "_sethook")
-            for address, size, kind in rows:
-                if kind == "STT_OBJECT" and size == 4:
-                    if (setter is not None and self._may_set(setter, 0)) or self._initial(address) != 0:
+            if name.startswith("rt_") and name.endswith("_hook"):
+                for address, size, kind in rows:
+                    if kind == "STT_OBJECT" and size == 4:
                         words[address] = name
         if not words:
             return
@@ -140,15 +364,32 @@ class Hooks:
                 for address, _, _ in rows:
                     maps[address].add(name.partition(".")[0])
         starts = sorted(maps)
+        accesses, stores = defaultdict(set), defaultdict(set)   # word -> functions
         for entry, _, body in self.functions:
-            # A literal address plus any immediate offset that the function's
-            # loads and stores use: GCC -O2 reaches a static word through a
-            # section anchor (ldr r3, =anchor; ldr r2, [r3, #12]).
-            bases = set(literal_words(self.image, body, maps, starts).values())
-            offsets = {0} | {op.mem.disp for ins in body.values() for op in ins.operands
-                             if op.type == A.ARM_OP_MEM and not op.mem.index}
-            for address, name in words.items():
-                if any((address - base) & _MASK in offsets for base in bases):
+            for address in _stored_words(self.image, body, maps, starts, words):
+                stores[address].add(entry)
+            bases = set(literal_words(self.image, body, maps, starts).values()) | _movw_movt_values(body)
+            if not bases:
+                continue
+            # Sites: a materialized address plus any immediate the function uses.
+            offsets = {0}
+            for ins in body.values():
+                if (ins.id in (A.ARM_INS_ADD, A.ARM_INS_ADDW, A.ARM_INS_SUB, A.ARM_INS_SUBW)
+                        and ins.operands[-1].type == A.ARM_OP_IMM):
+                    delta = ins.operands[-1].imm
+                    offsets.add(-delta if ins.id in (A.ARM_INS_SUB, A.ARM_INS_SUBW) else delta)
+                offsets.update(op.mem.disp for op in ins.operands if op.type == A.ARM_OP_MEM and not op.mem.index)
+            for address in words:
+                deltas = {(address - base) & _MASK for base in bases}
+                deltas |= {delta - (1 << 32) for delta in deltas if delta >= 1 << 31}
+                if deltas & offsets:
+                    accesses[address].add(entry)
+        for address, name in words.items():
+            setter = _entry(self.image, name[:-len("_hook")] + "_sethook")
+            registered = (self._initial(address) != 0 or setter is not None and self._may_set(setter, 0)
+                          or bool(stores[address] - {setter}))
+            if registered:
+                for entry in accesses[address]:
                     self.sites[entry].add(name)
 
     def _initial(self, address):

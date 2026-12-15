@@ -92,3 +92,175 @@ def test_rtthread_data_queue_notify(tmp_path, callback, incomplete):
     image, _, _ = build(tmp_path, functions)
     found = rows(image, "rtthread", CONTRACT)
     assert (found["rt_data_queue_push"].get("effect") == "incomplete") == incomplete
+
+
+def report(image, kernel, options):
+    profile = next(p for p in PROFILES if p.name == kernel)
+    image._service_caller_facts = None
+    return infer(image, profile, options).report()
+
+
+# A task (registered through _tx_thread_create) whose walk passes through a
+# call that may run a registered notify callback has no complete call walk.
+@pytest.mark.parametrize("registered", [False, True])
+def test_task_walk_through_a_hooked_call_is_incomplete(tmp_path, registered):
+    callback = "ldr r1, =worker+1" if registered else "movs r1, #0"
+    functions = {**THREADX, **SETTER,
+                 "_tx_thread_create": "movs r0, #0",
+                 "worker": "push {r4, lr}\nldr r0, =0x20000000\nbl _txe_semaphore_put\npop {r4, pc}",
+                 "setup": f"push {{r4, lr}}\nldr r0, =0x20000000\n{callback}\nbl _tx_semaphore_put_notify\n"
+                          "ldr r0, =0x20000100\nmovs r1, #0\nldr r2, =worker+1\nbl _tx_thread_create\npop {r4, pc}"}
+    image, _, _ = build(tmp_path, functions)
+    found = report(image, "threadx", CONTRACT)
+    task, = found["tasks"]
+    assert task["entry"] == "worker"
+    assert task["complete_call_walk"] is (not registered)
+    put, = [row for row in found["services"] if row["caller"] == "worker"]
+    assert (put.get("effect") == "incomplete") is registered
+
+
+# A call through a forwarding helper inherits the hooks of the call it forwards to.
+FORWARDER = """
+.global fwd
+.thumb_func
+.type fwd,%function
+fwd:
+movs r1, #0
+b.w _tx_semaphore_put
+.size fwd,.-fwd
+"""
+
+
+def test_forwarded_row_inherits_the_hooks(tmp_path):
+    functions = {**THREADX, **SETTER,
+                 "app": "push {r4, lr}\nldr r0, =0x20000000\nbl fwd\npop {r4, pc}",
+                 "setup": "push {r4, lr}\nldr r1, =app+1\nbl _tx_semaphore_put_notify\npop {r4, pc}"}
+    image, _, _ = build(tmp_path, functions, FORWARDER)
+    rows_ = [row for row in report(image, "threadx", CONTRACT)["services"] if row["service"] == "_tx_semaphore_put"]
+    forwarded = [row for row in rows_ if "service_site" in row]
+    assert forwarded and all(row["caller"] == "app" for row in forwarded)
+    assert all(row.get("effect") == "incomplete" and row["hooks"] == ["_tx_semaphore_put_notify"] for row in rows_)
+
+
+# Under the contract a setter that is never called directly still registers
+# when a word in the image names it, or when a tail branch reaches it.
+@pytest.mark.parametrize("extra, raw", [
+    ({}, ".pushsection .rodata\n.balign 4\n.word _tx_semaphore_put_notify+1\n.popsection"),
+    ({"_txe_semaphore_put_notify": "b.w _tx_semaphore_put_notify",
+      "setup": "push {r4, lr}\nmov r1, r2\nbl _txe_semaphore_put_notify\npop {r4, pc}"}, ""),
+])
+def test_setter_reached_other_than_by_a_direct_call(tmp_path, extra, raw):
+    image, _, _ = build(tmp_path, {**THREADX, **SETTER, **extra}, raw)
+    assert rows(image, "threadx", CONTRACT)["_txe_semaphore_put"].get("effect") == "incomplete"
+
+
+# Zephyr: z_impl_k_timer_stop calls the timer's stop_fn (timer.c:209-210),
+# set by k_timer_init's third argument or by K_TIMER_DEFINE.
+ZEPHYR = {
+    "k_timer_init": "str r2, [r0, #8]",
+    "z_impl_k_timer_stop": "ldr r3, [r0, #8]\ncbz r3, 1f\npush {r4, lr}\nblx r3\npop {r4, lr}\n1: movs r0, #0",
+    "z_impl_k_timer_status_get": "movs r0, #0",
+}
+STATIC_TIMERS = """
+.section .data
+.balign 4
+.global _k_timer_list_start
+_k_timer_list_start:
+.type tmr,%object
+.size tmr,12
+tmr: .word 0, 0, {stop}
+.global _k_timer_list_end
+_k_timer_list_end:
+"""
+
+
+@pytest.mark.parametrize("stop, raw, incomplete", [
+    ("movs r2, #0", "", False),
+    ("ldr r2, =app+1", "", True),
+    ("movs r2, #0", STATIC_TIMERS.format(stop=0), True),           # no DWARF layout: any static timer
+])
+def test_zephyr_timer_stop_function(tmp_path, stop, raw, incomplete):
+    functions = {**ZEPHYR,
+                 "app": f"push {{r4, lr}}\nldr r0, =0x20000000\nmovs r1, #0\n{stop}\nbl k_timer_init\n"
+                        "ldr r0, =0x20000000\nbl z_impl_k_timer_stop\nldr r0, =0x20000000\n"
+                        "bl z_impl_k_timer_status_get\npop {r4, pc}"}
+    image, _, _ = build(tmp_path, functions, raw)
+    found = rows(image, "zephyr", CONTRACT)
+    assert (found["z_impl_k_timer_stop"].get("effect") == "incomplete") == incomplete
+    if incomplete:
+        assert found["z_impl_k_timer_stop"]["hooks"] == ["k_timer_init"]
+    assert "effect" not in found["z_impl_k_timer_status_get"]
+    # Without the contract a linked k_timer_init may be called through a computed address.
+    assert rows(image, "zephyr", LOCAL)["z_impl_k_timer_stop"].get("effect") == "incomplete"
+
+
+STATIC_TIMER_C = r"""
+struct k_timer { int timeout[6]; void *wait_q[2]; void (*expiry_fn)(struct k_timer *);
+                 void (*stop_fn)(struct k_timer *); };
+static void expired(struct k_timer *t) { (void)t; }
+static void stopped(struct k_timer *t) { (void)t; }
+__attribute__((section("._k_timer.static.tmr"), used)) struct k_timer tmr = { .expiry_fn = expired, .stop_fn = STOP };
+void k_timer_init(struct k_timer *t, void (*e)(struct k_timer *), void (*s)(struct k_timer *))
+{ t->expiry_fn = e; t->stop_fn = s; }
+void z_impl_k_timer_stop(struct k_timer *t) { if (t->stop_fn) t->stop_fn(t); }
+void app(void) { z_impl_k_timer_stop(&tmr); }
+void _start(void) { app(); for (;;) ; }
+"""
+STATIC_TIMER_LD = """
+SECTIONS {
+  .text 0x8000 : { *(.text*) }
+  .data 0x20000000 : { _k_timer_list_start = .; KEEP(*(SORT_BY_NAME(._k_timer.static.*))); _k_timer_list_end = .;
+                       *(.data*) }
+  .bss : { *(.bss*) }
+}
+"""
+
+
+@pytest.mark.parametrize("stop, incomplete", [("0", False), ("stopped", True)])
+def test_zephyr_static_timer_with_a_dwarf_layout(tmp_path, stop, incomplete):
+    import shutil
+    import subprocess
+
+    from firminspector.linked.image import LinkedImage
+
+    cc = shutil.which("arm-none-eabi-gcc")
+    if not cc:
+        pytest.skip("requires GNU Arm embedded tools")
+    (tmp_path / "t.c").write_text(STATIC_TIMER_C.replace("STOP", stop))
+    (tmp_path / "t.ld").write_text(STATIC_TIMER_LD)
+    elf = tmp_path / "t.elf"
+    subprocess.run([cc, "-mcpu=cortex-m4", "-mthumb", "-O0", "-g", "-nostdlib", "-Wl,--emit-relocs",
+                    "-Wl,-T,t.ld", "-Wl,-e,_start", "t.c", "-o", elf], cwd=tmp_path, check=True)
+    image = LinkedImage(elf)
+    row = rows(image, "zephyr", CONTRACT)["z_impl_k_timer_stop"]
+    assert (row.get("effect") == "incomplete") == incomplete
+
+
+# RT-Thread: Clang materializes the hook word's address with MOVW/MOVT, and
+# under LTO the setters are inlined, so a store to the word registers it.
+MOVW_TAKE = ("movw r3, #:lower16:rt_object_take_hook\nmovt r3, #:upper16:rt_object_take_hook\n"
+             "ldr r3, [r3]\ncbz r3, 1f\npush {r4, lr}\nblx r3\npop {r4, lr}\n1: movs r0, #0")
+INLINED_SET = "movw r3, #:lower16:rt_object_take_hook\nmovt r3, #:upper16:rt_object_take_hook\n{value}\nstr r0, [r3]"
+
+
+@pytest.mark.parametrize("take, setter, setup, incomplete", [
+    (MOVW_TAKE, True, "push {r4, lr}\nldr r0, =app+1\nbl rt_object_take_sethook\npop {r4, pc}", True),
+    (MOVW_TAKE, True, "bx lr", False),
+    # No setter symbol: the application's inlined copy stores the hook.
+    (MOVW_TAKE, False, INLINED_SET.format(value="ldr r0, =app+1"), True),
+    (MOVW_TAKE, False, INLINED_SET.format(value="movs r0, #0"), False),        # it stores null
+    # Through a section anchor plus an ADD, and a store at offset 0.
+    (MOVW_TAKE, False, "ldr r3, =hooks\nadds r3, #4\nldr r0, =app+1\nstr r0, [r3]", True),
+    # A setter with another name (rt_assert_set_hook) is a store too.
+    (RTTHREAD["rt_sem_take"], False, "ldr r3, =hooks\nldr r0, =app+1\nstr r0, [r3, #4]", True),
+    # A loop's moving pointer stays inside the object it started from.
+    (MOVW_TAKE, False, "ldr r3, =hooks\nldr r0, =app+1\n1: str r0, [r3], #4\nsubs r1, #1\nbne 1b", False),
+])
+def test_rtthread_hook_word_materialized_or_stored(tmp_path, take, setter, setup, incomplete):
+    functions = {**RTTHREAD, "rt_sem_take": take, "setup": setup}
+    if not setter:
+        del functions["rt_object_take_sethook"]
+    image, _, _ = build(tmp_path, functions, HOOK_WORDS.format(section=".bss", kind=",%nobits", initial=0))
+    found = rows(image, "rtthread", CONTRACT)
+    assert (found["rt_sem_take"].get("effect") == "incomplete") == incomplete
+    assert "effect" not in found["rt_mutex_take"]
