@@ -85,6 +85,45 @@ def test_call_preserves_registers_its_callee_never_writes(tmp_path, helper, kept
     assert "r1" not in facts(image, sites["caller"][-1], immutable_literals=True)
 
 
+@pytest.mark.parametrize("helper, kept", [
+    # The -O0 frame: R7 = SP after the locals, restored with mov sp, r7.
+    ("push {r7, lr}\nsub sp, #8\nadd r7, sp, #0\nstr r0, [r7, #4]\nadds r7, #8\nmov sp, r7\npop {r7, pc}", True),
+    # A local's address, below the saved registers, may go to a call or memory.
+    ("push {r4, lr}\nsub sp, #8\nmov r0, sp\nbl leaf\nadd sp, #8\npop {r4, pc}", True),
+    ("push {r4, lr}\nsub sp, #8\nadd r3, sp, #4\nldr r1, =0x20000000\nstr r3, [r1]\nadd sp, #8\npop {r4, pc}", True),
+    ("str lr, [sp, #-4]!\nldr pc, [sp], #4", True),
+    ("push {r4, lr}\npop {r4, lr}\nb.w leaf", True),
+    # newlib's setjmp: it stores SP and LR, and returns again from longjmp.
+    ("mov ip, sp\nstmia r0!, {r4-r11, ip, lr}\nmovs r0, #0", False),
+    ("str lr, [r0]", False),
+    ("mov r3, lr\nldr r1, =0x20000000\nstr r3, [r1]", False),
+    ("push {lr}\npop {r3}\nldr r1, =0x20000000\nstr r3, [r1]", False),
+    ("mov r0, lr\npush {r4, lr}\nbl leaf\npop {r4, pc}", False),     # passes its return address
+    # A context switch: the call resumes on another thread's registers.
+    ("push {r4-r11, lr}\nstr sp, [r1]\nldr sp, [r0]\npop {r4-r11, pc}", False),
+    ("push {r4-r11, lr}\nstr sp, [r1]\npop {r4-r11, pc}", False),   # saves only; another routine resumes
+    ("ldr sp, [r0]\npop {r4-r11, pc}", False),                       # resumes only
+    ("push {r4, lr}\nmov r3, sp\nldr r1, =0x20000000\nstr r3, [r1]\npop {r4, pc}", False),
+    ("push {r4, lr}\nadd r0, sp, #4\nbl leaf\npop {r4, pc}", False),  # the saved LR's address to a call
+    ("mov r0, sp", False),                                           # returns its caller's SP
+    ("msr PSP, r0", False),
+    ("msr MSP, r0", False),
+    ("mrs r3, PSP\nldr r1, =0x20000000\nstr r3, [r1]", False),
+    ("push {r4, lr}\nsub sp, sp, r0\nmov sp, r4\npop {r4, pc}", False),  # SP from an unknown register
+    ("push {lr}\nsub sp, #4\npop {pc}", False),                      # returns through a slot not holding LR
+    ("push {r4, lr}\nmov lr, r0\npop {r4}\nadd sp, #4\nbx lr", False),  # returns to another address
+    ("push {r4, lr}\nadd sp, #8\nb.w leaf", True),
+    ("push {r4, lr}\nmovs r3, #0\nmov lr, r3\nadd sp, #8\nb.w leaf", False),  # tail branch with another LR
+])
+def test_call_that_may_return_twice_or_on_another_frame(tmp_path, helper, kept):
+    """A word in R0-R3/R12 survives a call only if the call returns once, through its own frame."""
+    functions = {"helper": helper, "leaf": "movs r3, #1"}
+    body = "push {r4, lr}\nmovs r2, #0\nbl helper\nmov r1, r2\nbl sink\npop {r4, pc}"
+    image, sites, _ = build(tmp_path, {"caller": body, **functions})
+    found = facts(image, sites["caller"][-1], immutable_literals=True, aapcs_calls=True)
+    assert (found.get("r1") == 0) == kept
+
+
 # Semihosting (Zephyr's semihost_exec): the call returns the debugger's
 # result in R0, not the operation number it passed.
 @pytest.mark.parametrize("trap", ["bkpt 0xab", "udf #0", "svc #0"])

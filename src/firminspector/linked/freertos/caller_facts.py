@@ -405,6 +405,12 @@ class CallClobbers:
     stacked frame, a semihosting ``BKPT`` returns its result in R0 (Zephyr's
     and picolibc's ``bkpt 0xab; bx lr``), and a handler may emulate a
     ``UDF``. Anything else, a recursive cycle included, may write all five.
+
+    The call must also return exactly once, through its own frame
+    (``_returns_once``): ``setjmp`` returns a second time from ``longjmp``,
+    and a context switch (``str sp, [r1]; ldr sp, [r0]; pop {..., pc}``)
+    resumes the call on another thread's registers. Either way the scratch
+    registers at the return are whatever the other path left there.
     """
 
     def __init__(self, functions, maps, starts):
@@ -459,7 +465,344 @@ class CallClobbers:
             pending.append(pc + ins.size)
             if written == _SCRATCH:
                 return _SCRATCH
+        if not _returns_once(entry, insns, in_it):
+            return _SCRATCH
         return frozenset(written)
+
+
+class _Escape(Exception):
+    """The body may return more than once or through another frame."""
+
+
+_SP, _LR, _PC = A.ARM_REG_SP, A.ARM_REG_LR, A.ARM_REG_PC
+_STACK_SYSREGS = frozenset(getattr(A, "ARM_SYSREG_" + name) for name in ("MSP", "PSP", "MSP_NS", "PSP_NS")
+                           if hasattr(A, "ARM_SYSREG_" + name))
+_LOADS = {A.ARM_INS_LDR, A.ARM_INS_LDRB, A.ARM_INS_LDRH, A.ARM_INS_LDRSB, A.ARM_INS_LDRSH}
+_ALL_STORES = _STORES | {A.ARM_INS_STRD} | _MULTI_STORES
+_ALL_LOADS = _LOADS | {A.ARM_INS_LDRD} | _MULTI_LOADS
+_ADD_SUB = {A.ARM_INS_ADD, A.ARM_INS_ADDW, A.ARM_INS_SUB, A.ARM_INS_SUBW}
+_WIDEN = 8          # more frame offsets than this for one register: any offset
+_FRAME_STEPS = 20000
+
+
+def _returns_once(entry, insns, in_it):
+    """Whether every return of this body goes once to its caller, through the caller's own frame.
+
+    A forward analysis over the body tracks SP as an offset from the entry
+    SP, which registers hold a frame address (an offset, or unknown) and
+    which registers and stack slots hold the return address. It refuses:
+
+    - a write to SP other than PUSH/POP, an immediate ADD/SUB, writeback by
+      an immediate, or a copy of a known frame address (the ``-O0`` frame
+      pointer's ``mov sp, r7``); MSR to MSP, PSP or CONTROL; MRS of MSP or
+      PSP;
+    - the return address leaving the frame: stored outside a known slot of
+      it, passed to a call, or used by anything but a copy, a store to the
+      frame or the return (``setjmp``'s ``stmia r0!, {..., lr}``);
+    - a frame address at or above the lowest saved register (or the entry SP
+      when nothing is pushed) leaving a register: stored, passed to a call,
+      held at a return or tail branch (``str sp, [r1]``);
+    - a return or tail branch with SP away from its entry value or a return
+      address not proven to be the incoming one.
+
+    Addresses of locals, below every saved register, may be stored and
+    passed: under C object bounds they reach only their own object, the
+    assumption FirmBOLT's FrameSlots also makes.
+    """
+    state = {"sp": 0, "floor": 0, "frame": {}, "ret": {_LR: True}, "slots": {}}
+    states, pending, steps = {entry: state}, [entry], 0
+    try:
+        while pending:
+            pc = pending.pop()
+            steps += 1
+            if steps > _FRAME_STEPS:
+                return False
+            state, ins = states[pc], insns.get(pc)
+            if ins is None:
+                return False
+            conditional = pc in in_it or ins.cc not in (A.ARM_CC_AL, A.ARM_CC_INVALID)
+            successors = []
+            if ins.id in (A.ARM_INS_B, A.ARM_INS_CBZ, A.ARM_INS_CBNZ):
+                target = ins.operands[-1].imm & _MASK
+                if target in insns:
+                    successors.append((target, state))
+                else:
+                    _leave(state)     # a tail branch: the callee returns to our caller
+                if ins.id != A.ARM_INS_B or conditional:
+                    successors.append((pc + ins.size, state))
+            elif _return(ins):
+                if ins.id == A.ARM_INS_BX:
+                    after = state
+                    proven = state["ret"].get(_LR) is True
+                else:
+                    after = _frame_step(ins, state)
+                    slot = state["sp"] + (4 * (len(ins.operands) - 1) if ins.id == A.ARM_INS_POP else 0)
+                    proven = state["slots"].get(slot) is True
+                if not proven or after["sp"] != 0:
+                    raise _Escape
+                _check_arguments(after)
+                if conditional:
+                    successors.append((pc + ins.size, state))
+            else:
+                after = _frame_step(ins, state)
+                successors.append((pc + ins.size, _frame_meet(state, after) if conditional else after))
+            for target, incoming in successors:
+                if target not in insns:
+                    return False
+                old = states.get(target)
+                merged = incoming if old is None else _frame_meet(old, incoming)
+                if merged != old:
+                    states[target] = merged
+                    pending.append(target)
+    except _Escape:
+        return False
+    return True
+
+
+def _leave(state):
+    """A tail branch: the caller's frame and return address, untouched, go to the next callee."""
+    if state["ret"].get(_LR) is not True or state["sp"] != 0:
+        raise _Escape
+    _check_arguments(state)
+
+
+def _check_arguments(state):
+    """At a call, tail branch or return: no scratch register carries the return address or a saved-area address.
+
+    R4-R11 need no check: under ``aapcs_calls`` a callee does not read
+    them, and the ``-O0`` frame pointer R7 stays in one across calls.
+    """
+    for reg in _SCRATCH:
+        if _exposes(state, reg) or reg in state["ret"]:
+            raise _Escape
+
+
+def _frame_meet(left, right):
+    if left["sp"] != right["sp"]:
+        raise _Escape
+    frame = {}
+    for reg in left["frame"].keys() | right["frame"].keys():
+        a, b = left["frame"].get(reg), right["frame"].get(reg)
+        offsets = (a[0] if a else frozenset()) | (b[0] if b else frozenset())
+        if len(offsets) > _WIDEN:
+            offsets = frozenset((None,))
+        frame[reg] = offsets, bool(a and b and a[1] and b[1] and a[0] == b[0])
+    def may(x, y):
+        return {k: bool(x.get(k) and y.get(k)) for k in x.keys() | y.keys()}
+    return {"sp": left["sp"], "floor": min(left["floor"], right["floor"]), "frame": frame,
+            "ret": may(left["ret"], right["ret"]), "slots": may(left["slots"], right["slots"])}
+
+
+def _offsets(state, reg):
+    """The frame offsets ``reg`` may hold (None: an unknown one), or None when it holds no frame address."""
+    if reg == _SP:
+        return frozenset((state["sp"],))
+    found = state["frame"].get(reg)
+    return found[0] if found else None
+
+
+def _exposes(state, reg):
+    offsets = _offsets(state, reg)
+    return offsets is not None and any(o is None or o >= state["floor"] for o in offsets)
+
+
+def _known(state, reg):
+    """The one frame offset ``reg`` certainly holds, or None."""
+    if reg == _SP:
+        return state["sp"]
+    found = state["frame"].get(reg)
+    if found and found[1] and len(found[0]) == 1:
+        offset, = found[0]
+        return offset
+    return None
+
+
+def _address(state, base, disp=0, index=0):
+    """('frame', offset or None) for an access through a frame address, or ('other', None)."""
+    if base == _SP or base in state["frame"]:
+        known = _known(state, base)
+        if known is None or index:
+            return "frame", None
+        return "frame", known + disp
+    return "other", None
+
+
+def _frame_step(ins, state):
+    """The frame state after ``ins``; raises _Escape for anything ``_returns_once`` refuses."""
+    ops, iid = ins.operands, ins.id
+    if iid in _TRAPS or iid == A.ARM_INS_BLX or computed_jump(ins):
+        raise _Escape
+    if iid == A.ARM_INS_MSR and not _no_effect(ins):
+        raise _Escape
+    if (iid == A.ARM_INS_MRS and len(ops) == 2 and ops[1].type == A.ARM_OP_SYSREG
+            and ops[1].reg in _STACK_SYSREGS):
+        raise _Escape
+    reads, written = (set(regs) for regs in ins.regs_access())
+    new = {"sp": state["sp"], "floor": state["floor"], "frame": dict(state["frame"]),
+           "ret": dict(state["ret"]), "slots": dict(state["slots"])}
+    results = {}            # register -> (frame status or None, return-address status or None)
+    sp = None               # SP after the instruction, when it moves in a way the analysis follows
+
+    def holds_return(regs):
+        if any(reg in state["ret"] for reg in regs):
+            raise _Escape
+
+    def store(data, kind, offset, width):
+        if _exposes(state, data):
+            raise _Escape
+        ret = state["ret"].get(data)
+        if ret is not None and (kind != "frame" or offset is None or width != 4):
+            raise _Escape
+        if kind != "frame":
+            return              # outside this frame: C object bounds keep it off the saved registers
+        if offset is None:
+            new["slots"] = dict.fromkeys(new["slots"], False)
+            return
+        for k in [k for k in new["slots"] if k < offset + width and offset < k + 4]:
+            del new["slots"][k]
+        if ret is not None:
+            new["slots"][offset] = ret
+            new["floor"] = min(new["floor"], offset)
+
+    def load(dest, kind, offset, width):
+        if dest == _SP:
+            raise _Escape
+        ret = None
+        if kind == "frame" and width == 4:
+            ret = (False if new["slots"] else None) if offset is None else state["slots"].get(offset)
+        results[dest] = (None, ret)
+
+    if iid == A.ARM_INS_BL:
+        _check_arguments(state)
+        for reg in _SCRATCH | {_LR}:
+            new["frame"].pop(reg, None)
+            new["ret"].pop(reg, None)
+        return new
+    if iid in (A.ARM_INS_VPUSH, A.ARM_INS_VPOP):
+        size = sum(8 if ins.reg_name(op.reg).startswith("d") else 4 for op in ops)
+        if iid == A.ARM_INS_VPUSH:
+            new["sp"] = state["sp"] - size
+            new["floor"] = min(new["floor"], new["sp"])
+            for k in [k for k in new["slots"] if new["sp"] - 4 < k < state["sp"]]:
+                del new["slots"][k]
+        else:
+            new["sp"] = state["sp"] + size
+        return new
+    multiple = iid in (A.ARM_INS_PUSH, A.ARM_INS_POP, A.ARM_INS_STM, A.ARM_INS_STMDB, A.ARM_INS_LDM,
+                       A.ARM_INS_LDMDB)
+    if multiple:
+        storing = iid in _ALL_STORES
+        base = _SP if iid in (A.ARM_INS_PUSH, A.ARM_INS_POP) else ops[0].reg
+        regs = [op.reg for op in (ops if base == _SP and iid in (A.ARM_INS_PUSH, A.ARM_INS_POP) else ops[1:])]
+        holds_return(reads - set(regs) if storing else reads)
+        kind, start = _address(state, base)
+        down = iid in (A.ARM_INS_PUSH, A.ARM_INS_STMDB, A.ARM_INS_LDMDB)
+        if start is not None and down:
+            start -= 4 * len(regs)
+        for i, reg in enumerate(regs):
+            (store if storing else load)(reg, kind, None if start is None else start + 4 * i, 4)
+        if iid in (A.ARM_INS_PUSH, A.ARM_INS_POP) or ins.writeback:
+            moved = None if start is None else (start if down else start + 4 * len(regs))
+            if base == _SP:
+                if moved is None:
+                    raise _Escape
+                sp = moved
+                if storing:
+                    new["floor"] = min(new["floor"], moved)
+            elif storing or base not in regs:
+                results[base] = (_moved_status(state, base, moved), None)
+    elif iid in _ALL_STORES or iid in _ALL_LOADS:
+        storing = iid in _ALL_STORES
+        mem = next(op for op in ops if op.type == A.ARM_OP_MEM)
+        regs = [op.reg for op in ops if op.type == A.ARM_OP_REG]
+        holds_return(reads - set(regs) if storing else reads)
+        post = ins.writeback and ops[-1].type != A.ARM_OP_MEM
+        if mem.mem.base == _PC:
+            kind, offset = "other", None
+        else:
+            kind, offset = _address(state, mem.mem.base, 0 if post else mem.mem.disp, mem.mem.index)
+        width = 4 if iid in (A.ARM_INS_STR, A.ARM_INS_STRD, A.ARM_INS_LDR, A.ARM_INS_LDRD) else \
+            2 if iid in (A.ARM_INS_STRH, A.ARM_INS_LDRH, A.ARM_INS_LDRSH) else 1
+        for i, reg in enumerate(regs):
+            (store if storing else load)(reg, kind, None if offset is None else offset + 4 * i, width)
+        if ins.writeback:
+            sp = _writeback(state, ins, mem, post, results)
+            if storing and mem.mem.base == _SP and not post:
+                new["floor"] = min(new["floor"], sp)
+    elif (iid == A.ARM_INS_MOV and len(ops) == 2 and ops[1].type == A.ARM_OP_REG
+          and ops[1].shift.type == A.ARM_SFT_INVALID):
+        src, dst = ops[1].reg, ops[0].reg
+        if dst == _SP:
+            sp = _known(state, src)
+            if sp is None:
+                raise _Escape
+        else:
+            status = (frozenset((state["sp"],)), True) if src == _SP else state["frame"].get(src)
+            results[dst] = (status, state["ret"].get(src))
+    elif iid in _ADD_SUB and len(ops) in (2, 3) and ops[-1].type == A.ARM_OP_IMM:
+        holds_return(reads)
+        dst, src = ops[0].reg, ops[-2].reg
+        delta = ops[-1].imm if iid in (A.ARM_INS_ADD, A.ARM_INS_ADDW) else -ops[-1].imm
+        status = None
+        if src == _SP or src in state["frame"]:
+            offsets, definite = (frozenset((state["sp"],)), True) if src == _SP else state["frame"][src]
+            status = frozenset(None if o is None else o + delta for o in offsets), definite
+        if dst == _SP:
+            if status is None or not status[1] or len(status[0]) != 1 or None in status[0]:
+                raise _Escape
+            sp, = status[0]
+        else:
+            results[dst] = (status, None)
+    else:
+        holds_return(reads)
+        if _SP in written:
+            raise _Escape
+        derived = any(reg == _SP or reg in state["frame"] for reg in reads)
+        for reg in written:
+            results[reg] = ((frozenset((None,)), False) if derived else None, None)
+
+    for reg in written:
+        results.setdefault(reg, (None, None))
+    for reg, (frame, ret) in results.items():
+        new["frame"].pop(reg, None)
+        new["ret"].pop(reg, None)
+        if reg in (_SP, _PC):
+            continue
+        if frame is not None:
+            new["frame"][reg] = frame
+        if ret is not None:
+            new["ret"][reg] = ret
+    if sp is not None:
+        new["sp"] = sp
+    elif _SP in written:
+        raise _Escape
+    return new
+
+
+def _moved_status(state, base, moved):
+    """The frame status of a writeback base that moved to ``moved`` (None: an unknown offset)."""
+    if base != _SP and base not in state["frame"]:
+        return None
+    return (frozenset((moved,)), True) if moved is not None else (frozenset((None,)), False)
+
+
+def _writeback(state, ins, mem, post, results):
+    """Apply an LDR/STR/LDRD/STRD base writeback; return the new SP, or None when the base is not SP."""
+    base, last = mem.mem.base, ins.operands[-1]
+    if mem.mem.index or (post and last.type != A.ARM_OP_IMM):
+        if base == _SP:
+            raise _Escape
+        results[base] = (_moved_status(state, base, None), None)
+        return None
+    step = (-last.imm if last.subtracted else last.imm) if post else mem.mem.disp
+    known = _known(state, base)
+    moved = None if known is None else known + step
+    if base == _SP:
+        if moved is None:
+            raise _Escape
+        return moved
+    results[base] = (_moved_status(state, base, moved), None)
+    return None
 
 
 def readonly_fields(image):
@@ -536,13 +879,21 @@ def call_arguments(image, pc, *, immutable_literals=False, immutable_fields=Fals
     callee-saved registers R4-R8, R10 and R11 keep their known values across an
     earlier BL in the caller, for example a constant hoisted out of a loop that
     also makes calls; so does R9 when the build attributes make it callee-saved
-    (Tag_ABI_PCS_R9_use absent or V6 in every object). Argument registers, R12, LR and every stack word are
-    still forgotten there: a callee may overwrite its own stacked arguments.
+    (Tag_ABI_PCS_R9_use absent or V6 in every object). R0-R3 and R12 keep
+    their values across a direct call only when ``CallClobbers`` proves that
+    the callee and everything it calls never write them and that the call
+    returns once, through its own frame (GCC's -fipa-ra keeps a value in R2
+    across a static helper that never writes R2). LR and every stack word are
+    always forgotten there: a callee may overwrite its own stacked arguments.
 
     With ``referenced_indirect_targets`` and ``immutable_literals`` (every
     indirect call or jump lands on a referenced instruction start, see
     ``caller_entries``), an unresolved register transfer such as a timer
     callback no longer makes every instruction an entry with unknown facts.
+    Only relocated words and immediates name code then: a number the link did
+    not relocate is data even when it equals an instruction address. A
+    difference of code addresses compared only with zero is an equality test,
+    not address arithmetic, and a copy of the incoming LR is a return.
 
     Mutable images supply an append-only journal of edited (start, end) spans in
     ``edits``. An edit invalidates cached arguments unless an optional
