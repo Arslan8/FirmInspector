@@ -122,11 +122,30 @@ def test_unproven_word_at_an_instruction_start_is_data_until_the_narrowing_is_wi
     raw = f".pushsection .rodata\n.balign 4\n.word {middle + 1:#x}\n.popsection"
     image, sites, _ = build(tmp_path, {"dispatch": CALLBACK}, raw)
     assert facts(image, sites["constant"][0], **CONTRACT) == CONSTANT
-    # PC-relative arithmetic withdraws the narrowing: the word becomes an entry again.
+    assert scan(image)["mode"] == "entries" and scan(image)["narrowing"] == "allowed"
+    # PC-relative arithmetic in sized code refuses the narrowing before any word is deferred.
     (tmp_path / "pic").mkdir()
-    image, sites, _ = build(tmp_path / "pic", {"dispatch": CALLBACK, "pic": "add r2,pc"}, raw)
+    image, sites, _ = build(tmp_path / "pic", {"pic": "add r2,pc"}, raw)
     assert facts(image, sites["constant"][0], **CONTRACT) == {}
     assert scan(image)["narrowing"].startswith("pc_relative_arithmetic@")
+
+
+def test_withdrawn_narrowing_restores_the_deferred_words(tmp_path):
+    """Code-address arithmetic found after the data words were deferred makes them entries again."""
+    (tmp_path / "probe").mkdir()
+    _, _, symbols = build(tmp_path / "probe", {})
+    middle = symbols["constant"] + 8  # mov r2,r1 after the MOVW/MOVT pair
+    raw = f".pushsection .rodata\n.balign 4\n.word {middle + 1:#x}\n.popsection"
+    arithmetic = "push {r4, r6, lr}\nldr r6,=sink+1\nbl sink\nsubs r6,r6,r0\nstr r6,[r4]\npop {r4, r6, pc}"
+    image, sites, _ = build(tmp_path, {"arithmetic": arithmetic}, raw)
+    # Entered at mov r2,r1, R1 is unknown at the call.
+    assert facts(image, sites["constant"][0], **CONTRACT) == {}
+    assert scan(image)["mode"] == "entries"
+    assert scan(image)["narrowing"].startswith("code_address_arithmetic@")
+    # Without the word nothing enters there.
+    (tmp_path / "plain").mkdir()
+    image, sites, _ = build(tmp_path / "plain", {"arithmetic": arithmetic})
+    assert facts(image, sites["constant"][0], **CONTRACT) == CONSTANT
 
 
 @pytest.mark.parametrize("load", ["ldr r3,={:#x}", "movw r3,#{:#x}"])
@@ -183,6 +202,20 @@ def test_unsized_register_transfer_with_a_literal_destination_is_resolved(tmp_pa
     # No contract needed: the destination is a proven literal.
     assert facts(image, sites["constant"][0], **LOCAL) == CONSTANT
     assert scan(image)["mode"] == "entries"
+
+
+# The literal proves the destination only on one straight line with no
+# other way in and no predicated definition.
+@pytest.mark.parametrize("functions, raw", [
+    # Sized code jumps into the line just before the transfer with R3 loaded from memory.
+    ({"jumper": "ldr r3,[r0]\nb.w land"}, ".thumb_func\nbare:\nldr r3,=hook\nland: blx r3\nb bare\n.ltorg\n"),
+    # The literal load is skipped when the IT condition fails.
+    ({}, ".thumb_func\nbare:\nldr r3,[r1]\ncmp r0,#0\nit eq\nldreq r3,=hook\nblx r3\nb bare\n.ltorg\n"),
+])
+def test_unsized_register_transfer_literal_refusals(tmp_path, functions, raw):
+    image, sites, _ = build(tmp_path, {"hook": "movs r1,#1", "start": "b.w bare", **functions}, raw)
+    assert facts(image, sites["constant"][0], **LOCAL) == {}
+    assert scan(image)["reason"].startswith("gap_transfer@")
 
 
 @pytest.mark.parametrize("body, narrow", [
