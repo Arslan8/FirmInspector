@@ -16,6 +16,7 @@ import pytest
 from firminspector.linked.freertos.caller_facts import call_arguments
 from firminspector.linked.freertos.literals import read_linked_data
 from firminspector.linked.image import LinkedImage
+from firminspector.linked.providers import verified_matches
 
 CONTRACT = {"immutable_literals": True, "aapcs_calls": True, "referenced_indirect_targets": True}
 LOCAL = {"immutable_literals": True, "aapcs_calls": True}
@@ -182,14 +183,28 @@ SECTIONS {
 """
 
 
-def test_literal_in_a_read_only_section_of_a_writable_code_segment(tmp_path):
+ZEPHYR_ANCHORS = {"z_prep_c": "", "z_thread_entry": "", "z_impl_k_thread_abort": ""}
+FREERTOS_ANCHORS = {"vTaskStartScheduler": "", "vTaskSuspendAll": "", "xTaskResumeAll": ""}
+FREERTOS_TCB = '.global pxCurrentTCB\n.type pxCurrentTCB,%object\npxCurrentTCB: .word 0\n.size pxCurrentTCB, 4\n'
+
+
+@pytest.mark.parametrize("anchors, tcb, kernels, read", [
+    (ZEPHYR_ANCHORS, "", {"zephyr"}, True),
+    # FreeRTOS images and images with no kernel keep the train-1 rule: the
+    # segment itself must be R-X, so their receipts do not change.
+    (FREERTOS_ANCHORS, FREERTOS_TCB, {"freertos"}, False),
+    ({}, "", set(), False),
+])
+def test_literal_in_a_read_only_section_of_a_writable_code_segment(tmp_path, anchors, tcb, kernels, read):
     """Zephyr links a writable table into its flash segment, which ld then marks RWE."""
-    raw = '.pushsection .wtab,"aw"\n.balign 4\nwritable: .word 1\n.popsection'
-    image, sites, symbols = build(tmp_path, {"literal": "ldr r1,=0x5a5a0001\nmov r2,r1\nbl sink"}, raw,
+    raw = f'.pushsection .wtab,"aw"\n.balign 4\nwritable: .word 1\n{tcb}.popsection'
+    image, sites, symbols = build(tmp_path, {"literal": "ldr r1,=0x5a5a0001\nmov r2,r1\nbl sink", **anchors}, raw,
                                   script=WRITABLE_BESIDE_CODE)
     segment, = [p for p in image.loads if p["p_vaddr"] <= symbols["literal"] < p["p_vaddr"] + p["p_memsz"]]
     assert segment["p_flags"] & 7 == 7
-    assert facts(image, sites["literal"][0], **LOCAL) == {"r1": 0x5a5a0001, "r2": 0x5a5a0001}
+    assert set(verified_matches(image)) == kernels
+    expected = {"r1": 0x5a5a0001, "r2": 0x5a5a0001} if read else {}
+    assert facts(image, sites["literal"][0], **LOCAL) == expected
     # A word in the writable section stays unread, whatever its mapping symbol says.
     assert read_linked_data(image, symbols["writable"], 4, {symbols["writable"]: {"$d"}},
                             [symbols["writable"]]) is None
