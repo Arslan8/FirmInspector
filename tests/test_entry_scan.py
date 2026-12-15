@@ -25,11 +25,28 @@ CONSTANT = {"r1": 0x1234abcd, "r2": 0x1234abcd}
 CALLBACK = "ldr r3,[r0,#12]\nblx r3"
 
 
-def build(tmp_path, functions, raw="", *, script=None, cfi=False):
-    """Link sized functions (name: body) beside a constant call; return (image, {name: BL sites}, symbols)."""
+# Catalog train 2's rules apply to the six direct-services kernels only
+# (``literals.direct_services_kernel``): fixtures link Zephyr's anchors by
+# default, and ``kernel=FREERTOS``/``kernel=NO_KERNEL`` check that the other
+# images keep catalog train 1's.
+ZEPHYR_ANCHORS = {"z_prep_c": "", "z_thread_entry": "", "z_impl_k_thread_abort": ""}
+FREERTOS_ANCHORS = {"vTaskStartScheduler": "", "vTaskSuspendAll": "", "xTaskResumeAll": ""}
+FREERTOS_TCB = '.global pxCurrentTCB\n.type pxCurrentTCB,%object\npxCurrentTCB: .word 0\n.size pxCurrentTCB, 4\n'
+ZEPHYR, FREERTOS, NO_KERNEL = (ZEPHYR_ANCHORS, ""), (FREERTOS_ANCHORS, FREERTOS_TCB), ({}, "")
+
+
+def build(tmp_path, functions, raw="", *, script=None, cfi=False, kernel=ZEPHYR):
+    """Link sized functions (name: body) beside a constant call; return (image, {name: BL sites}, symbols).
+
+    ``kernel`` is (anchor functions, data) that ``verified_matches`` detects.
+    """
     if not all(shutil.which(tool) for tool in ("arm-none-eabi-as", "arm-none-eabi-ld")):
         pytest.skip("requires Arm binutils")
-    bodies = {"constant": "movw r1,#0xabcd\nmovt r1,#0x1234\nmov r2,r1\nbl sink", **functions, "sink": ""}
+    anchors, data = kernel
+    if data:
+        raw = f"{raw}\n.pushsection .data\n.balign 4\n{data}.popsection\n"
+    bodies = {"constant": "movw r1,#0xabcd\nmovt r1,#0x1234\nmov r2,r1\nbl sink", **functions,
+              **{name: body for name, body in anchors.items() if name not in functions}, "sink": ""}
     source = [".syntax unified", ".thumb", ".cpu cortex-m3", ".text"]
     if cfi:
         source.append(".cfi_sections .eh_frame")
@@ -244,11 +261,6 @@ SECTIONS {
 """
 
 
-ZEPHYR_ANCHORS = {"z_prep_c": "", "z_thread_entry": "", "z_impl_k_thread_abort": ""}
-FREERTOS_ANCHORS = {"vTaskStartScheduler": "", "vTaskSuspendAll": "", "xTaskResumeAll": ""}
-FREERTOS_TCB = '.global pxCurrentTCB\n.type pxCurrentTCB,%object\npxCurrentTCB: .word 0\n.size pxCurrentTCB, 4\n'
-
-
 @pytest.mark.parametrize("anchors, tcb, kernels, read", [
     (ZEPHYR_ANCHORS, "", {"zephyr"}, True),
     # FreeRTOS images and images with no kernel keep the train-1 rule: the
@@ -260,7 +272,7 @@ def test_literal_in_a_read_only_section_of_a_writable_code_segment(tmp_path, anc
     """Zephyr links a writable table into its flash segment, which ld then marks RWE."""
     raw = f'.pushsection .wtab,"aw"\n.balign 4\nwritable: .word 1\n{tcb}.popsection'
     image, sites, symbols = build(tmp_path, {"literal": "ldr r1,=0x5a5a0001\nmov r2,r1\nbl sink", **anchors}, raw,
-                                  script=WRITABLE_BESIDE_CODE)
+                                  script=WRITABLE_BESIDE_CODE, kernel=NO_KERNEL)
     segment, = [p for p in image.loads if p["p_vaddr"] <= symbols["literal"] < p["p_vaddr"] + p["p_memsz"]]
     assert segment["p_flags"] & 7 == 7
     assert set(verified_matches(image)) == kernels
@@ -298,6 +310,9 @@ def test_unsized_register_transfer_literal_refusals(tmp_path, functions, raw):
     ("ldr r3,[r0]\nbx r3", True),            # a loaded target: bounded by the contract
     ("ldr r3,[r0]\nadds r3,#2\nbx r3", False),  # visible arithmetic: refused
     ("ldr r3,[r0]\ncmp r1,#0\nit eq\naddeq r3,#2\nbx r3", False),  # predicated arithmetic: refused
+    # A predicated load: the skipped arm leaves the computed R3. The one-at-a-time
+    # decoder sees no IT for ldreq, so only ``predicated`` makes it conditional.
+    ("adds r3,r0,#1\ncmp r1,#0\nit eq\nldreq r3,[r2]\nbx r3", False),
 ])
 def test_unsized_register_transfer_under_the_contract(tmp_path, body, narrow):
     image, sites, _ = build(tmp_path, {"dispatch": CALLBACK, "to_gap": "b.w bare"}, f"bare:\n{body}\n")
@@ -346,6 +361,10 @@ def test_number_naming_the_inside_of_an_unsized_instruction_is_no_entry(tmp_path
     ("str r6,[r4]", False),                            # the difference itself is kept
     ("mov r1,r6\nmovs r6,#0\nstr r1,[r4]", False),      # copied before it dies
     ("bl sink\nclz r6,r6\nstr r6,[r4]", False),         # kept across a call
+    # A conditional branch ends the straight line: the difference may be used after it.
+    ("bne 1f\nmovs r6,#1\n1: str r6,[r4]", False),
+    ("cmp r6,#0\nbne 1f\nmovs r6,#1\n1: str r6,[r4]", False),
+    ("cbz r6,1f\nmovs r6,#1\n1: str r6,[r4]", False),
 ])
 def test_code_address_difference_only_compared_with_zero(tmp_path, use, narrow):
     """RT-Thread compares a handler with rt_signal_install's result as SUBS; CLZ; LSRS #5."""
@@ -371,3 +390,34 @@ def test_register_transfer_through_a_copy_of_lr(tmp_path, body, narrow):
     assert facts(image, sites["constant"][0], **CONTRACT) == (CONSTANT if narrow else {})
     if not narrow:
         assert scan(image)["mode"] == "whole_image" and scan(image)["reason"].startswith("register_transfer@")
+
+
+# Catalog train 2's entry-scan rules, each on a fixture where it keeps the
+# scan narrow for a direct-services kernel (Zephyr's anchors here). FreeRTOS
+# images and images with no kernel keep catalog train 1's scan, which falls
+# back to the whole image or enters the call's middle on each: their receipts
+# do not change.
+COMPARE = "push {r4, r6, lr}\nldr r6,=sink+1\nbl sink\nsubs r6,r6,r0\nclz r6,r6\nlsrs r6,r6,#5\nstr r6,[r4]\npop {r4, r6, pc}"
+TRAIN2_ENTRY_RULES = {
+    "lr_copy": ({"hook": "mov ip, lr\nbx ip"}, "", False),
+    "loaded_lr": ({"hook": "push {r4, lr}\nldr.w lr, [r0, #52]\nmov ip, lr\npop {r4, lr}\nbx ip"}, "", False),
+    "zero_compare": ({"dispatch": CALLBACK, "compare": COMPARE}, "", False),
+    "eh_frame_rel32": ({"dispatch": CALLBACK}, "", True),
+    "unsized_transfer": ({"dispatch": CALLBACK, "to_gap": "b.w bare"}, "bare:\nldr r3,[r0]\nbx r3\n", False),
+    # A literal equal to mov r2,r1 inside ``constant`` (at 0x8008): a number.
+    "unrelocated_literal": ({"numeric": "ldr r3,=0x8009\nbx lr", "dispatch": CALLBACK}, "", False),
+    "unrelocated_movw": ({"numeric": "movw r3,#0x8009\nbx lr", "dispatch": CALLBACK}, "", False),
+}
+
+
+@pytest.mark.parametrize("kernel, refined", [(ZEPHYR, True), (FREERTOS, False), (NO_KERNEL, False)],
+                         ids=["zephyr", "freertos", "no_kernel"])
+@pytest.mark.parametrize("rule", sorted(TRAIN2_ENTRY_RULES))
+def test_train2_entry_rules_apply_to_the_direct_services_kernels_only(tmp_path, rule, kernel, refined):
+    functions, raw, cfi = TRAIN2_ENTRY_RULES[rule]
+    image, sites, symbols = build(tmp_path, functions, raw, cfi=cfi, kernel=kernel)
+    assert symbols["constant"] == 0x8000
+    assert ("zephyr" in verified_matches(image)) == refined
+    assert facts(image, sites["constant"][0], **CONTRACT) == (CONSTANT if refined else {})
+    if refined:
+        assert scan(image)["mode"] == "entries"

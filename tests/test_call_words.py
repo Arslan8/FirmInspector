@@ -14,11 +14,14 @@ from firminspector.linked.image import LinkedImage
 from firminspector.linked.workload.arguments import parameter_layouts
 from firminspector.linked.workload.inference import function_symbol
 
-from test_entry_scan import LOCAL, build, facts
+from firminspector.linked.freertos import caller_facts
+from firminspector.linked.providers import verified_matches
+
+from test_entry_scan import FREERTOS, LOCAL, NO_KERNEL, ZEPHYR, build, facts
 
 
-def words(tmp_path, body, functions=None, raw=""):
-    image, sites, _ = build(tmp_path, {"caller": body, **(functions or {})}, raw)
+def words(tmp_path, body, functions=None, raw="", kernel=ZEPHYR):
+    image, sites, _ = build(tmp_path, {"caller": body, **(functions or {})}, raw, kernel=kernel)
     return facts(image, sites["caller"][-1], **LOCAL)
 
 
@@ -74,6 +77,12 @@ CUT = (".global cut\n.thumb_func\n.type cut,%function\ncut:\nmovs r3, #1\n.size 
     ("push {r4, lr}\nblx r3\npop {r4, pc}", False),     # an indirect call
     ("push {r4, lr}\ncbz r0, 1f\nbl helper\n1: pop {r4, pc}", False),  # recursion
     ("cbz r0, 1f\nbx lr\n1: b.w writes_r2", False),     # a conditional path to a writer
+    # Capstone 5 reports no write for these; every register operand counts.
+    ("stmdb r2!, {r4, r5}", False),                     # the decremented base
+    ("stmia r2!, {r4, r5}", False),
+    ("mrc p7, 0, r2, c0, c0, 0", False),                # a coprocessor read
+    ("mrrc p7, 0, r1, r2, c0", False),
+    ("mcr p7, 0, r1, c0, c0, 0", True),                 # reads R1 only, but counts as writing it
 ])
 def test_call_preserves_registers_its_callee_never_writes(tmp_path, helper, kept):
     functions = {"helper": helper, "leaf": "movs r3, #1", "writes_r2": "movs r2, #1"}
@@ -105,6 +114,8 @@ def test_call_preserves_registers_its_callee_never_writes(tmp_path, helper, kept
     ("ldr sp, [r0]\npop {r4-r11, pc}", False),                       # resumes only
     ("push {r4, lr}\nmov r3, sp\nldr r1, =0x20000000\nstr r3, [r1]\npop {r4, pc}", False),
     ("push {r4, lr}\nadd r0, sp, #4\nbl leaf\npop {r4, pc}", False),  # the saved LR's address to a call
+    # Capstone 5 omits USAT's source: it still derives R0 from the saved LR's address.
+    ("push {r4, lr}\nadd r3, sp, #4\nusat r0, #31, r3\nmovs r3, #0\nbl leaf\npop {r4, pc}", False),
     ("mov r0, sp", False),                                           # returns its caller's SP
     ("msr PSP, r0", False),
     ("msr MSP, r0", False),
@@ -186,3 +197,73 @@ def test_out_of_line_copy_of_an_inlined_function_has_a_layout(tmp_path):
     profile = next(p for p in PROFILES if p.name == "zephyr")
     symbols = {name: symbol for name in image.symbols if (symbol := function_symbol(image, name))}
     assert parameter_layouts(image, profile, symbols)["k_heap_alloc"][2] == (2, 8)
+
+
+def test_writeback_base_is_not_kept_across_the_call(tmp_path):
+    """The review's case: ``stmdb r0!`` returns R0 - 8, not the pointer the caller passed."""
+    body = "push {r4, lr}\nldr r0, =0x20000010\nbl helper\nmov r1, r0\nbl sink\npop {r4, pc}"
+    for name, helper in (("stmdb", "stmdb r0!, {r4, r5}"), ("mrc", "mrc p7, 0, r0, c0, c0, 0")):
+        (tmp_path / name).mkdir()
+        assert words(tmp_path / name, body, {"helper": helper}) == {}
+
+
+# Catalog train 2's call-word rules, each on a fixture where it keeps a word
+# for a direct-services kernel. FreeRTOS images and images with no kernel keep
+# catalog train 1's words (``literals.direct_services_kernel``).
+TRAIN2_WORD_RULES = {
+    "strd": ("push {r4, lr}\nsub sp, #16\nmovs r2, #0\nmov.w r3, #-1\nstrd r2, r3, [sp]\nbl sink\n"
+             "add sp, #16\npop {r4, pc}", {}, "[sp+4]", 0xffffffff),
+    "ldrd": ("push {r4, lr}\nsub sp, #16\nmovs r2, #7\nmovs r3, #9\nstr r2, [sp, #8]\nstr r3, [sp, #12]\n"
+             "movs r2, #0\nmovs r3, #0\nldrd r0, r1, [sp, #8]\nbl sink\nadd sp, #16\npop {r4, pc}", {}, "r1", 9),
+    "call_clobbers": ("push {r4, lr}\nmovs r2, #0\nbl helper\nmov r1, r2\nbl sink\npop {r4, pc}",
+                      {"helper": CHECK}, "r1", 0),
+    "r9_attributes": ("push {r9, lr}\nmov.w r9, #-1\nbl sink\nmov r3, r9\nbl sink\npop {r9, pc}", {}, "r3",
+                      0xffffffff),
+    "interrupt_mask": ("push {r4, r5, lr}\nmovs r5, #0\nmsr BASEPRI, r0\nmov r1, r5\nbl sink\npop {r4, r5, pc}",
+                       {}, "r1", 0),
+    "register_only": ("push {r4, r5, lr}\nmovs r5, #0\nclz r0, r0\nmov r1, r5\nbl sink\npop {r4, r5, pc}",
+                      {}, "r1", 0),
+}
+
+
+@pytest.mark.parametrize("kernel, refined", [(ZEPHYR, True), (FREERTOS, False), (NO_KERNEL, False)],
+                         ids=["zephyr", "freertos", "no_kernel"])
+@pytest.mark.parametrize("rule", sorted(TRAIN2_WORD_RULES))
+def test_train2_call_word_rules_apply_to_the_direct_services_kernels_only(tmp_path, rule, kernel, refined):
+    body, functions, key, value = TRAIN2_WORD_RULES[rule]
+    image, sites, _ = build(tmp_path, {"caller": body, **functions}, kernel=kernel)
+    assert ("zephyr" in verified_matches(image)) == refined
+    found = facts(image, sites["caller"][-1], **LOCAL)
+    assert (found.get(key) == value) == refined
+
+
+def test_redirecting_a_call_a_kept_scratch_word_depends_on_rescans(tmp_path, monkeypatch):
+    """A scratch word kept across ``bl helper`` depends on helper's body and on what helper calls.
+
+    A consumer may redirect either call to a specialized copy that writes the
+    register. Neither transfer is offered to ``preserves_call_arguments``, so
+    either edit invalidates the cached words. A call to a callee that may
+    write every scratch register kept nothing and still is.
+    """
+    functions = {"helper": "push {r4, lr}\nbl leaf\npop {r4, pc}", "leaf": "movs r3, #1",
+                 "writer": "movs r0, #0\nmovs r1, #0\nmovs r2, #0\nmovs r3, #0\nmov ip, r0"}
+    body = ("push {r4, lr}\nmovs r2, #0\nbl helper\nmov r1, r2\nbl sink\n"
+            "movs r2, #5\nbl writer\nmovs r1, #0\nbl sink\npop {r4, pc}")
+    image, sites, _ = build(tmp_path, {"caller": body, **functions})
+    to_helper, after_helper, to_writer, last = sites["caller"]
+    inner, = sites["helper"]
+    assert facts(image, after_helper, **LOCAL)["r1"] == 0
+    shapes = image._service_caller_facts[2]
+    assert to_helper not in shapes and inner not in shapes
+    assert to_writer in shapes
+
+    scans = []
+    original = caller_facts._scan
+    monkeypatch.setattr(caller_facts, "_scan", lambda *a, **k: scans.append(1) or original(*a, **k))
+    image.preserves_call_arguments = lambda span, cached: span[0] in cached
+    for site, rescans in ((to_writer, 0), (to_helper, 1), (inner, 1)):
+        scans.clear()
+        image.edits = [(site, site + 4)]
+        image._service_caller_facts = (0, *image._service_caller_facts[1:])
+        caller_facts.call_arguments(image, last, **LOCAL)
+        assert len(scans) == rescans, hex(site)

@@ -6,7 +6,7 @@ from capstone import Cs, CS_ARCH_ARM, CS_MODE_MCLASS, CS_MODE_THUMB
 from capstone import arm as A
 
 from ..common.thumb import is_single_pop_pc
-from .literals import read_linked_data
+from .literals import direct_services_kernel, read_linked_data
 
 
 _BRANCHES = {A.ARM_INS_B, A.ARM_INS_CBZ, A.ARM_INS_CBNZ}
@@ -88,8 +88,11 @@ def _register_target(ins):
     return None
 
 
-def _indirect_destination(body, pc, roots, direct_targets, literals, readonly_word):
-    """Prove the destination from the final straight-line sequence before the transfer."""
+def _indirect_destination(body, pc, roots, direct_targets, literals, readonly_word, refined=False):
+    """Prove the destination from the final straight-line sequence before the transfer.
+
+    ``refined`` applies catalog train 2's transfer (``caller_facts._step``).
+    """
     from .caller_facts import _step
 
     sequence = []
@@ -105,7 +108,7 @@ def _indirect_destination(body, pc, roots, direct_targets, literals, readonly_wo
         cursor = prev.address
     regs, stack = {}, {}
     for prev in reversed(sequence):
-        _step(prev, regs, stack, literals, readonly_word)
+        _step(prev, regs, stack, literals, readonly_word, refined)
     return regs.get(_register_target(body[pc]))
 
 
@@ -148,7 +151,7 @@ def _fragment_destination(decoded, pc, landings, literals, readonly_word, predic
         cursor = prev.address
     regs, stack = {}, {}
     for prev in reversed(sequence):
-        _step(prev, regs, stack, literals, readonly_word)
+        _step(prev, regs, stack, literals, readonly_word, True)
     return regs.get(_register_target(decoded[pc]))
 
 
@@ -345,10 +348,11 @@ def _eh_frame_word(image, address):
                for section in image.elf.iter_sections())
 
 
-def _narrowing_refusal(image, functions, possible):
+def _narrowing_refusal(image, functions, possible, refined=False):
     """Why the image is not a static link whose code addresses the scan sees, or None.
 
-    A REL32 word in ``.eh_frame`` (DWARF call-frame information that some
+    With ``refined`` (catalog train 2, the six direct-services kernels) a
+    REL32 word in ``.eh_frame`` (DWARF call-frame information that some
     assembly or library objects carry beside the EHABI tables) is admitted
     when no DWARF unwinder is linked: only such an unwinder reads it.
     """
@@ -357,7 +361,7 @@ def _narrowing_refusal(image, functions, possible):
         return "rela_relocations"
     if not kinds:
         return "no_static_relocations"
-    dwarf_unwinder = bool(image.symbols.keys() & _DWARF_UNWINDER_SYMBOLS)
+    dwarf_unwinder = not refined or bool(image.symbols.keys() & _DWARF_UNWINDER_SYMBOLS)
     for address in sorted(kinds):
         for kind in sorted(kinds[address]):
             if kind == _R_ARM_REL32 and not dwarf_unwinder and _eh_frame_word(image, address):
@@ -385,8 +389,11 @@ def _narrowing_refusal(image, functions, possible):
     return None
 
 
-def _def_kind(ins, reg):
-    """How ``ins`` defines ``reg``: None (no write), 'load', 'constant', ('copy', src) or 'other'."""
+def _def_kind(ins, reg, follow_lr=False):
+    """How ``ins`` defines ``reg``: None (no write), 'load', 'constant', ('copy', src) or 'other'.
+
+    A copy of LR is followed only with ``follow_lr`` (catalog train 2).
+    """
     ops = ins.operands
     if ins.id in (A.ARM_INS_POP, A.ARM_INS_LDM):
         listed = {op.reg for op in ops[0 if ins.id == A.ARM_INS_POP else 1:]}
@@ -410,14 +417,15 @@ def _def_kind(ins, reg):
         return "movt"
     if ins.id in (A.ARM_INS_MOV, A.ARM_INS_MVN) and len(ops) == 2 and ops[1].type == A.ARM_OP_IMM:
         return "constant"
-    # A copy of LR is followed like any other: LR from the entry is the
-    # active call's return address, a load gives a pointer (RT-Thread -O2
-    # tail-calls a device's read hook as ldr lr; mov ip, lr; pop {.., lr};
-    # bx ip), and LR written by a BL (a finished call's return address)
-    # refuses.
+    # With ``follow_lr`` a copy of LR is followed like any other: LR from the
+    # entry is the active call's return address, a load gives a pointer
+    # (RT-Thread -O2 tail-calls a device's read hook as ldr lr; mov ip, lr;
+    # pop {.., lr}; bx ip), and LR written by a BL (a finished call's return
+    # address) refuses.
     if (ins.id == A.ARM_INS_MOV and len(ops) == 2 and ops[1].type == A.ARM_OP_REG
             and ops[1].shift.type == A.ARM_SFT_INVALID
-            and ops[1].reg not in (A.ARM_REG_PC, A.ARM_REG_SP)):
+            and ops[1].reg not in (A.ARM_REG_PC, A.ARM_REG_SP)
+            and (follow_lr or ops[1].reg != A.ARM_REG_LR)):
         return ("copy", ops[1].reg)
     # Setting or clearing the Thumb bit (GCC's computed goto) keeps the address.
     if (ins.id in (A.ARM_INS_ORR, A.ARM_INS_BIC) and len(ops) == 3 and ops[1].type == A.ARM_OP_REG
@@ -512,7 +520,7 @@ def _pushed_into_pc(body, ends, pc, aapcs_calls):
 
 
 def _referenced_target(body, pc, branches, ends, aapcs_calls=False, r9_saved=False, literals=None, reg=None,
-                       predicated=frozenset()):
+                       predicated=frozenset(), refined=False):
     """True unless a modelled path visibly computes the transfer register.
 
     This is a check for visible contract violations, not part of the proof
@@ -530,8 +538,9 @@ def _referenced_target(body, pc, branches, ends, aapcs_calls=False, r9_saved=Fal
     contract restricts the register they supply. ``predicated`` names
     instructions that an IT block the decoder did not see may skip (unsized
     code decoded one instruction at a time); they count as conditional.
+    ``refined`` (catalog train 2) follows a copy of LR (``_def_kind``).
     """
-    context = (body, branches, ends, aapcs_calls, r9_saved, literals or {}, predicated)
+    context = (body, branches, ends, aapcs_calls, r9_saved, literals or {}, predicated, refined)
     stack, seen = [(pc, ("reg", reg if reg is not None else _register_target(body[pc])))], set()
     while stack:
         cursor, tracked = stack.pop()
@@ -553,7 +562,7 @@ def _referenced_target(body, pc, branches, ends, aapcs_calls=False, r9_saved=Fal
 
 def _base_literal(ins, reg, context):
     """The literal-pool value ``reg`` holds before ``ins`` on its straight-line block, or None."""
-    body, branches, ends, _, _, literals, predicated = context
+    body, branches, ends, _, _, literals, predicated, refined = context
     cursor = ins.address
     for _ in range(32):
         if any(src in body for src in branches.get(cursor, ())):
@@ -565,7 +574,7 @@ def _base_literal(ins, reg, context):
             if reg not in _CALLEE_SAVED or not context[3]:
                 return None
         else:
-            kind = _def_kind(prev, reg)
+            kind = _def_kind(prev, reg, refined)
             if kind is not None:
                 if kind != "constant" or _conditional(prev, predicated):
                     return None
@@ -580,7 +589,7 @@ def _conditional(ins, predicated):
 
 def _back(prev, tracked, context):
     """What to track before ``prev``: a tuple of items (empty: accepted), or False."""
-    body, branches, ends, aapcs_calls, r9_saved, literals, predicated = context
+    body, branches, ends, aapcs_calls, r9_saved, literals, predicated, refined = context
     if tracked[0] == "global":
         # A word at a literal address: a store through any base that holds the
         # same literal defines it. A callee may also write it (the documented
@@ -611,7 +620,7 @@ def _back(prev, tracked, context):
             # The base was set here: a literal names a global, followed by
             # address. Otherwise the stored word is no longer named: accept
             # it as a load.
-            value = literals.get(prev.address) if _def_kind(prev, base) == "constant" else None
+            value = literals.get(prev.address) if _def_kind(prev, base, refined) == "constant" else None
             unconditional = not _conditional(prev, predicated)
             return (("global", (value + offset) & _MASK),) if value is not None and unconditional else ()
         return (tracked,)
@@ -622,7 +631,7 @@ def _back(prev, tracked, context):
         return False  # a caller-saved register across a call is unspecified
     if prev.id in _BRANCHES or prev.id == A.ARM_INS_IT:
         return (tracked,)
-    kind = _def_kind(prev, reg)
+    kind = _def_kind(prev, reg, refined)
     if kind is None:
         return (tracked,)
     conditional = _conditional(prev, predicated)
@@ -651,7 +660,7 @@ def _back(prev, tracked, context):
     return False
 
 
-def _code_arithmetic(runs, literals, roots_of, relocations, aapcs_calls):
+def _code_arithmetic(runs, literals, roots_of, relocations, aapcs_calls, refined=False):
     """Scan straight-line runs for code addresses formed by arithmetic.
 
     Returns (roots, mixed): every code address that arithmetic computes from
@@ -704,7 +713,7 @@ def _code_arithmetic(runs, literals, roots_of, relocations, aapcs_calls):
                 if ref and None in values and mixed is None and any(
                         op.type == A.ARM_OP_REG and op.reg in refs and regs.get(op.reg) is not None
                         and roots_of(regs[op.reg]) for op in sources) and not (
-                        ins.id in _COMPARING and _only_compared(insns, ins, dest)):
+                        refined and ins.id in _COMPARING and _only_compared(insns, ins, dest)):
                     mixed = pc
                 if None not in values and ins.id not in (A.ARM_INS_ADC, A.ARM_INS_SBC):
                     value = _arith(_ARITHMETIC[ins.id], *values)
@@ -832,8 +841,16 @@ def entry_points(image, functions, *, global_arguments=False, immutable_literals
     literal, or bounded by the contract like one in sized code. If the image
     supplies ``record_entry_scan(options, scan)``, it receives the completed
     global scan's option values, scope, fallback reason and admitted targets.
+
+    The refinements of catalog train 2 (the unrelocated-number rule, LR
+    copies, unsized-code decoding and transfers, the zero-compare rule and
+    ``.eh_frame`` REL32 words) apply to the six direct-services kernels only
+    (``literals.direct_services_kernel``). FreeRTOS images and images with
+    no kernel keep catalog train 1's scan.
     """
     from .caller_facts import computed_jump, it_members, literal_words, readonly_fields, call_jump_tables
+
+    refined = direct_services_kernel(image)
 
     points = {image.elf["e_entry"] & ~1}
     mappings, branches = defaultdict(set), defaultdict(set)
@@ -850,7 +867,7 @@ def entry_points(image, functions, *, global_arguments=False, immutable_literals
     sized = {pc for _, _, body in functions for pc in body}
     covered = {half for _, _, body in functions for pc, ins in body.items()
                for half in range(pc, pc + ins.size, 2)}
-    gaps, unsized_inside = _uncovered(image, covered, mappings, points, canonical=global_arguments)
+    gaps, unsized_inside = _uncovered(image, covered, mappings, points, canonical=global_arguments and refined)
     possible = sized | gaps.keys()
     entries_by_low_word = defaultdict(list)
     for pc in possible:
@@ -880,7 +897,7 @@ def entry_points(image, functions, *, global_arguments=False, immutable_literals
         elif not immutable_literals:
             scan["narrowing"] = "requires_immutable_literals"
         else:
-            scan["narrowing"] = _narrowing_refusal(image, functions, possible) or "allowed"
+            scan["narrowing"] = _narrowing_refusal(image, functions, possible, refined) or "allowed"
             narrow = scan["narrowing"] == "allowed"
     # Packed literals and vector words can enter an instruction in a named
     # function or an unsized fragment, including the middle of that fragment.
@@ -893,7 +910,7 @@ def entry_points(image, functions, *, global_arguments=False, immutable_literals
     # ``deferred`` keeps what such numbers name, and withdrawing the narrowing
     # makes those addresses entries again.
     proven = None
-    if narrow:
+    if narrow and refined:
         proven = {address for address, types in _static_relocations(image)[0].items() if types & _WORD_RELOCATIONS}
     deferred = defaultdict(set)
     for load in image.loads:
@@ -946,7 +963,7 @@ def entry_points(image, functions, *, global_arguments=False, immutable_literals
             # literal word. Its low half can be set well before MOVT or BX.
             # Keep every possible instruction address with those low bits.
             named = entries_by_low_word.get(ins.operands[-1].imm & 0xfffe, ())
-            if narrow and named and not _static_relocations(image)[0].get(ins.address, set()) & _MOVW_RELOCATIONS:
+            if narrow and refined and named and not _static_relocations(image)[0].get(ins.address, set()) & _MOVW_RELOCATIONS:
                 # Under the narrowing an unrelocated immediate is a number (a
                 # ztest line number such as MOVW r1,#1301), as for data words.
                 deferred[("number", ins.address)].update(named)
@@ -1049,7 +1066,7 @@ def entry_points(image, functions, *, global_arguments=False, immutable_literals
                           for pc, value in literal_words(image, body, mappings, starts).items()}
         found, mixed = _code_arithmetic(
             [body for _, _, body in functions], sized_literals,
-            lambda value: roots_of(value & ~1), relocations, aapcs_calls)
+            lambda value: roots_of(value & ~1), relocations, aapcs_calls, refined)
         if mixed is not None:
             withdraw(f"code_address_arithmetic@{mixed:#x}")
         else:
@@ -1076,7 +1093,8 @@ def entry_points(image, functions, *, global_arguments=False, immutable_literals
             ins = next(decoder.disasm(image.read(pc, min(4, fragments[pc] - pc)), pc, count=1), None)
             if ins is None:
                 # Resume conservatively beyond a decode gap in reachable assembly.
-                points.add(pc + 2)
+                if refined:
+                    points.add(pc + 2)
                 pending.append(pc + 2)
                 continue
             # Unsized fragments decode one instruction at a time. A preceding IT
@@ -1096,12 +1114,12 @@ def entry_points(image, functions, *, global_arguments=False, immutable_literals
                 continue
             if global_arguments and (_register_target(ins) is not None or
                                      (computed_jump(ins) and not ordinary_return(ins))):
-                if pc in gaps and _register_target(ins) is not None:
+                if refined and pc in gaps and _register_target(ins) is not None:
                     # Assembly (a C runtime's hook or init_array call): resolved,
                     # admitted or refused below, once the fragment is decoded.
                     gap_transfers.add(pc)
                 elif not (narrow and pc not in gaps
-                          and (_register_target(ins) is not None or _arithmetic_pc_write(ins))):
+                          and (_register_target(ins) is not None or (refined and _arithmetic_pc_write(ins)))):
                     # Unbounded entry in an assembly fragment with no reaching definitions.
                     return whole(f"{'mid_instruction' if pc in inside else 'gap'}_transfer@{pc:#x}")
                 else:
@@ -1124,16 +1142,17 @@ def entry_points(image, functions, *, global_arguments=False, immutable_literals
             # the next is no entry: ``_fragment_destination`` follows it back.
             # Into sized code, or out of a stream inside an instruction, the
             # fragment supplies arbitrary state.
+            # Catalog train 1 (``refined`` false) makes every fall-through an entry.
             if guarded or _falls_through(ins):
                 fall = pc + ins.size
-                if pc not in gaps or fall not in gaps:
+                if not refined or pc not in gaps or fall not in gaps:
                     points.add(fall)
                 pending.append(fall)
         new = set()
         added_edges = False
         if narrow and decoded:
             found, mixed = _code_arithmetic([decoded], literal_words(image, decoded, mappings, starts),
-                                            lambda value: roots_of(value & ~1), relocations, aapcs_calls)
+                                            lambda value: roots_of(value & ~1), relocations, aapcs_calls, refined)
             if mixed is not None:
                 pending.extend(withdraw(f"code_address_arithmetic@{mixed:#x}") & fragments.keys())
             new.update(found)
@@ -1172,7 +1191,7 @@ def entry_points(image, functions, *, global_arguments=False, immutable_literals
         admitted = set()
         ends = {}
         for pc, body, literals in indirect:
-            destination = _indirect_destination(body, pc, points, branches, literals, readonly_word)
+            destination = _indirect_destination(body, pc, points, branches, literals, readonly_word, refined)
             if destination is not None:
                 new.add(destination & ~1)
             elif global_arguments:
@@ -1180,7 +1199,7 @@ def entry_points(image, functions, *, global_arguments=False, immutable_literals
                     if id(body) not in ends:
                         ends[id(body)] = {ins.address + ins.size: ins for ins in body.values()}
                     if _referenced_target(body, pc, branches, ends[id(body)], aapcs_calls, r9_saved,
-                                          literals):
+                                          literals, refined=refined):
                         # The contract puts the target among the roots already.
                         admitted.add(pc)
                         continue
@@ -1198,7 +1217,8 @@ def entry_points(image, functions, *, global_arguments=False, immutable_literals
                     combined = (len(decoded), *_combined_code(functions, decoded, branches))
                 _, body, preds, ends_of = combined
                 if _referenced_target(body, pc, preds, ends_of, aapcs_calls, r9_saved,
-                                      {**sized_literals, **gap_literals}, predicated=frozenset(predicated)):
+                                      {**sized_literals, **gap_literals}, predicated=frozenset(predicated),
+                                      refined=True):
                     # The contract bounds it as in sized code.
                     admitted.add(pc)
                     continue
@@ -1222,7 +1242,7 @@ def entry_points(image, functions, *, global_arguments=False, immutable_literals
             continue  # entered after the PUSH: an ABI return, as before
         # PUSH Rn ... POP {PC} transfers to Rn.
         if not (narrow and _referenced_target(body, push, branches, ends_of, aapcs_calls, r9_saved,
-                                              literals_of(body), reg=reg)):
+                                              literals_of(body), reg=reg, refined=refined)):
             return whole(f"stack_transfer@{pc:#x}")
         admitted.add(pc)
     scan["admitted"] = sorted(admitted | unchecked)

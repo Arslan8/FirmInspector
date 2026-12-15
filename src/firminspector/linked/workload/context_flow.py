@@ -6,7 +6,9 @@ from capstone import arm as A
 
 from ..freertos.caller_facts import (
     thumb_region_complete, computed_jump, _entry_points, incoming_states, it_members, literal_words, _meet, call_jump_tables,
+    _refined_step, _step,
 )
+from ..freertos.literals import direct_services_kernel
 
 
 class CallContexts:
@@ -21,6 +23,8 @@ class CallContexts:
         self.stack_arguments = options.get("aapcs_stack_arguments", False)
         self.referenced_indirect_targets = options.get("referenced_indirect_targets", False)
         self.edges = edges
+        # Catalog train 2's transfer for the six direct-services kernels only.
+        self.transfer = _refined_step if direct_services_kernel(image) else _step
         self._mapping = None
         self._programs = {}
 
@@ -52,7 +56,7 @@ class CallContexts:
         regs = {A.ARM_REG_R0 + i: value for i, value in inputs.items() if i < 4}
         stack = {(i - 4) * 4: value for i, value in inputs.items() if i >= 4}
         states = incoming_states(body, {owner}, {}, it, tables, literals, entry_binding=(owner, regs),
-                                  entry_stack=stack, aapcs_calls=self.aapcs_calls)
+                                  entry_stack=stack, aapcs_calls=self.aapcs_calls, transfer=self.transfer)
         calls = {}
         for pc in sites:
             if pc not in states:

@@ -13,7 +13,7 @@ from ..common.abi import _r9_is_callee_saved
 from ..common.dwarf import guard_call_values
 from ..common.thumb import is_single_pop_pc, iter_thumb_functions
 from .caller_entries import entry_points as _entry_points
-from .literals import read_linked_data
+from .literals import direct_services_kernel, read_linked_data
 from .switch import decode_tables
 
 _call_value_guard = guard_call_values
@@ -39,11 +39,16 @@ _STORES = {A.ARM_INS_STR, A.ARM_INS_STRB, A.ARM_INS_STRH}
 _REG_ONLY = {getattr(A, "ARM_INS_" + name) for name in
              "ADD ADDW SUB SUBW ADR CMP CMN TST TEQ AND BIC EOR ORR LSL LSR ASR ROR "
              "RSB ADC SBC MUL MLS UMULL UBFX UXTB UXTH SXTB SXTH LDR LDRB LDRH LDRSB LDRSH "
-             "NOP CLZ RBIT REV REV16 REVSH MLA SDIV UDIV BFI BFC SBFX SMULL UMLAL SMLAL ORN "
-             "UXTAB UXTAH SXTAB SXTAH".split()} | _MOVES
+             "NOP".split()} | _MOVES
+# Catalog train 2 (``refined``, the six direct-services kernels only) also
+# models these register-only instructions.
+_REFINED_REG_ONLY = _REG_ONLY | {getattr(A, "ARM_INS_" + name) for name in
+                                 "CLZ RBIT REV REV16 REVSH MLA SDIV UDIV BFI BFC SBFX SMULL UMLAL SMLAL ORN "
+                                 "UXTAB UXTAH SXTAB SXTAH".split()}
 _MULTI_LOADS = {A.ARM_INS_POP, A.ARM_INS_LDM, A.ARM_INS_LDMDB}
 _MULTI_STORES = {A.ARM_INS_PUSH, A.ARM_INS_STM, A.ARM_INS_STMDB}
 _MODELED = _REG_ONLY | _STORES | _MULTI_LOADS | _MULTI_STORES | {A.ARM_INS_LDRD, A.ARM_INS_STRD}
+_REFINED_MODELED = _MODELED | _REFINED_REG_ONLY
 
 
 def _is_tail(ins, body):
@@ -172,10 +177,18 @@ def _no_effect(ins):
             and ins.operands[0].reg in _MASK_SYSREGS)
 
 
-def _step(ins, regs, stack, literals, immutable_word=None):
-    if _no_effect(ins):
+def _step(ins, regs, stack, literals, immutable_word=None, refined=False):
+    """Apply ``ins`` to the register and outgoing-stack facts.
+
+    The default is catalog train 1's transfer, which FreeRTOS images and
+    images with no kernel keep (``literals.direct_services_kernel``).
+    ``refined`` adds catalog train 2's rules for the six direct-services
+    kernels: interrupt-mask writes, CPS and barriers change nothing, more
+    register-only instructions are modelled, and STRD/LDRD move two SP slots.
+    """
+    if refined and _no_effect(ins):
         return
-    if ins.id not in _MODELED:
+    if ins.id not in (_REFINED_MODELED if refined else _MODELED):
         regs.clear()
         stack.clear()
         return
@@ -194,7 +207,7 @@ def _step(ins, regs, stack, literals, immutable_word=None):
                 stack[slot] = value
         else:
             stack.clear()
-    elif ins.id == A.ARM_INS_STRD and _sp_doubleword(args, ins) is not None:
+    elif refined and ins.id == A.ARM_INS_STRD and _sp_doubleword(args, ins) is not None:
         # STRD Rt, Rt2, [sp, #imm]: two outgoing words, as GCC stores an
         # 8-byte argument (Zephyr's k_timeout_t) on the stack.
         slot = _sp_doubleword(args, ins)
@@ -241,7 +254,7 @@ def _step(ins, regs, stack, literals, immutable_word=None):
                 result = (left - right if ins.id in (A.ARM_INS_SUB, A.ARM_INS_SUBW)
                           else left + right) & _MASK
     loaded = {}
-    if ins.id == A.ARM_INS_LDRD and _sp_doubleword(args, ins) is not None:
+    if refined and ins.id == A.ARM_INS_LDRD and _sp_doubleword(args, ins) is not None:
         slot = _sp_doubleword(args, ins)
         loaded = {op.reg: stack.get(slot + offset) for offset, op in ((0, args[0]), (4, args[1]))}
     written = set(ins.regs_access()[1])
@@ -269,6 +282,11 @@ def _step(ins, regs, stack, literals, immutable_word=None):
     for reg, value in loaded.items():
         if value is not None and A.ARM_REG_R0 <= reg <= A.ARM_REG_R12:
             regs[reg] = value
+
+
+def _refined_step(ins, regs, stack, literals, immutable_word=None):
+    """``_step`` with catalog train 2's rules, for the six direct-services kernels."""
+    _step(ins, regs, stack, literals, immutable_word, refined=True)
 
 
 def _sp_doubleword(args, ins):
@@ -372,6 +390,8 @@ def incoming_states(insns, roots, branches, in_it, tables, literals, immutable_w
         new_regs, new_stack = regs.copy(), stack.copy()
         if aapcs_calls and ins.id == A.ARM_INS_BL:
             kept = _SCRATCH - call_clobbers(ins.operands[-1].imm & _MASK) if call_clobbers else ()
+            if kept and any(r in kept for r in new_regs):
+                call_clobbers.relied.add(pc)
             new_regs = {r: v for r, v in new_regs.items()
                         if r in _CALL_PRESERVED or (r9_preserved and r == A.ARM_REG_R9) or r in kept}
             new_stack.clear()
@@ -417,6 +437,29 @@ class CallClobbers:
         self.functions = {entry: (length, insns) for entry, length, insns in functions}
         self.maps, self.starts = maps, starts
         self.cache = {}
+        self.callees = {}       # summarized entry -> {transfer pc: target} of the calls and tail branches in it
+        self.relied = set()     # call sites where a scratch register's fact survived on a summary
+
+    def dependent_transfers(self):
+        """Every call site that kept a scratch fact, and every transfer in the bodies its summary read.
+
+        Such a fact depends on those bodies. Redirecting any of these
+        transfers (to a specialized copy that may write the register) must
+        invalidate the cached arguments, so ``_scan`` withholds their shapes.
+        """
+        found, pending, seen = set(self.relied), [], set()
+        for functions in self.functions.values():
+            for pc in self.relied & functions[1].keys():
+                pending.append(functions[1][pc].operands[-1].imm & _MASK)
+        while pending:
+            entry = pending.pop()
+            if entry in seen:
+                continue
+            seen.add(entry)
+            for pc, target in self.callees.get(entry, {}).items():
+                found.add(pc)
+                pending.append(target)
+        return found
 
     def __call__(self, target):
         if target in self.cache:
@@ -435,6 +478,7 @@ class CallClobbers:
             return _SCRATCH
         in_it = it_members(insns)
         written, seen, pending = set(), set(), [entry]
+        callees = self.callees.setdefault(entry, {})
         while pending:
             pc = pending.pop()
             if pc in seen:
@@ -445,16 +489,12 @@ class CallClobbers:
                 return _SCRATCH   # falls or branches past the decoded body
             if ins.id in _TRAPS or ins.id == A.ARM_INS_BLX or computed_jump(ins):
                 return _SCRATCH
-            regs = set(ins.regs_access()[1])
-            if ins.id in _MULTI_LOADS:
-                regs.update(op.reg for op in (ins.operands if ins.id == A.ARM_INS_POP else ins.operands[1:]))
-            if ins.id == A.ARM_INS_LDRD:
-                regs.update(op.reg for op in ins.operands[:2])
-            written |= regs & _SCRATCH
+            written |= _written_registers(ins) & _SCRATCH
             unconditional = ins.cc in (A.ARM_CC_AL, A.ARM_CC_INVALID) and pc not in in_it
             if ins.id in (A.ARM_INS_B, A.ARM_INS_CBZ, A.ARM_INS_CBNZ, A.ARM_INS_BL):
                 target = ins.operands[-1].imm & _MASK
                 if ins.id == A.ARM_INS_BL or target not in insns:
+                    callees[pc] = target
                     written |= self(target)   # a call, or a tail branch to another function
                 else:
                     pending.append(target)
@@ -468,6 +508,33 @@ class CallClobbers:
         if not _returns_once(entry, insns, in_it):
             return _SCRATCH
         return frozenset(written)
+
+
+# Instructions whose Capstone write set (``regs_access``) is complete for core
+# registers apart from base writeback, which ``_written_registers`` adds. For
+# anything else every register operand counts as written: Capstone 5 reports
+# no write for ``stmdb r0!, {...}``'s base or for MRC/MRRC's destinations.
+_WRITES_REPORTED = _REFINED_MODELED | _NO_EFFECT | {getattr(A, "ARM_INS_" + name) for name in (
+    "B", "BL", "BX", "CBZ", "CBNZ", "TBB", "TBH", "IT", "MSR", "MRS", "VMRS",
+    "LDREX", "LDREXB", "LDREXH", "STREX", "STREXB", "STREXH") if hasattr(A, "ARM_INS_" + name)}
+
+
+def _written_registers(ins):
+    """Every core register ``ins`` may write, over-approximating what Capstone reports."""
+    ops = ins.operands
+    regs = set(ins.regs_access()[1])
+    if ins.id in _MULTI_LOADS:
+        regs.update(op.reg for op in (ops if ins.id == A.ARM_INS_POP else ops[1:]))
+    if ins.id == A.ARM_INS_LDRD:
+        regs.update(op.reg for op in ops[:2])
+    if ins.writeback:
+        bases = {op.mem.base for op in ops if op.type == A.ARM_OP_MEM}
+        if not bases and ops and ops[0].type == A.ARM_OP_REG:
+            bases = {ops[0].reg}     # LDM/STM/VLDM/VSTM Rn!, {...}
+        regs |= bases
+    if ins.id not in _WRITES_REPORTED:
+        regs.update(op.reg for op in ops if op.type == A.ARM_OP_REG)
+    return regs
 
 
 class _Escape(Exception):
@@ -638,6 +705,9 @@ def _frame_step(ins, state):
             and ops[1].reg in _STACK_SYSREGS):
         raise _Escape
     reads, written = (set(regs) for regs in ins.regs_access())
+    # Capstone 5 omits some sources (USAT/SSAT's, UXTAB/SXTAB/PKHBT's second):
+    # a register operand it does not report as written counts as read.
+    reads |= {op.reg for op in ops if op.type == A.ARM_OP_REG} - written
     new = {"sp": state["sp"], "floor": state["floor"], "frame": dict(state["frame"]),
            "ret": dict(state["ret"]), "slots": dict(state["slots"])}
     results = {}            # register -> (frame status or None, return-address status or None)
@@ -837,8 +907,13 @@ def _scan(image, *, immutable_literals=False, immutable_fields=False, aapcs_call
     immutable_word = readonly_fields(image) if immutable_fields else None
     # R9 is callee-saved like R4-R8 when every object's build attributes say
     # so (Tag_ABI_PCS_R9_use = V6): GCC -O2 keeps a timeout's high word there.
-    r9_preserved = aapcs_calls and _r9_is_callee_saved(image)
-    clobbers = CallClobbers(functions, maps, starts) if aapcs_calls else None
+    # Catalog train 2's call-word rules (R9 from the build attributes, scratch
+    # registers across a summarized call, the refined transfer) apply to the
+    # six direct-services kernels only; FreeRTOS images and images with no
+    # kernel keep train 1's (``literals.direct_services_kernel``).
+    refined = direct_services_kernel(image)
+    r9_preserved = refined and aapcs_calls and _r9_is_callee_saved(image)
+    clobbers = CallClobbers(functions, maps, starts) if refined and aapcs_calls else None
     for entry, length, insns in functions:
         calls = [(pc, ins) for pc, ins in insns.items() if ins.id == A.ARM_INS_BL or _is_tail(ins, insns)]
         if not calls:
@@ -850,7 +925,7 @@ def _scan(image, *, immutable_literals=False, immutable_fields=False, aapcs_call
         states = (incoming_states(insns, points, branches, in_it, tables,
                                    literal_words(image, insns, maps, starts) if immutable_literals else {},
                                    immutable_word, aapcs_calls=aapcs_calls, r9_preserved=r9_preserved,
-                                   call_clobbers=clobbers)
+                                   call_clobbers=clobbers, transfer=_refined_step if refined else _step)
                   if valid else {})
         for pc, ins in calls:
             values = {}
@@ -868,6 +943,11 @@ def _scan(image, *, immutable_literals=False, immutable_fields=False, aapcs_call
             # redirect without invalidating the original argument analysis.
             if ins.size == 4:
                 shapes[pc] = ins.id
+    if clobbers is not None:
+        # A scratch fact kept across a call depends on the callee's body: a
+        # redirect of that call, or of a call inside the callee, can change it.
+        for pc in clobbers.dependent_transfers():
+            shapes.pop(pc, None)
     return evidence, shapes
 
 

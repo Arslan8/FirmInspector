@@ -128,8 +128,10 @@ def parameter_layouts(image, profile, symbols):
                     # GCC -O2 describes an out-of-line copy of a function it also
                     # inlines by a concrete DIE with the address, whose name,
                     # prototype and parameter types are on its abstract origin.
+                    # Catalog train 2: the six direct-services kernels only.
                     origin = (die.get_DIE_from_attribute("DW_AT_abstract_origin")
-                              if "DW_AT_abstract_origin" in die.attributes else die)
+                              if "DW_AT_abstract_origin" in die.attributes and profile.name != "freertos"
+                              else die)
                     attr = origin.attributes.get("DW_AT_name")
                     addr = die.attributes.get("DW_AT_low_pc")
                     if attr is None or addr is None:
