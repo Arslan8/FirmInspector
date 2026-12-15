@@ -131,6 +131,24 @@ def test_unproven_word_at_an_instruction_start_is_data_until_the_narrowing_is_wi
     assert scan(image)["narrowing"].startswith("pc_relative_arithmetic@")
 
 
+@pytest.mark.parametrize("reference", [
+    ".pushsection .rodata\n.balign 4\n.word constant+9\n.popsection",    # a relocated data word
+    None,                                                                    # a relocated MOVW/MOVT pair, stored
+])
+def test_relocated_reference_to_an_instruction_start_is_an_entry(tmp_path, reference):
+    """A symbol plus an offset names code with no symbol (mov r2,r1 inside ``constant``): the link relocates it."""
+    functions = {"dispatch": CALLBACK}
+    raw = reference or ""
+    if reference is None:
+        functions["store"] = "movw r3,#:lower16:(constant+9)\nmovt r3,#:upper16:(constant+9)\nstr r3,[r0]"
+    image, sites, symbols = build(tmp_path, functions, raw)
+    assert not any(address & ~1 == symbols["constant"] + 8 for rows in image.symbols.values()
+                   for address, _, _ in rows)
+    # Entered at mov r2,r1, R1 is unknown at the call; the narrowing still holds.
+    assert facts(image, sites["constant"][0], **CONTRACT) == {}
+    assert scan(image)["mode"] == "entries" and scan(image)["narrowing"] == "allowed"
+
+
 def test_withdrawn_narrowing_restores_the_deferred_words(tmp_path):
     """Code-address arithmetic found after the data words were deferred makes them entries again."""
     (tmp_path / "probe").mkdir()
@@ -147,6 +165,49 @@ def test_withdrawn_narrowing_restores_the_deferred_words(tmp_path):
     (tmp_path / "plain").mkdir()
     image, sites, _ = build(tmp_path / "plain", {"arithmetic": arithmetic})
     assert facts(image, sites["constant"][0], **CONTRACT) == CONSTANT
+
+
+@pytest.mark.parametrize("arithmetic, size", [
+    # Found in unsized code once the loop has drained its work list.
+    ("movw r6,#:lower16:(sink+1)\nmovt r6,#:upper16:(sink+1)\nsubs r6,r6,r0\nstr r6,[r4]", 14),
+    # Found while the work list is still being followed.
+    ("add r2,pc\nstr r2,[r4]", 6),
+])
+def test_withdrawal_in_unsized_code_follows_the_restored_words(tmp_path, arithmetic, size):
+    """A number deferred under the narrowing names unsized code with an unresolved transfer.
+
+    When unsized code withdraws the narrowing the number is an entry again,
+    and the code it names must be followed: its transfer may go anywhere.
+    """
+    fragment = "bare:\n{a}\nb bare\n.Lnamed:\nldr r3,[r0]\nbx r3\n{word}"
+    (tmp_path / "probe").mkdir()
+    _, _, symbols = build(tmp_path / "probe", {"to_gap": "b.w bare"}, fragment.format(a=arithmetic, word=""))
+    named = symbols["bare"] + size
+    word = f".pushsection .rodata\n.balign 4\n.word {named + 1:#x}\n.popsection"
+    image, sites, _ = build(tmp_path, {"to_gap": "b.w bare"}, fragment.format(a=arithmetic, word=word))
+    assert facts(image, sites["constant"][0], **CONTRACT) == {}
+    assert scan(image)["reason"] == f"gap_transfer@{named + 2:#x}"
+    # Without the number nothing reaches that transfer.
+    (tmp_path / "plain").mkdir()
+    image, sites, _ = build(tmp_path / "plain", {"to_gap": "b.w bare"}, fragment.format(a=arithmetic, word=""))
+    assert facts(image, sites["constant"][0], **CONTRACT) == CONSTANT
+    assert scan(image)["mode"] == "entries" and scan(image)["narrowing"] != "allowed"
+
+
+def test_undecodable_stream_inside_an_instruction_enters_the_next_one(tmp_path):
+    """A referenced stream that does not decode resumes, with unknown words, at the next halfword.
+
+    The second halfword of ``str.w lr,[r0,#0x800]`` (0xe800) begins a 32-bit
+    encoding that does not decode with the ``mov r2,r1`` after it: a fault
+    handler may resume at ``mov r2,r1``, after ``movs r1,#7``.
+    """
+    functions = {"target": "movs r1,#7\nstr.w lr,[r0,#0x800]\nmov r2,r1\nbl sink"}
+    image, sites, _ = build(tmp_path, functions, ".pushsection .rodata\n.balign 4\n.word target+5\n.popsection")
+    assert facts(image, sites["target"][0], **CONTRACT) == {}
+    assert scan(image)["mode"] == "entries"
+    (tmp_path / "plain").mkdir()
+    image, sites, _ = build(tmp_path / "plain", functions)
+    assert facts(image, sites["target"][0], **CONTRACT) == {"r1": 7, "r2": 7}
 
 
 @pytest.mark.parametrize("load", ["ldr r3,={:#x}", "movw r3,#{:#x}"])
@@ -259,6 +320,13 @@ def test_eh_frame_rel32_is_admitted_without_a_dwarf_unwinder(tmp_path):
                             cfi=True)
     assert facts(image, sites["constant"][0], **CONTRACT) == {}
     assert scan(image)["narrowing"].startswith("relocation_type:3@")
+    # A REL32 word outside .eh_frame (a PC-relative offset to code) may be read: refused.
+    (tmp_path / "rodata").mkdir()
+    image, sites, _ = build(tmp_path / "rodata", {"dispatch": CALLBACK},
+                            ".pushsection .rodata\n.balign 4\n.word sink - .\n.popsection")
+    assert facts(image, sites["constant"][0], **CONTRACT) == {}
+    assert scan(image)["mode"] == "whole_image"
+    assert scan(image)["narrowing"].startswith("relocation_type:3@")
 
 
 def test_number_naming_the_inside_of_an_unsized_instruction_is_no_entry(tmp_path):
@@ -276,10 +344,12 @@ def test_number_naming_the_inside_of_an_unsized_instruction_is_no_entry(tmp_path
 @pytest.mark.parametrize("use, narrow", [
     ("clz r6,r6\nlsrs r6,r6,#5\nstr r6,[r4]", True),  # gcc's a == b: a zero test
     ("str r6,[r4]", False),                            # the difference itself is kept
+    ("mov r1,r6\nmovs r6,#0\nstr r1,[r4]", False),      # copied before it dies
+    ("bl sink\nclz r6,r6\nstr r6,[r4]", False),         # kept across a call
 ])
 def test_code_address_difference_only_compared_with_zero(tmp_path, use, narrow):
     """RT-Thread compares a handler with rt_signal_install's result as SUBS; CLZ; LSRS #5."""
-    body = f"ldr r6,=sink+1\nbl sink\nsubs r6,r6,r0\n{use}"
+    body = f"push {{r4, r6, lr}}\nldr r6,=sink+1\nbl sink\nsubs r6,r6,r0\n{use}\npop {{r4, r6, pc}}"
     image, sites, _ = build(tmp_path, {"dispatch": CALLBACK, "compare": body})
     if narrow:
         assert facts(image, sites["constant"][0], **CONTRACT) == CONSTANT
