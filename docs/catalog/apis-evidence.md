@@ -33,7 +33,9 @@ Every `API`, `TYPE` and `LAYER` row in [`apis.def`](../../src/firminspector/link
 **LAYER.** For each pair a row resolves to, the call through which `outer` reaches `inner`, and whether `outer` forwards its leading parameters to `inner` in the same positions (the *forwards* column). For a `trap` row, the evidence is the `__svc<Name>` call and the `SVC0_<n>` line that binds `__svc<Name>` to `svcRtx<Name>` (the vehicle has `RTX_SVC_PTR_CHECK` off, so r12 holds `svcRtx<Name>` itself).
 
 - *yes*: every leading parameter of `outer` is passed unchanged at its own position. Where `outer` passes the address of its object's first member (offset 0), that is the same word, and the evidence names the member. Such a pair may be followed in either direction.
-- *no*: `outer` changes a leading position, so the pair may be followed only inward, from `outer` to its callee `inner`. The evidence shows the call's arguments. The tests check that no pair marked *no* lies on an outward path from a catalog service, and that every pair of a `%` row is marked *yes*.
+- *no*: `outer` changes a leading position, so the pair may be followed only inward, from `outer` to its callee `inner`. The evidence shows the call's arguments. The tests check that no `call` pair marked *no* lies on an outward path from a catalog service, and that every pair of a `%` row and of a `trap` row is marked *yes*.
+
+An `inward` row (catalog train 3) is a call that consumers follow only inward, whatever its *forwards* column says, so its `inner` may be a service that rules start from. A pair is `inward` when `outer` does not forward (the ChibiOS mailbox, pipe, condition-variable and message waits, which move their timeout to another position before calling `chThdEnqueueTimeoutS`, `chThdSuspendTimeoutS` or `chSchGoSleepTimeoutS`; the Zephyr `k_work_schedule`, `k_work_reschedule` and `k_work_poll_submit`, which insert the system work queue), or when `outer` takes fewer parameters than `inner` and passes a value of its own in the remaining ones (RT-Thread `rt_mb_send` and `rt_mq_send` and their `_interruptible` and `_killable` forms pass a zero timeout, so a rule that binds the timeout of `rt_mb_send_wait` must not match calls of `rt_mb_send` by C parameter). The tests check exactly that, and that an `inward` row names no `%`.
 
 A `%` row resolves only to pairs each of whose symbols is a catalog service or has an `API` row, and it forwards for every such pair. Where a pattern would be false for one pair, explicit rows replace it:
 
@@ -271,6 +273,7 @@ The label after each `API` symbol is its `SERVICES` subsystem. *ENTRY only* mark
 | TYPE | bytes | condition | evidence |
 | --- | --- | --- | --- |
 | `k_timeout_t` | 8 | CONFIG_TIMEOUT_64BIT=y (Kconfig default); 4 bytes when n | include/zephyr/sys/clock.h:45-49 (k_ticks_t int64_t or uint32_t), :65-67 (struct { k_ticks_t ticks; }); kernel/Kconfig:850-852 (default y); vehicle build-O0/zephyr/.config:469 |
+| `k_spinlock_key_t` | 4 | struct z_spinlock_key { int key; }, one word in every configuration | include/zephyr/spinlock.h:130 (typedef struct z_spinlock_key k_spinlock_key_t), :34-36 (struct z_spinlock_key { int key; }); the DWARF placement unwraps it to its one int member |
 
 | API symbol | parameters | definition | DWARF cross-check |
 | --- | --- | --- | --- |
@@ -579,6 +582,14 @@ The label after each `API` symbol is its `SERVICES` subsystem. *ENTRY only* mark
 | `k_object_access_grant` (layer helper) | `object:p thread:p` | vehicle:build-O0/zephyr/include/generated/zephyr/syscalls/kobject.h:26; `__syscall` at include/zephyr/sys/kobject.h:92 | source only |
 | `put_msg_in_queue` (layer helper) | `msgq:p data:p timeout:k_timeout_t put_at_back:w` | kernel/msg_q.c:126 | zephyr-vehicle-O0, zephyr-vehicle-O2, zephyr-vehicle-lto-O2 |
 | `thread_schedule_new` (layer helper) | `thread:p delay:k_timeout_t` | kernel/include/kthread.h:51 | zephyr-vehicle-O0, zephyr-vehicle-O2, zephyr-vehicle-lto-O2 |
+| `z_tick_sleep` (layer helper) | `timeout:k_timeout_t` | kernel/sched.c:1096 | zephyr-vehicle-O0, zephyr-vehicle-O2, zephyr-vehicle-lto-O2 |
+| `k_event_wait_internal` (layer helper) | `event:p events:w options:w timeout:k_timeout_t` | kernel/events.c:259 | zephyr-vehicle-O0, zephyr-vehicle-O2, zephyr-vehicle-lto-O2 |
+| `mbox_message_put` (layer helper) | `mbox:p tx_msg:p timeout:k_timeout_t` | kernel/mailbox.c:210 | zephyr-vehicle-O0, zephyr-vehicle-O2, zephyr-vehicle-lto-O2 |
+| `z_heap_alloc_helper` (layer helper) | `heap:p align:w bytes:w timeout:k_timeout_t sys_heap_allocator:p` | kernel/kheap.c:79 | zephyr-vehicle-O0, zephyr-vehicle-O2, zephyr-vehicle-lto-O2 |
+| `schedule_for_queue_locked` (layer helper) | `queuep:p dwork:p delay:k_timeout_t` | kernel/work.c:1045 | zephyr-vehicle-O0, zephyr-vehicle-O2, zephyr-vehicle-lto-O2 |
+| `z_pend_curr` (layer helper) | `lock:p key:k_spinlock_key_t wait_q:p timeout:k_timeout_t` | kernel/sched.c:609 | zephyr-vehicle-O0, zephyr-vehicle-O2, zephyr-vehicle-lto-O2 |
+| `pend_locked` (layer helper) | `thread:p wait_q:p timeout:k_timeout_t` | kernel/sched.c:542 | zephyr-vehicle-O0, zephyr-vehicle-O2, zephyr-vehicle-lto-O2 |
+| `add_thread_timeout` (layer helper) | `thread:p timeout:k_timeout_t` | kernel/sched.c:535 | zephyr-vehicle-O0, zephyr-vehicle-O2, zephyr-vehicle-lto-O2 |
 
 Services without an API row:
 
@@ -675,6 +686,22 @@ Services without an API row:
 | `call k_% z_impl_k_%` | `k_yield` → `z_impl_k_yield` | yes | k_yield calls z_impl_k_yield at vehicle:build-O0/zephyr/include/generated/zephyr/syscalls/kernel.h:184 |
 | `call z_impl_k_msgq_put put_msg_in_queue` | `z_impl_k_msgq_put` → `put_msg_in_queue` | yes | z_impl_k_msgq_put calls put_msg_in_queue at kernel/msg_q.c:227 |
 | `call z_impl_k_thread_create thread_schedule_new` | `z_impl_k_thread_create` → `thread_schedule_new` | no | z_impl_k_thread_create calls `thread_schedule_new(new_thread, delay)` at kernel/thread.c:732 |
+| `call z_impl_k_sleep z_tick_sleep` | `z_impl_k_sleep` → `z_tick_sleep` | yes | z_impl_k_sleep calls `z_tick_sleep(timeout)` at kernel/sched.c:1146 |
+| `call z_impl_k_event_wait k_event_wait_internal` | `z_impl_k_event_wait` → `k_event_wait_internal` | no | z_impl_k_event_wait calls `k_event_wait_internal(event, events, options, timeout)` at kernel/events.c:333, with options computed from reset (:331) |
+| `call z_impl_k_event_wait_all k_event_wait_internal` | `z_impl_k_event_wait_all` → `k_event_wait_internal` | no | z_impl_k_event_wait_all calls `k_event_wait_internal(event, events, options, timeout)` at kernel/events.c:354, with options computed from reset |
+| `call z_impl_k_event_wait_safe k_event_wait_internal` | `z_impl_k_event_wait_safe` → `k_event_wait_internal` | no | z_impl_k_event_wait_safe calls `k_event_wait_internal(event, events, options, timeout)` at kernel/events.c:373, with options computed from reset |
+| `call z_impl_k_event_wait_all_safe k_event_wait_internal` | `z_impl_k_event_wait_all_safe` → `k_event_wait_internal` | no | z_impl_k_event_wait_all_safe calls `k_event_wait_internal(event, events, options, timeout)` at kernel/events.c:393, with options computed from reset |
+| `call k_mbox_put mbox_message_put` | `k_mbox_put` → `mbox_message_put` | yes | k_mbox_put calls `mbox_message_put(mbox, tx_msg, timeout)` at kernel/mailbox.c:303 |
+| `call k_heap_alloc z_heap_alloc_helper` | `k_heap_alloc` → `z_heap_alloc_helper` | no | k_heap_alloc calls `z_heap_alloc_helper(heap, 0, bytes, timeout, sys_heap_noalign_alloc)` at kernel/kheap.c:123: align is inserted, so bytes and timeout move one parameter on |
+| `call k_heap_aligned_alloc z_heap_alloc_helper` | `k_heap_aligned_alloc` → `z_heap_alloc_helper` | yes | k_heap_aligned_alloc calls `z_heap_alloc_helper(heap, align, bytes, timeout, sys_heap_aligned_alloc)` at kernel/kheap.c:140 |
+| `call k_work_schedule_for_queue schedule_for_queue_locked` | `k_work_schedule_for_queue` → `schedule_for_queue_locked` | no | k_work_schedule_for_queue calls `schedule_for_queue_locked(&queue, dwork, delay)` at kernel/work.c:1126: the first argument is the address of its queue parameter |
+| `call k_work_reschedule_for_queue schedule_for_queue_locked` | `k_work_reschedule_for_queue` → `schedule_for_queue_locked` | no | k_work_reschedule_for_queue calls `schedule_for_queue_locked(&queue, dwork, delay)` at kernel/work.c:1162: the first argument is the address of its queue parameter |
+| `call z_impl_k_condvar_wait z_pend_curr` | `z_impl_k_condvar_wait` → `z_pend_curr` | no | z_impl_k_condvar_wait calls `z_pend_curr(&lock, key, &condvar->wait_q, timeout)` at kernel/condvar.c:125 |
+| `call z_pend_curr pend_locked` | `z_pend_curr` → `pend_locked` | no | z_pend_curr calls `pend_locked(_current, wait_q, timeout)` at kernel/sched.c:626 |
+| `call pend_locked add_thread_timeout` | `pend_locked` → `add_thread_timeout` | no | pend_locked calls `add_thread_timeout(thread, timeout)` at kernel/sched.c:549: the timeout moves from parameter 2 to 1 |
+| `inward k_work_schedule k_work_schedule_for_queue` | `k_work_schedule` → `k_work_schedule_for_queue` | no | k_work_schedule calls `k_work_schedule_for_queue(&k_sys_work_q, dwork, delay)` at kernel/work.c:1140: the queue is inserted before dwork |
+| `inward k_work_reschedule k_work_reschedule_for_queue` | `k_work_reschedule` → `k_work_reschedule_for_queue` | no | k_work_reschedule calls `k_work_reschedule_for_queue(&k_sys_work_q, dwork, delay)` at kernel/work.c:1175: the queue is inserted before dwork |
+| `inward k_work_poll_submit k_work_poll_submit_to_queue` | `k_work_poll_submit` → `k_work_poll_submit_to_queue` | no | k_work_poll_submit calls `k_work_poll_submit_to_queue(&k_sys_work_q, work, events, num_events, timeout)` at kernel/poll.c:781: the queue is inserted before work |
 
 ## rtthread
 
@@ -909,6 +936,9 @@ Services without an API row:
 | `_rt_mq_send_wait` (layer helper) | `mq:p buffer:p size:w prio:w timeout:w suspend_flag:w` | src/ipc.c:3407 | rtthread-vehicle-O0, rtthread-vehicle-O2, rtthread-vehicle-lto |
 | `_rt_mq_recv` (layer helper) | `mq:p buffer:p size:w prio:p timeout:w suspend_flag:w` | src/ipc.c:3790 | rtthread-vehicle-O0, rtthread-vehicle-O2, rtthread-vehicle-lto |
 | `_rt_wqueue_wait` (layer helper) | `queue:p condition:w msec:w suspend_flag:w` | components/drivers/ipc/waitqueue.c:199 | rtthread-vehicle-O0, rtthread-vehicle-O2, rtthread-vehicle-lto |
+| `_workqueue_submit_work` (layer helper) | `queue:p work:p ticks:w` | components/drivers/ipc/workqueue.c:115 | rtthread-vehicle-O0, rtthread-vehicle-O2, rtthread-vehicle-lto |
+| `_thread_sleep` (layer helper) | `tick:w` | src/thread.c:652 | rtthread-vehicle-O0, rtthread-vehicle-O2, rtthread-vehicle-lto |
+| `_waitq_inqueue` (layer helper) | `queue:p node:p timeout:w suspend_flag:w` | components/drivers/ipc/condvar.c:37 | rtthread-vehicle-O0, rtthread-vehicle-O2, rtthread-vehicle-lto |
 
 | LAYER row | resolved pair | forwards | evidence |
 | --- | --- | --- | --- |
@@ -932,18 +962,25 @@ Services without an API row:
 | `call rt_wqueue_wait _rt_wqueue_wait` | `rt_wqueue_wait` → `_rt_wqueue_wait` | yes | rt_wqueue_wait calls _rt_wqueue_wait at components/drivers/ipc/waitqueue.c:269 |
 | `call rt_wqueue_wait_killable _rt_wqueue_wait` | `rt_wqueue_wait_killable` → `_rt_wqueue_wait` | yes | rt_wqueue_wait_killable calls _rt_wqueue_wait at components/drivers/ipc/waitqueue.c:274 |
 | `call rt_wqueue_wait_interruptible _rt_wqueue_wait` | `rt_wqueue_wait_interruptible` → `_rt_wqueue_wait` | yes | rt_wqueue_wait_interruptible calls _rt_wqueue_wait at components/drivers/ipc/waitqueue.c:279 |
-| `call rt_mb_send rt_mb_send_wait` | `rt_mb_send` → `rt_mb_send_wait` | yes | rt_mb_send calls rt_mb_send_wait at src/ipc.c:2766 |
-| `call rt_mb_send_interruptible rt_mb_send_wait_interruptible` | `rt_mb_send_interruptible` → `rt_mb_send_wait_interruptible` | yes | rt_mb_send_interruptible calls rt_mb_send_wait_interruptible at src/ipc.c:2772 |
-| `call rt_mb_send_killable rt_mb_send_wait_killable` | `rt_mb_send_killable` → `rt_mb_send_wait_killable` | yes | rt_mb_send_killable calls rt_mb_send_wait_killable at src/ipc.c:2778 |
-| `call rt_mq_send rt_mq_send_wait` | `rt_mq_send` → `rt_mq_send_wait` | yes | rt_mq_send calls rt_mq_send_wait at src/ipc.c:3650 |
-| `call rt_mq_send_interruptible rt_mq_send_wait_interruptible` | `rt_mq_send_interruptible` → `rt_mq_send_wait_interruptible` | yes | rt_mq_send_interruptible calls rt_mq_send_wait_interruptible at src/ipc.c:3656 |
-| `call rt_mq_send_killable rt_mq_send_wait_killable` | `rt_mq_send_killable` → `rt_mq_send_wait_killable` | yes | rt_mq_send_killable calls rt_mq_send_wait_killable at src/ipc.c:3662 |
+| `inward rt_mb_send rt_mb_send_wait` | `rt_mb_send` → `rt_mb_send_wait` | yes | rt_mb_send calls `rt_mb_send_wait(mb, value, 0)` at src/ipc.c:2766: it takes no timeout and passes 0 itself, so it is followed only inward |
+| `inward rt_mb_send_interruptible rt_mb_send_wait_interruptible` | `rt_mb_send_interruptible` → `rt_mb_send_wait_interruptible` | yes | rt_mb_send_interruptible calls `rt_mb_send_wait_interruptible(mb, value, 0)` at src/ipc.c:2772: it takes no timeout and passes 0 itself, so it is followed only inward |
+| `inward rt_mb_send_killable rt_mb_send_wait_killable` | `rt_mb_send_killable` → `rt_mb_send_wait_killable` | yes | rt_mb_send_killable calls `rt_mb_send_wait_killable(mb, value, 0)` at src/ipc.c:2778: it takes no timeout and passes 0 itself, so it is followed only inward |
+| `inward rt_mq_send rt_mq_send_wait` | `rt_mq_send` → `rt_mq_send_wait` | yes | rt_mq_send calls `rt_mq_send_wait(mq, buffer, size, 0)` at src/ipc.c:3650: it takes no timeout and passes 0 itself, so it is followed only inward |
+| `inward rt_mq_send_interruptible rt_mq_send_wait_interruptible` | `rt_mq_send_interruptible` → `rt_mq_send_wait_interruptible` | yes | rt_mq_send_interruptible calls `rt_mq_send_wait_interruptible(mq, buffer, size, 0)` at src/ipc.c:3656: it takes no timeout and passes 0 itself, so it is followed only inward |
+| `inward rt_mq_send_killable rt_mq_send_wait_killable` | `rt_mq_send_killable` → `rt_mq_send_wait_killable` | yes | rt_mq_send_killable calls `rt_mq_send_wait_killable(mq, buffer, size, 0)` at src/ipc.c:3662: it takes no timeout and passes 0 itself, so it is followed only inward |
 | `call rt_mq_send_wait _rt_mq_send_wait` | `rt_mq_send_wait` → `_rt_mq_send_wait` | no | rt_mq_send_wait calls `_rt_mq_send_wait(mq, buffer, size, 0, timeout, RT_UNINTERRUPTIBLE)` at src/ipc.c:3605 |
 | `call rt_mq_send_wait_interruptible _rt_mq_send_wait` | `rt_mq_send_wait_interruptible` → `_rt_mq_send_wait` | no | rt_mq_send_wait_interruptible calls `_rt_mq_send_wait(mq, buffer, size, 0, timeout, RT_INTERRUPTIBLE)` at src/ipc.c:3614 |
 | `call rt_mq_send_wait_killable _rt_mq_send_wait` | `rt_mq_send_wait_killable` → `_rt_mq_send_wait` | no | rt_mq_send_wait_killable calls `_rt_mq_send_wait(mq, buffer, size, 0, timeout, RT_KILLABLE)` at src/ipc.c:3623 |
 | `call rt_mq_recv _rt_mq_recv` | `rt_mq_recv` → `_rt_mq_recv` | no | rt_mq_recv calls `_rt_mq_recv(mq, buffer, size, 0, timeout, RT_UNINTERRUPTIBLE)` at src/ipc.c:3958 |
 | `call rt_mq_recv_interruptible _rt_mq_recv` | `rt_mq_recv_interruptible` → `_rt_mq_recv` | no | rt_mq_recv_interruptible calls `_rt_mq_recv(mq, buffer, size, 0, timeout, RT_INTERRUPTIBLE)` at src/ipc.c:3967 |
 | `call rt_mq_recv_killable _rt_mq_recv` | `rt_mq_recv_killable` → `_rt_mq_recv` | no | rt_mq_recv_killable calls `_rt_mq_recv(mq, buffer, size, 0, timeout, RT_KILLABLE)` at src/ipc.c:3976 |
+| `call rt_completion_wait rt_completion_wait_flags` | `rt_completion_wait` → `rt_completion_wait_flags` | yes | rt_completion_wait calls `rt_completion_wait_flags(completion, timeout, RT_UNINTERRUPTIBLE)` at components/drivers/ipc/completion_comm.c:79 |
+| `call rt_completion_wait_flags_noisr rt_completion_wait_flags` | `rt_completion_wait_flags_noisr` → `rt_completion_wait_flags` | yes | rt_completion_wait_flags_noisr calls `rt_completion_wait_flags(completion, timeout, suspend_flag)` at components/drivers/ipc/completion_up.c:171 (RT_USING_SMP off; with SMP, completion_mp.c:183 calls the other way round) |
+| `call rt_completion_wait_noisr rt_completion_wait_flags_noisr` | `rt_completion_wait_noisr` → `rt_completion_wait_flags_noisr` | yes | rt_completion_wait_noisr calls `rt_completion_wait_flags_noisr(completion, timeout, RT_UNINTERRUPTIBLE)` at components/drivers/ipc/completion_comm.c:57 |
+| `call rt_workqueue_submit_work _workqueue_submit_work` | `rt_workqueue_submit_work` → `_workqueue_submit_work` | yes | rt_workqueue_submit_work calls `_workqueue_submit_work(queue, work, ticks)` at components/drivers/ipc/workqueue.c:303 |
+| `call rt_thread_delay _thread_sleep` | `rt_thread_delay` → `_thread_sleep` | yes | rt_thread_delay calls `_thread_sleep(tick)` at src/thread.c:717 |
+| `call rt_thread_mdelay _thread_sleep` | `rt_thread_mdelay` → `_thread_sleep` | no | rt_thread_mdelay calls `_thread_sleep(tick)` at src/thread.c:800 with tick = rt_tick_from_millisecond(ms) (:798) |
+| `call rt_condvar_timedwait _waitq_inqueue` | `rt_condvar_timedwait` → `_waitq_inqueue` | no | rt_condvar_timedwait calls `_waitq_inqueue(&cv->event, &node, timeout, RT_INTERRUPTIBLE)` at components/drivers/ipc/condvar.c:105 (RT_KILLABLE at :107) |
 
 ## nuttx
 
@@ -1308,6 +1345,7 @@ Services without an API row:
 | `task_spawn` (ENTRY only) | `name:p entry:p file_actions:p attr:p argv:p envp:p` | sched/task/task_spawn.c:310 | nuttx-vehicle-f429-O0, nuttx-vehicle-f429-O2, nuttx-vehicle-qemu-O0, nuttx-vehicle-qemu-O2 |
 | `file_mq_timedsend_internal` (layer helper) | `mq:p msg:p msglen:w prio:w abstime:p ticks:sclock_t` | sched/mqueue/mq_send.c:275 | nuttx-vehicle-f429-O0, nuttx-vehicle-f429-O2, nuttx-vehicle-qemu-O0, nuttx-vehicle-qemu-O2 |
 | `file_mq_timedreceive_internal` (layer helper) | `mq:p msg:p msglen:w prio:p abstime:p ticks:sclock_t` | sched/mqueue/mq_receive.c:138 | nuttx-vehicle-f429-O0, nuttx-vehicle-f429-O2, nuttx-vehicle-qemu-O0, nuttx-vehicle-qemu-O2 |
+| `iob_allocwait` (layer helper) | `throttled:w timeout:w` | mm/iob/iob_alloc.c:153 | nuttx-vehicle-f429-O0, nuttx-vehicle-f429-O2, nuttx-vehicle-qemu-O0, nuttx-vehicle-qemu-O2 |
 
 Services without an API row:
 
@@ -1328,6 +1366,12 @@ Services without an API row:
 | LAYER row | resolved pair | forwards | evidence |
 | --- | --- | --- | --- |
 | `call pthread_yield sched_yield` | `pthread_yield` → `sched_yield` | yes | pthread_yield calls sched_yield at libs/libc/pthread/pthread_yield.c:53 |
+| `call clock_gettime nxclock_gettime` | `clock_gettime` → `nxclock_gettime` | yes | clock_gettime calls `nxclock_gettime(clock_id, tp)` at sched/clock/clock_gettime.c:182 |
+| `call file_mq_timedsend file_mq_timedsend_internal` | `file_mq_timedsend` → `file_mq_timedsend_internal` | yes | file_mq_timedsend calls `file_mq_timedsend_internal(mq, msg, msglen, prio, abstime, -1)` at sched/mqueue/mq_send.c:422 (ticks -1 appended) |
+| `call file_mq_timedreceive file_mq_timedreceive_internal` | `file_mq_timedreceive` → `file_mq_timedreceive_internal` | yes | file_mq_timedreceive calls `file_mq_timedreceive_internal(mq, msg, msglen, prio, abstime, -1)` at sched/mqueue/mq_receive.c:283 (ticks -1 appended) |
+| `call nxmq_timedsend file_mq_timedsend_internal` | `nxmq_timedsend` → `file_mq_timedsend_internal` | no | nxmq_timedsend calls `file_mq_timedsend_internal(filep, msg, msglen, prio, abstime, -1)` at sched/mqueue/mq_send.c:528: the descriptor mqdes becomes the file it names (fs_getfilep) |
+| `call nxmq_timedreceive file_mq_timedreceive_internal` | `nxmq_timedreceive` → `file_mq_timedreceive_internal` | no | nxmq_timedreceive calls `file_mq_timedreceive_internal(filep, msg, msglen, prio, abstime, -1)` at sched/mqueue/mq_receive.c:380: the descriptor mqdes becomes the file it names (fs_getfilep) |
+| `call iob_timedalloc iob_allocwait` | `iob_timedalloc` → `iob_allocwait` | yes | iob_timedalloc calls `iob_allocwait(throttled, timeout)` at mm/iob/iob_alloc.c:271 |
 
 ## rtx5
 
@@ -1525,6 +1569,9 @@ Services without an API row:
 | `svcRtxThreadTerminateZone` (safety) | `zone:w` | Source/rtx_thread.c:1968 | rtx5-vehicle-O0, rtx5-vehicle-O2, rtx5-vehicle-lto-O2 |
 | `osThreadNew` (ENTRY only) | `func:p argument:p attr:p` | Source/rtx_thread.c:2434 | rtx5-vehicle-O0, rtx5-vehicle-O2, rtx5-vehicle-lto-O2 |
 | `svcRtxThreadNew` (ENTRY only) | `func:p argument:p attr:p` | Source/rtx_thread.c:736 | rtx5-vehicle-O0, rtx5-vehicle-O2, rtx5-vehicle-lto-O2 |
+| `ThreadFlagsCheck` (layer helper) | `thread:p flags:w options:w` | Source/rtx_thread.c:106 | rtx5-vehicle-O0, rtx5-vehicle-O2, rtx5-vehicle-lto-O2 |
+| `EventFlagsCheck` (layer helper) | `ef:p flags:w options:w` | Source/rtx_evflags.c:96 | rtx5-vehicle-O0, rtx5-vehicle-O2, rtx5-vehicle-lto-O2 |
+| `osRtxThreadWatchdogInsert` (layer helper) | `thread:p ticks:w` | Source/rtx_thread.c:608 | rtx5-vehicle-O0, rtx5-vehicle-O2, rtx5-vehicle-lto-O2 |
 
 | LAYER row | resolved pair | forwards | evidence |
 | --- | --- | --- | --- |
@@ -1627,6 +1674,9 @@ Services without an API row:
 | `call os% isrRtx%` | `osSemaphoreAcquire` → `isrRtxSemaphoreAcquire` | yes | osSemaphoreAcquire calls isrRtxSemaphoreAcquire at Source/rtx_semaphore.c:606 |
 | `call os% isrRtx%` | `osSemaphoreRelease` → `isrRtxSemaphoreRelease` | yes | osSemaphoreRelease calls isrRtxSemaphoreRelease at Source/rtx_semaphore.c:619 |
 | `call os% isrRtx%` | `osThreadFlagsSet` → `isrRtxThreadFlagsSet` | yes | osThreadFlagsSet calls isrRtxThreadFlagsSet at Source/rtx_thread.c:2792 |
+| `call svcRtxThreadFlagsWait ThreadFlagsCheck` | `svcRtxThreadFlagsWait` → `ThreadFlagsCheck` | no | svcRtxThreadFlagsWait calls `ThreadFlagsCheck(thread, flags, options)` at Source/rtx_thread.c:2301: the running thread is inserted before flags |
+| `call svcRtxEventFlagsWait EventFlagsCheck` | `svcRtxEventFlagsWait` → `EventFlagsCheck` | yes | svcRtxEventFlagsWait calls `EventFlagsCheck(ef, flags, options)` at Source/rtx_evflags.c:513, where ef is ef_id cast by osRtxEventFlagsId (the same word) |
+| `call svcRtxThreadFeedWatchdog osRtxThreadWatchdogInsert` | `svcRtxThreadFeedWatchdog` → `osRtxThreadWatchdogInsert` | no | svcRtxThreadFeedWatchdog calls `osRtxThreadWatchdogInsert(thread, ticks)` at Source/rtx_thread.c:1759: the running thread is inserted before ticks |
 
 ## chibios
 
@@ -1978,4 +2028,13 @@ Services without an API row:
 | `call chFifoTakeObjectTimeoutS chGuardedPoolAllocTimeoutS` | `chFifoTakeObjectTimeoutS` → `chGuardedPoolAllocTimeoutS` | yes | chFifoTakeObjectTimeoutS calls chGuardedPoolAllocTimeoutS at os/oslib/include/chobjfifos.h:195; the object pointer is the address of objects_fifo_t's first member free (os/oslib/include/chobjfifos.h:84), the same word |
 | `call chJobGetTimeout chGuardedPoolAllocTimeout` | `chJobGetTimeout` → `chGuardedPoolAllocTimeout` | yes | chJobGetTimeout calls chGuardedPoolAllocTimeout at os/oslib/include/chjobs.h:217; the object pointer is the address of jobs_queue_t's first member free (os/oslib/include/chjobs.h:81), the same word |
 | `call chJobGetTimeoutS chGuardedPoolAllocTimeoutS` | `chJobGetTimeoutS` → `chGuardedPoolAllocTimeoutS` | yes | chJobGetTimeoutS calls chGuardedPoolAllocTimeoutS at os/oslib/include/chjobs.h:196; the object pointer is the address of jobs_queue_t's first member free (os/oslib/include/chjobs.h:81), the same word |
-
+| `call chEvtBroadcastFlags chEvtBroadcastFlagsI` | `chEvtBroadcastFlags` → `chEvtBroadcastFlagsI` | yes | chEvtBroadcastFlags calls `chEvtBroadcastFlagsI(esp, flags)` at os/rt/src/chevents.c:383 |
+| `call chGuardedPoolAllocTimeoutS chSemWaitTimeoutS` | `chGuardedPoolAllocTimeoutS` → `chSemWaitTimeoutS` | yes | chGuardedPoolAllocTimeoutS calls `chSemWaitTimeoutS(&gmp->sem, timeout)` at os/oslib/src/chmempools.c:279; the semaphore is guarded_memory_pool_t's first member sem (os/oslib/include/chmempools.h:78), the same word |
+| `call chMsgWaitTimeout chMsgWaitTimeoutS` | `chMsgWaitTimeout` → `chMsgWaitTimeoutS` | yes | chMsgWaitTimeout calls `chMsgWaitTimeoutS(timeout)` at os/rt/include/chmsg.h:132 |
+| `inward chMBPostTimeoutS chThdEnqueueTimeoutS` | `chMBPostTimeoutS` → `chThdEnqueueTimeoutS` | no | chMBPostTimeoutS calls `chThdEnqueueTimeoutS(&mbp->qw, timeout)` at os/oslib/src/chmboxes.c:222: the timeout moves from parameter 2 to 1 |
+| `inward chMBPostAheadTimeoutS chThdEnqueueTimeoutS` | `chMBPostAheadTimeoutS` → `chThdEnqueueTimeoutS` | no | chMBPostAheadTimeoutS calls `chThdEnqueueTimeoutS(&mbp->qw, timeout)` at os/oslib/src/chmboxes.c:347: the timeout moves from parameter 2 to 1 |
+| `inward chMBFetchTimeoutS chThdEnqueueTimeoutS` | `chMBFetchTimeoutS` → `chThdEnqueueTimeoutS` | no | chMBFetchTimeoutS calls `chThdEnqueueTimeoutS(&mbp->qr, timeout)` at os/oslib/src/chmboxes.c:472: the timeout moves from parameter 2 to 1 |
+| `inward chPipeWriteTimeout chThdSuspendTimeoutS` | `chPipeWriteTimeout` → `chThdSuspendTimeoutS` | no | chPipeWriteTimeout calls `chThdSuspendTimeoutS(&pp->wtr, timeout)` at os/oslib/src/chpipes.c:299 when the pipe is full: the timeout moves from parameter 3 to 1 |
+| `inward chPipeReadTimeout chThdSuspendTimeoutS` | `chPipeReadTimeout` → `chThdSuspendTimeoutS` | no | chPipeReadTimeout calls `chThdSuspendTimeoutS(&pp->rtr, timeout)` at os/oslib/src/chpipes.c:364 when the pipe is empty: the timeout moves from parameter 3 to 1 |
+| `inward chCondWaitTimeoutS chSchGoSleepTimeoutS` | `chCondWaitTimeoutS` → `chSchGoSleepTimeoutS` | no | chCondWaitTimeoutS calls `chSchGoSleepTimeoutS(CH_STATE_WTCOND, timeout)` at os/rt/src/chcond.c:311: the state takes parameter 0 |
+| `inward chMsgWaitTimeoutS chSchGoSleepTimeoutS` | `chMsgWaitTimeoutS` → `chSchGoSleepTimeoutS` | no | chMsgWaitTimeoutS calls `chSchGoSleepTimeoutS(CH_STATE_WTMSG, timeout)` at os/rt/src/chmsg.c:159: the timeout moves from parameter 0 to 1 |

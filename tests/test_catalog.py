@@ -10,7 +10,7 @@ from types import SimpleNamespace
 import pytest
 
 from firminspector.linked import catalog
-from firminspector.linked.catalog import Layer, Param, api, layers, parse_facts, type_bytes
+from firminspector.linked.catalog import Layer, Param, api, layers, parse_facts, timeout_operand, type_bytes
 from firminspector.linked.workload import arguments
 from firminspector.linked.workload.arguments import word_layout
 
@@ -39,7 +39,7 @@ def services(kernel):
 def operands():
     rows = []
     for line in text("operands.def").splitlines():
-        kind, kernel, symbol, index = re.fullmatch(r"(ENTRY|WAIT)\((\w+), (\w+), (\d+)\)", line).groups()
+        kind, kernel, symbol, index = re.fullmatch(r"(ENTRY|WAIT|TIMEOUT)\((\w+), (\w+), (\d+)\)", line).groups()
         rows.append((kind, kernel, symbol, int(index)))
     return rows
 
@@ -137,15 +137,16 @@ def test_task_creators_are_not_services():
         assert symbol not in services(kernel), symbol
 
 
-# WAIT names a service's zero-means-poll timeout and ENTRY a creator's function pointer,
-# at a parameter that exists in the symbol's API row.
+# WAIT names a service's zero-means-poll timeout, TIMEOUT any other timeout of a blocking
+# service, and ENTRY a creator's function pointer, at a parameter that exists in the symbol's API row.
 def test_operands_match_api_rows():
     for kind, kernel, symbol, index in operands():
         if kernel == "freertos":
+            assert kind != "TIMEOUT", symbol
             continue
         params = api(kernel, symbol)
         assert params is not None and index < len(params), (kind, symbol)
-        if kind == "WAIT":
+        if kind in ("WAIT", "TIMEOUT"):
             assert symbol in services(kernel)
             assert params[index].cls == "w" or type_bytes(kernel, params[index].cls), (symbol, params[index])
         else:
@@ -174,35 +175,45 @@ def test_api_classes_and_type_rows():
     assert api("zephyr", "nonexistent") is None and api("freertos", "xQueueReceive") is None
 
 
-def layer_evidence():
-    """``{(kernel, outer, inner): forwards}`` from the evidence document's LAYER tables."""
+def layer_evidence(kinds=False):
+    """``{(kernel, outer, inner): forwards}`` from the evidence document's LAYER tables.
+
+    With ``kinds``, ``{(kernel, outer, inner): kind}`` instead: the kind of the row the pair is listed under.
+    """
     doc = (DOCS / "apis-evidence.md").read_text(encoding="utf-8")
     rows = {}
     for kernel, section in re.findall(r"^## (\w+)\n(.*?)(?=^## |\Z)", doc, re.M | re.S):
-        for outer, inner, forwards in re.findall(r"^\| `(?:call|trap) [^`]+` \| `(\w+)` → `(\w+)` \| (yes|no) \| .+ \|$",
-                                                 section, re.M):
+        for kind, outer, inner, forwards in re.findall(
+                r"^\| `(call|trap|inward) [^`]+` \| `(\w+)` → `(\w+)` \| (yes|no) \| .+ \|$", section, re.M):
             assert (kernel, outer, inner) not in rows, (outer, inner)
-            rows[kernel, outer, inner] = forwards == "yes"
+            rows[kernel, outer, inner] = kind if kinds else forwards == "yes"
     return rows
 
 
-# Design §1: a LAYER row has no direction of its own. A pair whose outer forwards
-# its leading parameters (evidence: "yes") may be followed outward, so the classes of
-# those positions agree. A pair that does not ("no") is inward only: it must never
-# lie on an outward path from a catalog service, and no % row may contain one.
+# Design §1: a call or trap LAYER row has no direction of its own. A pair whose outer
+# forwards its leading parameters (evidence: "yes") may be followed outward, so the classes
+# of those positions agree. A call pair that does not ("no") is inward only: it must never
+# lie on an outward path from a catalog service, and no % or trap row may contain one. An
+# inward row is never followed outward, so its inner may be a service; it exists because its
+# outer does not forward, or passes a value of its own where its inner takes more parameters.
 def test_layers_resolve_and_follow_their_direction():
-    evidence = layer_evidence()
+    evidence, kinds = layer_evidence(), layer_evidence(kinds=True)
     resolved_all = set()
     for kernel in KERNELS:
         for layer in layers(kernel):
             resolved = pairs(kernel, layer)
             assert resolved, layer
+            assert layer.edge == ("trap" if layer.kind == "trap" else "call")
+            assert layer.outward == (layer.kind != "inward")
             for outer, inner in resolved:
                 a, b = api(kernel, outer), api(kernel, inner)
                 assert a is not None and b is not None, (outer, inner)
                 forwards = evidence[kernel, outer, inner]
+                assert kinds[kernel, outer, inner] == layer.kind, (layer, outer)
                 if "%" in layer.outer or layer.kind == "trap":
                     assert forwards, (layer, outer)
+                if layer.kind == "inward":
+                    assert "%" not in layer.outer and (not forwards or len(a) < len(b)), layer
                 if forwards:
                     n = min(len(a), len(b))
                     assert [p.cls for p in a[:n]] == [p.cls for p in b[:n]], (outer, inner)
@@ -210,14 +221,15 @@ def test_layers_resolve_and_follow_their_direction():
                     assert a == b, (outer, inner)
                 resolved_all.add((kernel, outer, inner))
     assert resolved_all == set(evidence)
-    assert len(resolved_all) == 299 and sum(not f for f in evidence.values()) == 7
-    # Walk outward from every service: wrappers of it, wrappers of those, and so on.
+    assert len(resolved_all) == 341 and sum(not f for f in evidence.values()) == 33
+    assert sorted(kinds.values()).count("inward") == 16
+    # Walk outward from every service: wrappers of it, wrappers of those, and so on. Inward rows are never followed.
     for kernel in KERNELS:
         frontier, seen = set(services(kernel)), set()
         while frontier:
             name = frontier.pop()
             for (k, outer, inner), forwards in evidence.items():
-                if k == kernel and inner == name and (outer, inner) not in seen:
+                if k == kernel and inner == name and (outer, inner) not in seen and kinds[k, outer, inner] != "inward":
                     assert forwards, f"inward-only pair {outer} -> {inner} is reachable outward from a service"
                     seen.add((outer, inner))
                     frontier.add(outer)
@@ -239,12 +251,28 @@ def test_layers_resolve_and_follow_their_direction():
 # _tx_semaphore_get, or chBSemWaitTimeout and chSemWaitTimeout).
 def test_wait_rows_agree_across_forwarding_layers():
     checked = 0
+    kinds = layer_evidence(kinds=True)
     for (kernel, outer, inner), forwards in layer_evidence().items():
         index = catalog.wait_operand(kernel, outer)
-        if forwards and index is not None and inner in services(kernel):
+        if forwards and kinds[kernel, outer, inner] != "inward" and index is not None and inner in services(kernel):
             assert catalog.wait_operand(kernel, inner) == index, (outer, inner)
             checked += 1
-    assert checked == 32
+    assert checked == 36
+    # TIMEOUT rows too: a forwarding wrapper names its timeout at the inner service's index, and a
+    # wrapper of a service whose zero still blocks (TIMEOUT) cannot itself poll at zero (WAIT).
+    timeouts = 0
+    for (kernel, outer, inner), forwards in layer_evidence().items():
+        if not forwards or kinds[kernel, outer, inner] == "inward" or not {outer, inner} <= services(kernel):
+            continue
+        mine = catalog.wait_operand(kernel, outer), timeout_operand(kernel, outer)
+        theirs = catalog.wait_operand(kernel, inner), timeout_operand(kernel, inner)
+        if mine[1] is not None or theirs[1] is not None:
+            assert not (mine[0] is not None and theirs[1] is not None), (outer, inner)
+            if theirs != (None, None):
+                assert mine != (None, None) and next(i for i in mine if i is not None) == next(
+                    i for i in theirs if i is not None), (outer, inner)
+            timeouts += 1
+    assert timeouts == 2  # chCondWaitTimeout -> chCondWaitTimeoutS and chMsgWaitTimeout -> chMsgWaitTimeoutS
     # The ChibiOS inline timeout wrappers: WAIT at the timeout, which reaches a WAIT service unchanged.
     for wrapper, inner, index in [("chBSemWaitTimeout", "chSemWaitTimeout", 1),
                                   ("chFifoTakeObjectTimeout", "chGuardedPoolAllocTimeout", 1),
@@ -254,6 +282,78 @@ def test_wait_rows_agree_across_forwarding_layers():
             assert catalog.wait_operand("chibios", wrapper + suffix) == index
             assert catalog.wait_operand("chibios", inner + suffix) == index
             assert api("chibios", wrapper + suffix)[index] == Param("timeout", "sysinterval_t")
+
+
+def readme_operand_rows():
+    """``{(kernel, kind, symbol): (index, why)}`` from the catalog notes' train-3 operand table."""
+    doc = (DOCS / "README.md").read_text(encoding="utf-8")
+    rows = {}
+    for kernel, kind, symbol, index, why in re.findall(
+            r"^\| (\w+) \| (WAIT|TIMEOUT) `(\w+)` \| (\d+) \| (.+) \|$", doc, re.M):
+        assert (kernel, kind, symbol) not in rows, symbol
+        rows[kernel, kind, symbol] = int(index), why
+    return rows
+
+
+# Catalog train 3: every TIMEOUT row, and every WAIT row it added, is in the catalog notes with the
+# index and a source line that says why zero does (WAIT) or does not (TIMEOUT) make the call poll.
+def test_train_three_operands_are_documented():
+    documented = readme_operand_rows()
+    timeouts = {(kernel, "TIMEOUT", symbol): index for kind, kernel, symbol, index in operands() if kind == "TIMEOUT"}
+    assert len(timeouts) == 24 and set(timeouts) <= set(documented)
+    for (kernel, kind, symbol), (index, why) in documented.items():
+        loaded = (catalog.wait_operand if kind == "WAIT" else timeout_operand)(kernel, symbol)
+        assert loaded == index, (symbol, loaded, index)
+        assert symbol in services(kernel) and re.search(r"\w[\w./-]*\.(c|h):\d+", why), (symbol, why)
+    assert {key for key in documented if key[1] == "WAIT"} == {
+        ("rtthread", "WAIT", name) for name in ("rt_completion_wait", "rt_completion_wait_noisr", "rt_completion_wait_flags",
+                                                 "rt_completion_wait_flags_noisr", "rt_data_queue_push",
+                                                 "rt_data_queue_pop")}
+    # The blocking waits the round-1 critic listed all have an operand row now.
+    for kernel, names in {
+            "nuttx": "nxmutex_timedlock nxrmutex_timedlock file_mq_ticksend file_mq_tickreceive net_sem_timedwait "
+                     "net_sem_timedwait_uninterruptible net_mutex_timedlock poll epoll_wait epoll_pwait",
+            "zephyr": "z_impl_k_condvar_wait z_impl_k_futex_wait sys_sem_take k_mbox_put k_work_poll_submit "
+                      "k_work_poll_submit_to_queue",
+            "rtthread": "rt_completion_wait rt_completion_wait_noisr rt_completion_wait_flags_noisr rt_condvar_timedwait "
+                        "rt_data_queue_push rt_data_queue_pop",
+            "chibios": "chCondWaitTimeout chCondWaitTimeoutS chMsgWaitTimeout chMsgWaitTimeoutS chPipeReadTimeout "
+                       "chPipeWriteTimeout chSchGoSleepTimeoutS"}.items():
+        for name in names.split():
+            assert (catalog.wait_operand(kernel, name), timeout_operand(kernel, name)).count(None) == 1, name
+
+
+# Catalog train 3 absorbed FirmBOLT's staged.def rows unchanged and added the inward rows the
+# ChibiOS queue, condvar and message waits and the Zephyr work-queue calls need.
+def test_train_three_rows():
+    assert api("zephyr", "z_pend_curr") == (Param("lock", "p"), Param("key", "k_spinlock_key_t"), Param("wait_q", "p"),
+                                            Param("timeout", "k_timeout_t"))
+    assert type_bytes("zephyr", "k_spinlock_key_t") == 4
+    assert api("rtx5", "ThreadFlagsCheck") == (Param("thread", "p"), Param("flags", "w"), Param("options", "w"))
+    assert api("nuttx", "iob_allocwait") == (Param("throttled", "w"), Param("timeout", "w"))
+    assert api("rtthread", "_waitq_inqueue") is not None and api("rtthread", "_thread_sleep") == (Param("tick", "w"),)
+    # Former staged rows keep the order FirmBOLT read them in: before the kernel's other LAYER rows.
+    assert layers("zephyr")[0] == Layer("call", "z_impl_k_sleep", "z_tick_sleep")
+    assert layers("chibios")[:2] == (Layer("call", "chEvtBroadcastFlags", "chEvtBroadcastFlagsI"),
+                                     Layer("call", "chGuardedPoolAllocTimeoutS", "chSemWaitTimeoutS"))
+    assert layers("nuttx")[0] == Layer("call", "clock_gettime", "nxclock_gettime")
+    assert layers("rtx5")[:3] == (Layer("call", "svcRtxThreadFlagsWait", "ThreadFlagsCheck"),
+                                  Layer("call", "svcRtxEventFlagsWait", "EventFlagsCheck"),
+                                  Layer("call", "svcRtxThreadFeedWatchdog", "osRtxThreadWatchdogInsert"))
+    inward = {(kernel, layer.outer, layer.inner) for kernel in KERNELS for layer in layers(kernel) if layer.kind == "inward"}
+    assert inward == {
+        ("chibios", "chMBPostTimeoutS", "chThdEnqueueTimeoutS"), ("chibios", "chMBPostAheadTimeoutS", "chThdEnqueueTimeoutS"),
+        ("chibios", "chMBFetchTimeoutS", "chThdEnqueueTimeoutS"), ("chibios", "chPipeWriteTimeout", "chThdSuspendTimeoutS"),
+        ("chibios", "chPipeReadTimeout", "chThdSuspendTimeoutS"), ("chibios", "chCondWaitTimeoutS", "chSchGoSleepTimeoutS"),
+        ("chibios", "chMsgWaitTimeoutS", "chSchGoSleepTimeoutS"),
+        ("zephyr", "k_work_schedule", "k_work_schedule_for_queue"),
+        ("zephyr", "k_work_reschedule", "k_work_reschedule_for_queue"),
+        ("zephyr", "k_work_poll_submit", "k_work_poll_submit_to_queue"),
+        *{("rtthread", f"rt_{q}_send{s}", f"rt_{q}_send_wait{s}") for q in ("mb", "mq") for s in ("", "_interruptible",
+                                                                                                "_killable")}}
+    # Their callees are services that rules start from, which a call row could not reach inward safely.
+    for kernel, _, inner in inward:
+        assert inner in services(kernel)
 
 
 def test_parse_facts():
@@ -274,6 +374,16 @@ def test_parse_facts():
             parse_facts(bad)
     # The same pair under the other kind, or in another kernel, is a different row.
     assert len(parse_facts('LAYER(k, call, "f g")\nLAYER(k, trap, "f g")\nLAYER(j, call, "f g")')[2]) == 2
+    # An inward row is a call followed only from outer to inner; it names no %, and a pair is not both.
+    _, _, rows = parse_facts('LAYER(k, inward, "f g")\nLAYER(k, trap, "f g")')
+    assert rows == {"k": (Layer("inward", "f", "g"), Layer("trap", "f", "g"))}
+    assert (rows["k"][0].edge, rows["k"][0].outward, rows["k"][1].edge, rows["k"][1].outward) == ("call", False, "trap", True)
+    assert Layer("call", "f", "g").edge == "call" and Layer("call", "f", "g").outward
+    for bad in ['LAYER(k, inward, "f% g%")', 'LAYER(k, inward, "f g")\nLAYER(k, call, "f g")',
+                'LAYER(k, call, "f g")\nLAYER(k, inward, "f g")', 'LAYER(k, inward, "f g")\nLAYER(k, inward, "f g")',
+                'LAYER(k, Inward, "f g")']:
+        with pytest.raises(ValueError):
+            parse_facts(bad)
 
 
 # services.def and operands.def load only when every key is unique. The plugin's
@@ -290,8 +400,13 @@ def test_profile_and_operand_loaders_reject_repeats():
                 'SERVICES(k, one, f)', 'SERVICES(k, one, "f  g")', 'SERVICES(k, one, "")', 'ENTRY(k, f, 0)']:
         with pytest.raises(ValueError):
             catalog.parse_profiles(bad)
-    assert catalog.parse_operands('ENTRY(k, f, 3)\nWAIT(k, f, 1)\nWAIT(j, f, 0)') == {
-        ("ENTRY", "k", "f"): 3, ("WAIT", "k", "f"): 1, ("WAIT", "j", "f"): 0}
+    assert catalog.parse_operands('ENTRY(k, f, 3)\nWAIT(k, f, 1)\nWAIT(j, f, 0)\nTIMEOUT(j, g, 2)') == {
+        ("ENTRY", "k", "f"): 3, ("WAIT", "k", "f"): 1, ("WAIT", "j", "f"): 0, ("TIMEOUT", "j", "g"): 2}
+    # A symbol has a WAIT or a TIMEOUT row, never both, in either order.
+    for bad in ['WAIT(k, f, 1)\nTIMEOUT(k, f, 1)', 'TIMEOUT(k, f, 1)\nWAIT(k, f, 2)', 'TIMEOUT(k, f, 1)\nTIMEOUT(k, f, 1)',
+                'TIMEOUT(k, f, 01)']:
+        with pytest.raises(ValueError):
+            catalog.parse_operands(bad)
     for bad in ['WAIT(rtx5, osSemaphoreAcquire, 1)\nWAIT(rtx5, osSemaphoreAcquire, 0)',
                 'ENTRY(k, f, 0)\nENTRY(k, f, 0)', 'CALLBACK(k, f, 0)', 'WAIT(k, f, -1)', 'WAIT(k, f, 01)',
                 'WAIT(k, f, x)', 'WAIT(k, f, 1) ']:
@@ -533,6 +648,7 @@ def test_not_services_rows():
     for (kernel, symbol), (reason, evidence) in rows.items():
         assert kernel in KERNELS and symbol not in services(kernel), (kernel, symbol)
         assert catalog.entry_operand(kernel, symbol) is None and catalog.wait_operand(kernel, symbol) is None
+        assert timeout_operand(kernel, symbol) is None
         assert re.search(r"\w[\w./-]*\.(c|h|S):\d+|services\.def", evidence), (symbol, evidence)
         if reason == "anchor":
             assert symbol in next(p.anchors for p in catalog.PROFILES if p.name == kernel)
@@ -611,7 +727,9 @@ static const Group Groups[] = {
 static int taskEntryOperand(const char *Kernel, const char *Symbol) {
 #define ENTRY(ID, NAME, IDX) if (!strcmp(Kernel, #ID) && !strcmp(Symbol, #NAME)) return IDX;
 #define WAIT(ID, NAME, IDX)
+#define TIMEOUT(ID, NAME, IDX)
 #include "catalog/operands.def"
+#undef TIMEOUT
 #undef WAIT
 #undef ENTRY
   return -1;
@@ -619,7 +737,19 @@ static int taskEntryOperand(const char *Kernel, const char *Symbol) {
 static int waitOperand(const char *Kernel, const char *Symbol) {
 #define ENTRY(ID, NAME, IDX)
 #define WAIT(ID, NAME, IDX) if (!strcmp(Kernel, #ID) && !strcmp(Symbol, #NAME)) return IDX;
+#define TIMEOUT(ID, NAME, IDX)
 #include "catalog/operands.def"
+#undef TIMEOUT
+#undef WAIT
+#undef ENTRY
+  return -1;
+}
+static int timeoutOperand(const char *Kernel, const char *Symbol) {
+#define ENTRY(ID, NAME, IDX)
+#define WAIT(ID, NAME, IDX)
+#define TIMEOUT(ID, NAME, IDX) if (!strcmp(Kernel, #ID) && !strcmp(Symbol, #NAME)) return IDX;
+#include "catalog/operands.def"
+#undef TIMEOUT
 #undef WAIT
 #undef ENTRY
   return -1;
@@ -640,11 +770,13 @@ int main() {
   const char *Ops[][2] = {
 #define ENTRY(ID, NAME, IDX) {#ID, #NAME},
 #define WAIT(ID, NAME, IDX) {#ID, #NAME},
+#define TIMEOUT(ID, NAME, IDX) {#ID, #NAME},
 #include "catalog/operands.def"
+#undef TIMEOUT
 #undef WAIT
 #undef ENTRY
   };
-  for (const auto &O : Ops) std::printf("OPERAND %s %s %d %d\n", O[0], O[1], taskEntryOperand(O[0], O[1]), waitOperand(O[0], O[1]));
+  for (const auto &O : Ops) std::printf("OPERAND %s %s %d %d %d\n", O[0], O[1], taskEntryOperand(O[0], O[1]), waitOperand(O[0], O[1]), timeoutOperand(O[0], O[1]));
   for (const auto &F : Facts) std::printf("%s %s %s %d %s\n", F.Kind, F.Kernel, F.First, F.Bytes, F.Text);
 }
 '''
@@ -670,7 +802,9 @@ def test_cxx_includes_the_row_files(tmp_path):
     for kind, kernel, symbol, index in operands():
         entry = catalog.entry_operand(kernel, symbol)
         wait = catalog.wait_operand(kernel, symbol)
-        expected.append(f"OPERAND {kernel} {symbol} {-1 if entry is None else entry} {-1 if wait is None else wait}")
+        timeout = timeout_operand(kernel, symbol)
+        expected.append(f"OPERAND {kernel} {symbol} {-1 if entry is None else entry} {-1 if wait is None else wait} "
+                        f"{-1 if timeout is None else timeout}")
     for line in text("apis.def").splitlines():
         kind, kernel, first, rest = catalog._ROW.fullmatch(line).groups()
         if kind == "TYPE":

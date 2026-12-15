@@ -3,12 +3,12 @@
 `src/firminspector/linked/catalog` holds three row files. The docstring of [`firminspector.linked.catalog`](../../src/firminspector/linked/catalog/__init__.py) specifies their format.
 
 - `services.def`: the three anchors that identify each kernel, and its services by subsystem.
-- `operands.def`: the C parameter index of each task creator's entry function (`ENTRY`) and of each timeout that never blocks when it is zero (`WAIT`).
-- `apis.def`: parameter lists (`API`), the default widths of configurable types (`TYPE`), and wrapper and callee layers (`LAYER`). The evidence for every row is in [apis-evidence.md](apis-evidence.md).
+- `operands.def`: the C parameter index of each task creator's entry function (`ENTRY`), of each timeout that never blocks when it is zero (`WAIT`), and of each other timeout of a blocking service (`TIMEOUT`).
+- `apis.def`: parameter lists (`API`), the default widths of configurable types (`TYPE`), and wrapper and callee layers (`LAYER`, with `inward` for callees that are never followed outward). The evidence for every row is in [apis-evidence.md](apis-evidence.md).
 
 [not-services.md](not-services.md) lists every kernel call the test vehicles make that is not catalogued, with the reason.
 
-The LLVM plugin includes `services.def` and `operands.def` as X-macros. `apis.def` follows the same format, so the preprocessor can include it as well.
+The LLVM plugin includes `services.def` and `operands.def` as X-macros (with `ENTRY`, `WAIT` and `TIMEOUT` defined for the latter). `apis.def` follows the same format, so the preprocessor can include it as well.
 
 The rows of ThreadX, Zephyr, RT-Thread, NuttX, RTX5 and ChibiOS were checked against each kernel's source tree, at the versions listed in the evidence document, and against linked vehicle builds. The FreeRTOS rows did not change.
 
@@ -76,6 +76,49 @@ The `_txe_` and other outer layers inherit the hook through the direct call to t
 
 **Operands added.** The verified `WAIT` and `ENTRY` rows of each kernel are included, along with `ENTRY(rtx5, svcRtxThreadNew, 0)`, thirteen RTX5 `WAIT` rows for `svcRtx*`/`isrRtx*` functions, and eight ChibiOS `WAIT` rows for the inline timeout wrappers `chBSemWaitTimeout(S)` (1), `chFifoTakeObjectTimeout(S)` (1), `chFifoReceiveObjectTimeout(S)` (2) and `chJobGetTimeout(S)` (1). Each passes its timeout unchanged to a service with a `WAIT` row at the same index (`chbsem.h:214`, `chobjfifos.h:216`, `:423`, `chjobs.h:217`), and the tests check that index agreement for every forwarding layer. Each `svcRtx*` function waits only when its timeout is nonzero (for example `Source/rtx_semaphore.c:383`, and `svcRtxDelay` returns at `ticks == 0`, `Source/rtx_delay.c:36`). Each `isrRtx*` function rejects a nonzero timeout (`Source/rtx_semaphore.c:524`). The tests check every `WAIT` and `ENTRY` index against the symbol's `API` row.
 
+## Catalog train 3
+
+**Inward layers.** `LAYER(kernel, inward, "outer inner")` is a call that consumers follow only from `outer` to its callee `inner`, never outward. It carries the ChibiOS mailbox, pipe, condition-variable and message waits into `chThdEnqueueTimeoutS`, `chThdSuspendTimeoutS` and `chSchGoSleepTimeoutS`, and the Zephyr `k_work_schedule`, `k_work_reschedule` and `k_work_poll_submit` into their `_for_queue`/`_to_queue` forms. A `call` row could not hold these pairs: the `inner` functions are services that rules start from, so an outward walk would make the outer function a wrapper that passes the timeout at the wrong position. The six RT-Thread rows `rt_mb_send* -> rt_mb_send_wait*` and `rt_mq_send* -> rt_mq_send_wait*` are now `inward` too: the wrappers take no timeout and pass 0 themselves, so a rule that binds the timeout of the `_wait` form must not match their callers by C parameter (the plugin refused those calls with `signature-mismatch`). See the docstring of [`firminspector.linked.catalog`](../../src/firminspector/linked/catalog/__init__.py) and the method section of [apis-evidence.md](apis-evidence.md).
+
+**Timeout operands that are not waits.** `WAIT` keeps its meaning: a timeout that never blocks when it is zero, which the workload reports as `no_wait`. Many real blocking waits do not meet it, so train 3 adds `TIMEOUT(kernel, symbol, index)` for them: the timeout of a blocking service at which zero still blocks (at least until the next tick, or on a lock taken before the timeout is read), is not a valid value, or bounds something other than the caller. FirmInspector does not classify `TIMEOUT` operands, and a symbol has at most one of the two rows. FirmBOLT's coverage check (design §4 (d)) reads both. Each new row was checked in the source tree named in the evidence document:
+
+| kernel | row | index | why |
+| --- | --- | --- | --- |
+| nuttx | TIMEOUT `nxmutex_timedlock` | 1 | a zero timeout becomes an absolute time of now (libs/libc/misc/lib_mutex.c:391-396); `nxsem_clockwait` then starts the watchdog and blocks in `nxsem_wait` until it fires (sched/semaphore/sem_clockwait.c:141, :149) |
+| nuttx | TIMEOUT `nxrmutex_timedlock` | 1 | calls `nxmutex_timedlock` with the same timeout unless the caller holds the mutex (libs/libc/misc/lib_mutex.c:872) |
+| nuttx | TIMEOUT `file_mq_ticksend` | 4 | on a full queue, `nxmq_wait_send` starts a watchdog for any ticks >= 0 and blocks until it fires (sched/mqueue/mq_sndinternal.c:153-157, :189-198): 0 ticks still blocks until the next tick |
+| nuttx | TIMEOUT `file_mq_tickreceive` | 4 | the same on an empty queue in `nxmq_wait_receive` (sched/mqueue/mq_rcvinternal.c:155-157) |
+| nuttx | TIMEOUT `net_sem_timedwait` | 1 | zero tries the semaphore once (`nxsem_tickwait`, net/utils/net_lock.c:86), but the call first gives up and then retakes the network lock (net/utils/net_lock.c:76, :111), and retaking it can block |
+| nuttx | TIMEOUT `net_sem_timedwait_uninterruptible` | 1 | the same path with `nxsem_tickwait_uninterruptible` (net/utils/net_lock.c:90, :365) |
+| nuttx | TIMEOUT `net_mutex_timedlock` | 1 | calls `nxmutex_timedlock` with the timeout (net/utils/net_lock.c:279) |
+| nuttx | TIMEOUT `poll` | 2 | zero skips both waits (fs/vfs/fs_poll.c:477, :509), but `poll_setup` calls every driver's poll method first (fs/vfs/fs_poll.c:464, :346), and those take driver mutexes (`uart_poll`, drivers/serial/serial.c:1814) |
+| nuttx | TIMEOUT `epoll_wait` | 3 | `epoll_setup` takes the epoll mutex before the zero test (fs/vfs/fs_epoll.c:291, :809) |
+| nuttx | TIMEOUT `epoll_pwait` | 3 | the same (fs/vfs/fs_epoll.c:291, :736) |
+| zephyr | TIMEOUT `z_impl_k_condvar_wait` | 2 | pends in `z_pend_curr` for every timeout (kernel/condvar.c:125); K_NO_WAIT arms a zero-tick timeout (kernel/sched.c:535-539), so the thread sleeps until the next tick |
+| zephyr | TIMEOUT `z_impl_k_futex_wait` | 2 | the same once the value matches (kernel/futex.c:87) |
+| zephyr | TIMEOUT `sys_sem_take` | 1 | with CONFIG_USERSPACE=y it loops on `k_futex_wait` (lib/os/sem.c:94), which pends even with K_NO_WAIT; only the CONFIG_USERSPACE=n form (lib/os/sem.c:127) polls |
+| zephyr | TIMEOUT `k_mbox_put` | 2 | a synchronous send to a waiting receiver pends with K_FOREVER until the receiver takes the message (kernel/mailbox.c:261), before the K_NO_WAIT test (:270) |
+| zephyr | TIMEOUT `k_work_poll_submit` | 3 | the caller never waits; the timeout bounds the work item's trigger (kernel/poll.c:781, :720-733) |
+| zephyr | TIMEOUT `k_work_poll_submit_to_queue` | 4 | the same (kernel/poll.c:720-733) |
+| rtthread | WAIT `rt_completion_wait_flags` | 1 | an uncompleted completion with timeout 0 returns -RT_ETIMEOUT (components/drivers/ipc/completion_up.c:87; with RT_USING_SMP, completion_mp.c:124 may yield but never suspends) |
+| rtthread | WAIT `rt_completion_wait_flags_noisr` | 1 | forwards to `rt_completion_wait_flags` (components/drivers/ipc/completion_up.c:171) |
+| rtthread | WAIT `rt_completion_wait` | 1 | forwards (components/drivers/ipc/completion_comm.c:79) |
+| rtthread | WAIT `rt_completion_wait_noisr` | 1 | forwards (components/drivers/ipc/completion_comm.c:57) |
+| rtthread | WAIT `rt_data_queue_push` | 3 | a full queue with timeout 0 returns -RT_ETIMEOUT (components/drivers/ipc/dataqueue.c:128) |
+| rtthread | WAIT `rt_data_queue_pop` | 3 | an empty queue with timeout 0 returns -RT_ETIMEOUT (components/drivers/ipc/dataqueue.c:248) |
+| rtthread | TIMEOUT `rt_condvar_timedwait` | 3 | `_waitq_inqueue` suspends the thread for every timeout and arms a timer unless it is RT_WAITING_FOREVER (components/drivers/ipc/condvar.c:46-53), so 0 still suspends until the next tick |
+| chibios | TIMEOUT `chCondWaitTimeoutS` | 1 | TIME_IMMEDIATE is not allowed (os/rt/src/chcond.c:282, :301) |
+| chibios | TIMEOUT `chCondWaitTimeout` | 1 | the same (os/rt/src/chcond.c:244) |
+| chibios | TIMEOUT `chMsgWaitTimeoutS` | 0 | with no message pending it sleeps in `chSchGoSleepTimeoutS` (os/rt/src/chmsg.c:159), which does not accept TIME_IMMEDIATE |
+| chibios | TIMEOUT `chMsgWaitTimeout` | 0 | the same through `chMsgWaitTimeoutS` (os/rt/include/chmsg.h:132) |
+| chibios | TIMEOUT `chPipeWriteTimeout` | 3 | takes the pipe's write lock without a timeout first (os/oslib/src/chpipes.c:289) |
+| chibios | TIMEOUT `chPipeReadTimeout` | 3 | takes the pipe's read lock without a timeout first (os/oslib/src/chpipes.c:354) |
+| chibios | TIMEOUT `chSchGoSleepTimeoutS` | 1 | passes the timeout to `chVTDoSetI`, which does not accept TIME_IMMEDIATE (os/rt/src/chschd.c:367, os/rt/src/chvt.c:282) |
+
+**Rows moved from FirmBOLT.** Every `API`, `TYPE` and `LAYER` row of FirmBOLT's `staged.def` files (47 rows) is now in `apis.def`, unchanged, with its evidence. Each kernel's former staged `LAYER` rows come before its other `LAYER` rows, the order in which FirmBOLT read them, so rule closures keep their edge order.
+
+**Requests not taken.** RT-Thread asked for `rt_thread_init` and `rt_thread_create`, and RTX5 for `osThreadNew`, to become thread services. They stay `ENTRY` only: a task creator is not a service (above), because both FirmBOLT planners still version services by name, which breaks the plugin's exact-name task discovery. They can join once both planners skip `ENTRY` symbols. The Zephyr request for `WAIT` rows on `sys_sem_take`, `z_impl_k_futex_wait`, `z_impl_k_condvar_wait` and `k_mbox_put`, and the RT-Thread one for `rt_condvar_timedwait`, became `TIMEOUT` rows, since zero does not make those calls poll.
+
 ## Wait operand positions
 
 Without DWARF, a wait operand's AAPCS position used to be taken as word = C index, 4 bytes, for every kernel except FreeRTOS, Zephyr and NuttX. That position is wrong for ChibiOS when `CH_CFG_INTERVALS_SIZE` is 64: the timeout is a `sysinterval_t` in r2:r3, so `chSemWaitTimeout(&sem, TIME_INFINITE)` would read r1 = 0 and report `no_wait`. The no-DWARF position now comes from the service's `API` row. It is used only when every parameter up to and including the wait operand is `p` or `w`. A `TYPE`-sized operand such as ChibiOS's `sysinterval_t` has no position without DWARF. This changes only ChibiOS's fifteen `WAIT` rows. Every ThreadX, RT-Thread and RTX5 row keeps its old position, and a service with no `API` row keeps the old default.
@@ -103,7 +146,7 @@ These are settled:
 - **Thread creators as services.** Every kernel now keeps them as `ENTRY` only, as described above.
 - **ChibiOS without DWARF.** Settled by the `API`-row positions described above.
 - **Old anchors in FirmBOLT fixtures.** FirmBOLT updates these in the same change that moves its FirmInspector pin.
-- **LAYER direction.** A `LAYER` row has no direction column. The evidence marks each pair as forwarding or not, and the tests keep non-forwarding pairs off every outward path from a service (see the docstring of `firminspector.linked.catalog`).
+- **LAYER direction.** A `call` or `trap` row has no direction. The evidence marks each pair as forwarding or not, and the tests keep non-forwarding `call` pairs off every outward path from a service. A pair that must be followed only inward even though its callee is a service is an `inward` row (catalog train 3; see the docstring of `firminspector.linked.catalog`).
 - **Optional notification hooks.** The services stay; FirmInspector marks a call incomplete when the image registers the hook (see "Notification hooks" above). That covers the ThreadX notify callbacks, RT-Thread's data-queue `evt_notify` and hook words, and Zephyr's timer `stop_fn`.
 - **NuttX and ChibiOS wait sites without constants.** The entry scan stays narrow on every vehicle, and `call_arguments` keeps words across STRD, a callee-saved R9, calls whose callee never writes the register and returns once through its own frame (not `setjmp` or a context switch), CLZ and interrupt masks. These catalog-train-2 rules, and the entry-scan refinements, apply to the six direct-services kernels only (`literals.direct_services_kernel`); FreeRTOS images and images with no detected kernel keep catalog train 1's call words and scan, so their receipts do not change. With `-O4`'s contracts most of the vehicles' application `WAIT` sites are classified; most remaining `unknown` sites are layers that forward their own parameter (see the open question on Zephyr `-O2` below for the rest).
 - **RT-Thread `_prio` waits.** Their timeout is C index 4, which is `[sp+0]` in both the `API` row and DWARF. Without DWARF, that slot is read only when stack arguments are enabled.
